@@ -235,6 +235,14 @@ Deno.serve(async (req: Request) => {
     const isAdmin = !isSuperAdmin && !!callerProfile.school_id &&
       (callerRole === "admin" || callerProfile.admin_level === "admin");
     const schoolId = callerProfile.school_id || null;
+    if (isAdmin) {
+      const { data: callerSchool, error: callerSchoolError } = await adminClient
+        .from("schools").select("id,status").eq("id", schoolId).maybeSingle();
+      if (callerSchoolError) throw callerSchoolError;
+      if (!callerSchool || callerSchool.status !== "active") {
+        return jsonResponse({ error: "Your school workspace is unavailable or suspended." }, 403);
+      }
+    }
 
     /* =====================================================
        6. READ REQUEST BODY
