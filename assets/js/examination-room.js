@@ -30,6 +30,7 @@
   let theorySaveTimers = new Map();
   let theorySaving = Promise.resolve();
   let theorySaveError = null;
+  let theorySaveFailures = new Set();
   let currentIndex = 0;
   let deadlineMs = null;
   let serverOffsetMs = 0;
@@ -142,11 +143,13 @@
     theorySaving = theorySaving.then(async () => {
       const result = await api("save_theory_answer", {question_id:questionId, answer_text:answerText});
       theorySaveError = null;
+      theorySaveFailures.delete(questionId);
       const status = document.getElementById(`theory-status-${questionId}`);
       if (status) status.textContent = answerText.trim() ? "Response saved." : "No response entered.";
       return result;
     }).catch((error) => {
       theorySaveError = error;
+      theorySaveFailures.add(questionId);
       const status = document.getElementById(`theory-status-${questionId}`);
       if (status) status.textContent = error.message || "Response could not be saved. Please try again.";
       showSave(error.message || "A theory response could not be saved.", "error");
@@ -155,7 +158,7 @@
   }
 
   async function flushTheorySaves() {
-    const pending = [...theorySaveTimers.keys()];
+    const pending = new Set([...theorySaveTimers.keys(), ...theorySaveFailures]);
     for (const questionId of pending) {
       const field = document.getElementById(`theory-answer-${questionId}`);
       await saveTheoryAnswer(questionId, field ? field.value : (theoryAnswers.get(questionId) || ""));
