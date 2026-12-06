@@ -138,27 +138,36 @@ Deno.serve(async (req: Request) => {
       },
     );
 
-    // Confirm that the user is an active administrator.
-    const { data: profile, error: profileError } =
-      await adminClient
-        .from("user_profiles")
-        .select("id, role, admin_level, active, school_id")
-        .eq("id", authData.user.id)
-        .single();
+    // Confirm the caller's role and resolve the selected school context.
+    const { data: profile, error: profileError } = await adminClient
+      .from("user_profiles")
+      .select("id, role, admin_level, active, school_id")
+      .eq("id", authData.user.id)
+      .single();
 
-    if (
-      profileError ||
-      !profile ||
-      profile.active !== true ||
-      !profile.school_id || !((profile.role === "admin") || (profile.admin_level === "admin"))
-    ) {
-      return jsonResponse({
-        success: false,
-        message: "Only an active administrator can reset the examination password.",
-      }, 403);
+    if (profileError || !profile || profile.active !== true) {
+      return jsonResponse({ success: false, message: "Active administrator access is required." }, 403);
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const isPlatformSuperAdmin = profile.role === "super_admin" && profile.school_id === null;
+    if (!isPlatformSuperAdmin && !profile.school_id &&
+        !(profile.role === "admin" || profile.admin_level === "admin")) {
+      return jsonResponse({ success: false, message: "School administrator access is required." }, 403);
+    }
+    const requestedSchoolId = typeof body.school_id === "string" ? body.school_id.trim() : "";
+    if (profile.school_id && requestedSchoolId && requestedSchoolId !== profile.school_id) {
+      return jsonResponse({ success: false, message: "You cannot manage another school's examination password." }, 403);
+    }
+    const schoolId = profile.school_id || (isPlatformSuperAdmin ? requestedSchoolId : "");
+    if (!schoolId) return jsonResponse({ success: false, message: "Select a school before resetting its examination password." }, 400);
+
+    const { data: school, error: schoolError } = await adminClient
+      .from("schools").select("id,status").eq("id", schoolId).maybeSingle();
+    if (schoolError) throw schoolError;
+    if (!school || school.status !== "active") {
+      return jsonResponse({ success: false, message: "The selected school is unavailable or suspended." }, 403);
+    }
 
     if (body.action !== "reset_global_password") {
       return jsonResponse({
@@ -195,7 +204,7 @@ Deno.serve(async (req: Request) => {
       .from("exam_access_settings")
       .upsert({
         id: 1,
-        school_id: profile.school_id,
+        school_id: schoolId,
         password_hash: passwordHash,
         password_salt: toHex(salt),
         hash_iterations: ITERATIONS,
