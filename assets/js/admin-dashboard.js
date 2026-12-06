@@ -16,13 +16,6 @@ function showPanel(name){
  const active=document.querySelector('[data-panel="'+name+'"]');$("page-title").textContent=active?active.textContent.trim():(name==="platform-overview"?"Platform Overview":"Dashboard");setNotice("");
  if(name==="platform-overview")loadPlatformOverview();if(name==="school-management")loadSchools();if(name==="school-administrators")loadSchoolAdministrators();if(name==="platform-staff")loadPlatformStaff();
  if(name==="add-class")loadClasses();if(name==="add-student")loadStudentClasses();if(name==="manage-students")loadManageStudents();if(name==="teachers")loadTeachers();if(name==="live-candidates")loadLiveCandidates();if(name==="examinations")loadExamManagement();if(name==="results")loadResultsExams();
- if(name==="add-class")loadClasses();
- if(name==="add-student")loadStudentClasses();
- if(name==="manage-students")loadManageStudents();
- if(name==="teachers")loadTeachers();
- if(name==="live-candidates")loadLiveCandidates();
- if(name==="examinations")loadExamManagement();
- if(name==="results")loadResultsExams();
 }
 document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>showPanel(b.dataset.panel)));
 async function session(){
