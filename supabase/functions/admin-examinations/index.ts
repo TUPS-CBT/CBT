@@ -352,6 +352,7 @@ Deno.serve(async (req: Request) => {
         .from("examinations")
         .select("id, title, subject, class_id")
         .eq("id", examId)
+        .eq("school_id", schoolId)
         .maybeSingle();
 
       if (examError) throw examError;
@@ -397,6 +398,7 @@ Deno.serve(async (req: Request) => {
             "id, student_id, status, reason, authorized_at, authorized_by, consumed_at, consumed_session_id, revoked_at"
           )
           .eq("exam_id", examId)
+          .eq("school_id", schoolId)
           .order("authorized_at", { ascending: false })
           .limit(2000),
       ]);
@@ -686,6 +688,7 @@ Deno.serve(async (req: Request) => {
           updated_at: now,
         })
         .eq("id", authorizationId)
+        .eq("school_id", schoolId)
         .eq("status", "pending")
         .select("id, status, revoked_at")
         .maybeSingle();
