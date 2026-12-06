@@ -62,6 +62,7 @@ async function verifyStudentToken(token: string, signingSecret: string): Promise
       payload.role !== "student" ||
       typeof payload.sub !== "string" ||
       typeof payload.class_id !== "string" ||
+      typeof payload.school_id !== "string" ||
       typeof payload.exp !== "number" ||
       payload.exp <= now
     ) return null;
@@ -107,11 +108,24 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
+    const schoolId = String(studentClaims.school_id);
+    const { data: school, error: schoolError } = await db
+      .from("schools")
+      .select("id, name, code, status")
+      .eq("id", schoolId)
+      .maybeSingle();
+
+    if (schoolError) throw schoolError;
+    if (!school || school.status !== "active") {
+      return jsonResponse({ success: false, message: "This school account is not currently active." }, 403);
+    }
+
     // Recheck the student and class on every dashboard request.
     const { data: student, error: studentError } = await db
       .from("students")
-      .select("id, admission_number, full_name, class_id, active")
+      .select("id, school_id, admission_number, full_name, class_id, active")
       .eq("id", studentClaims.sub)
+      .eq("school_id", schoolId)
       .maybeSingle();
 
     if (studentError) throw studentError;
@@ -123,6 +137,7 @@ Deno.serve(async (req: Request) => {
       .from("classes")
       .select("id, name, level, active")
       .eq("id", student.class_id)
+      .eq("school_id", schoolId)
       .maybeSingle();
 
     if (classError) throw classError;
@@ -134,6 +149,7 @@ Deno.serve(async (req: Request) => {
       .from("examinations")
       .select("id, title, subject, status, accepts_new_candidates, duration_minutes, starts_at, ends_at, total_marks, extracted_question_count, results_released")
       .eq("class_id", assignedClass.id)
+      .eq("school_id", schoolId)
       .in("status", ["ready", "active", "completed"])
       .order("created_at", { ascending: false });
 
@@ -148,6 +164,7 @@ Deno.serve(async (req: Request) => {
         .from("exam_sessions")
         .select("id, exam_id, status, attempt_number, started_at, deadline_at, submitted_at, answered_count, score")
         .eq("student_id", student.id)
+        .eq("school_id", schoolId)
         .in("exam_id", examIds);
       if (error) throw error;
       attempts = data || [];
@@ -165,6 +182,7 @@ Deno.serve(async (req: Request) => {
         .from("exam_retake_authorizations")
         .select("id, exam_id, status, reason, authorized_at")
         .eq("student_id", student.id)
+        .eq("school_id", schoolId)
         .in("exam_id", examIds)
         .eq("status", "pending");
       if (error) throw error;
@@ -283,11 +301,11 @@ Deno.serve(async (req: Request) => {
       const [questionRows,answerRows]=await Promise.all([
         fetchAllRows(
           ()=>db.from("questions").select("id,exam_id,question_text,options,correct_option_index,marks,display_order")
-            .in("exam_id",releasedExamIds).order("exam_id",{ascending:true}).order("display_order",{ascending:true}).order("id",{ascending:true})
+            .eq("school_id",schoolId).in("exam_id",releasedExamIds).order("exam_id",{ascending:true}).order("display_order",{ascending:true}).order("id",{ascending:true})
         ),
         fetchAllRows(
           ()=>db.from("answers").select("session_id,question_id,selected_option_index,is_correct,marks_awarded")
-            .in("session_id",releasedSessionIds).order("session_id",{ascending:true}).order("question_id",{ascending:true})
+            .eq("school_id",schoolId).in("session_id",releasedSessionIds).order("session_id",{ascending:true}).order("question_id",{ascending:true})
         ),
       ]);
       const answersBySession=new Map<string,any[]>();
@@ -346,6 +364,9 @@ Deno.serve(async (req: Request) => {
       generated_at: new Date().toISOString(),
       student: {
         id: student.id,
+        school_id: school.id,
+        school_code: school.code,
+        school_name: school.name,
         admission_number: student.admission_number,
         full_name: student.full_name,
       },
