@@ -102,7 +102,7 @@ Deno.serve(async (req: Request) => {
       if (academicYear.length > 20) return response({ success: false, message: "Academic year must not exceed 20 characters." }, 400);
       if (currentTerm.length > 40) return response({ success: false, message: "Current term must not exceed 40 characters." }, 400);
       if (timezone.length > 80) return response({ success: false, message: "Timezone must not exceed 80 characters." }, 400);
-      if (!Number.isInteger(duration) || duration < 0 || duration > 600) return response({ success: false, message: "Default examination duration must be between 0 and 600 minutes. Use 0 for untimed examinations." }, 400);
+      if (!Number.isInteger(duration) || duration < 0 || duration > 300) return response({ success: false, message: "Default examination duration must be between 0 and 300 minutes. Use 0 for untimed examinations." }, 400);
       const updatedBy = authData.user.id;
       const rows = [
         { school_id: schoolId, key: "academic_year", value: academicYear, updated_by: updatedBy, updated_at: new Date().toISOString() },
