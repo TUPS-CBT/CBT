@@ -414,8 +414,8 @@ Deno.serve(async (req: Request) => {
     const now = Math.floor(Date.now() / 1000);
 
     const tokenPayload = {
-      iss: "lbis-cbt",
-      aud: "lbis-student",
+      iss: "tups-cbt",
+      aud: "tups-student",
       sub: student.id,
       role: "student",
       class_id: assignedClass.id,
