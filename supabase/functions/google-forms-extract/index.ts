@@ -151,6 +151,21 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // Storage objects are private. Return short-lived signed URLs for the teacher preview only;
+    // the save endpoint independently re-extracts and persists the school-scoped object paths.
+    for (const question of questions) {
+      const imagePath = question.question_image_url;
+      if (!imagePath) continue;
+      const { data: signed, error: signedError } = await db.storage
+        .from("question-images")
+        .createSignedUrl(imagePath, 60 * 60);
+      if (signedError || !signed?.signedUrl) {
+        console.error("Question image preview signing failed:", signedError?.message || "No signed URL returned.");
+        return respond({ success: false, message: "A question image could not be prepared for preview. Please try extracting the Form again." }, 500);
+      }
+      question.question_image_url = signed.signedUrl;
+    }
+
     const candidateFields = Array.isArray(bridgeData.candidate_fields) ? bridgeData.candidate_fields : [];
     const textFields = Array.isArray(bridgeData.text_fields) ? bridgeData.text_fields : [];
     const form = { title: bridgeData.formTitle || "", id: bridgeData.formId || formId };
