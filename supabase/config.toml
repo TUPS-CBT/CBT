@@ -33,16 +33,10 @@ verify_jwt = true
 [functions.student-exam-room]
 verify_jwt = false
 
-[functions.google-oauth-start]
-verify_jwt = true
-
 [functions.google-forms-extract]
 verify_jwt = true
 
 [functions.admin-results]
-verify_jwt = true
-
-[functions.google-refresh-token]
 verify_jwt = true
 
 [functions.staff-management]
@@ -51,8 +45,8 @@ verify_jwt = true
 [functions.staff-login]
 verify_jwt = false
 
-[functions.google-connection-status]
-verify_jwt = true
-
 [functions.google-oauth-callback]
 verify_jwt = false
+
+[functions.platform-schools]
+verify_jwt = true
