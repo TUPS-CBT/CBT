@@ -90,6 +90,7 @@ function selectSchoolWorkspace(schoolId){
  sessionStorage.setItem("tups_active_school_id",school.id);
  const selector=$("active-school-selector");if(selector)selector.value=school.id;
  updateSchoolWorkspaceLabel();
+ setPlatformMode(false);
  const ownersField=$("update-school-form-owners");if(ownersField)ownersField.value=(school.google_form_owner_emails||[]).join(", ");
  setNotice("Workspace switched to "+school.name+".");
  showPanel("overview");
