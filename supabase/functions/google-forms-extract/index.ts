@@ -119,7 +119,7 @@ Deno.serve(async (req: Request) => {
     if (!approvedOwners.length || !actualOwner || !approvedOwners.includes(actualOwner)) {
       return respond({
         success: false,
-        message: "This Google Form is not owned by an account approved for your school. Ask your school administrator to register the correct Form owner Gmail with TUPS."
+        message: "This Google Form is not owned by an account approved for your school. Ask TUPS support to register the correct Form owner Google account for your school."
       }, 403);
     }
 
