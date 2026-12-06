@@ -2,7 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 /* =========================================================
-   LBIS CBT — GOOGLE OAUTH CALLBACK
+   TUPS CBT — GOOGLE OAUTH CALLBACK
    Version 1.1
 
    PURPOSE:
@@ -12,7 +12,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
    - Verify the connected Google account.
    - Encrypt Google access and refresh tokens.
    - Store encrypted tokens in Supabase.
-   - Redirect the teacher to the LBIS Teacher Dashboard.
+   - Redirect the teacher to the TUPS CBT Teacher Dashboard.
 
    SECURITY:
    - Google OAuth state is validated using SHA-256 Base64URL.
@@ -28,7 +28,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 
 const DASHBOARD_URL =
-  "https://lbis-cbt.github.io/PRI-LBIS-CBT/teacher-dashboard.html";
+  "https://cbt.tupstechnologies.com/teacher-dashboard.html";
 
 /* =========================================================
    SECRET HANDLING
