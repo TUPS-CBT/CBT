@@ -96,6 +96,7 @@ Deno.serve(async (req: Request) => {
 
       if (error) {
         if (error.code === "23505") return response({ success: false, message: "That School Code is already in use." }, 409);
+        if (String(error.message || "").includes("GOOGLE_FORM_OWNER_ALREADY_ASSIGNED_TO_ANOTHER_SCHOOL")) return response({ success: false, message: "One of these Google Form owner accounts is already registered to another school. Each school must use its own approved Google Form owner account." }, 409);
         throw error;
       }
       return response({ success: true, message: "School created. Create its first School Admin account next.", school: created });
@@ -118,7 +119,12 @@ Deno.serve(async (req: Request) => {
         .eq("id", schoolId)
         .select("id, name, code, google_form_owner_emails, updated_at")
         .maybeSingle();
-      if (error) throw error;
+      if (error) {
+        if (String(error.message || "").includes("GOOGLE_FORM_OWNER_ALREADY_ASSIGNED_TO_ANOTHER_SCHOOL")) {
+          return response({ success: false, message: "One of these Google Form owner accounts is already registered to another school. Each school must use its own approved Google Form owner account." }, 409);
+        }
+        throw error;
+      }
       if (!updated) return response({ success: false, message: "School not found." }, 404);
       return response({ success: true, school: updated, message: "Approved Google Form owner accounts updated." });
     }
