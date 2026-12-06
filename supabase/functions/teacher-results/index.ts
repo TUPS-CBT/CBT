@@ -53,7 +53,7 @@ if(body.action==="list_results"){
   );
  }
  const answerMap=new Map();answerRows.forEach((a:any)=>{if(!answerMap.has(a.session_id))answerMap.set(a.session_id,[]);answerMap.get(a.session_id).push(a);});
- const qs=questions.data||[],mcqQuestions=qs.filter((q:any)=>Array.isArray(q.options)&&q.options.length>1),total=mcqQuestions.reduce((sum:number,q:any)=>sum+Number(q.marks||0),0);
+ const mcqQuestions=qs.filter((q:any)=>Array.isArray(q.options)&&q.options.length>1),total=mcqQuestions.reduce((sum:number,q:any)=>sum+Number(q.marks||0),0);
  const results=allSessions.map((s:any)=>{
   const student=studentMap.get(s.student_id)||{full_name:"Unknown candidate",admission_number:"—"},stored=answerMap.get(s.id)||[];
   let correctCount=0,incorrectCount=0;
