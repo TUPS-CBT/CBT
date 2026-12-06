@@ -1,0 +1,12 @@
+drop table if exists public.website_applications cascade;
+drop table if exists public.students cascade;
+drop table if exists public.teachers cascade;
+drop table if exists public.school_admins cascade;
+drop table if exists public.user_profiles cascade;
+drop table if exists public.schools cascade;
+drop function if exists public.get_my_role() cascade;
+drop function if exists public.get_my_school_id() cascade;
+drop function if exists public.set_updated_at() cascade;
+drop type if exists public.account_status cascade;
+drop type if exists public.app_role cascade;
+drop type if exists public.school_status cascade;
