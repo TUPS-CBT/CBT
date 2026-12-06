@@ -203,3 +203,43 @@ body.student-dashboard-page{background:var(--tups-navy)!important;color:#fff}
 @media(prefers-reduced-motion:no-preference){
   .primary-button,.secondary-button,.nav-button,.teacher-nav-button,.shortcut-card,.teacher-action-card{transition:background .15s ease,border-color .15s ease,box-shadow .15s ease,color .15s ease}
 }
+
+
+/* TUPS Platform Control Centre */
+.admin-layout.platform-mode .platform-only{display:block}
+.admin-layout.platform-mode nav.platform-only{display:grid}
+.admin-layout.platform-mode .workspace-only{display:none!important}
+.admin-layout.workspace-mode .platform-only{display:none!important}
+.admin-layout.workspace-mode .workspace-only{display:block}
+.admin-layout.workspace-mode nav.workspace-only{display:grid}
+.platform-hero{
+ display:flex;align-items:flex-start;justify-content:space-between;gap:24px;
+ margin:0 0 22px;padding:28px 30px;border:1px solid #b5efff;border-left:5px solid #03cdff;
+ border-radius:12px;background:#fff;box-shadow:var(--tups-glow)
+}
+.platform-hero h2{margin:0;color:#02071a;font-size:clamp(24px,3vw,32px)}
+.platform-hero p:not(.eyebrow){max-width:720px;margin:9px 0 0;color:#555b66;font-size:13px;line-height:1.65}
+.platform-hero .eyebrow{color:#007fa3!important}
+.platform-status-pill{flex:0 0 auto;padding:8px 12px;border:1px solid #9cecff;border-radius:30px;background:#e7faff;color:#005b78;font-size:10px;font-weight:900;letter-spacing:.6px}
+.platform-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0 24px}
+.platform-stat-grid .stat-card{min-height:110px;border-top:3px solid #03cdff;background:#fff;box-shadow:var(--tups-glow)}
+.platform-stat-grid .stat-card strong{color:#02071a;font-size:28px}
+.platform-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 30px}
+.platform-action-card{min-height:180px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:21px;border:1px solid #d9e8ee;border-radius:11px;background:#fff;color:#171923;text-align:left;cursor:pointer;box-shadow:var(--tups-glow);transition:transform .15s,border-color .15s,box-shadow .15s}
+.platform-action-card:hover{transform:translateY(-2px);border-color:#03cdff;box-shadow:0 0 0 1px rgba(3,205,255,.35),0 12px 28px rgba(3,205,255,.2)}
+.platform-action-card>span{width:38px;height:38px;display:grid;place-items:center;border-radius:9px;background:#e7faff;color:#00627f;font-size:19px;font-weight:900}
+.platform-action-card strong{color:#02071a;font-size:15px}
+.platform-action-card small{color:#69717d;font-size:11px;line-height:1.6}
+.platform-action-card b{margin-top:auto;color:#007fa3;font-size:11px}
+.platform-selection-note{align-self:center;color:#69717d;font-size:12px;line-height:1.6}
+#school-admin-create-wrap[hidden]{display:none!important}
+#school-admin-create-wrap .form-card{margin-top:14px}
+#school-admin-create-wrap .section-title h3{color:#02071a!important}
+#panel-platform-staff .form-card h4{margin:0 0 18px;color:#02071a;font-size:16px}
+.platform-mode .sidebar .brand-mark{font-size:11px}
+.platform-mode .sidebar .nav-button{white-space:normal}
+.platform-mode .platform-return-button{display:none}
+.admin-body .platform-stat-grid .stat-card>span{color:#66717f}
+.admin-body .platform-action-card:focus-visible{outline:3px solid rgba(3,205,255,.35);outline-offset:3px}
+@media(max-width:1050px){.platform-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.platform-hero{align-items:flex-start;flex-direction:column;padding:22px}.platform-action-grid{grid-template-columns:1fr}.platform-stat-grid{gap:10px}.platform-stat-grid .stat-card{padding:15px}}
