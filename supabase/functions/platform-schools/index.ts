@@ -70,6 +70,52 @@ Deno.serve(async (req: Request) => {
       return response({ success: true, schools: data || [], page, limit, total: count || 0 });
     }
 
+    if (action === "get_school_settings") {
+      const schoolId = clean(body.school_id);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(schoolId)) {
+        return response({ success: false, message: "Choose a valid school." }, 400);
+      }
+      const { data: school, error: schoolError } = await db.from("schools").select("id,name,code,status").eq("id", schoolId).maybeSingle();
+      if (schoolError) throw schoolError;
+      if (!school) return response({ success: false, message: "School not found." }, 404);
+      const { data: rows, error } = await db.from("app_settings").select("key,value,updated_at").eq("school_id", schoolId);
+      if (error) throw error;
+      const settings: Record<string, unknown> = {};
+      for (const row of rows || []) settings[row.key] = row.value;
+      return response({ success: true, school, settings });
+    }
+
+    if (action === "save_school_settings") {
+      const schoolId = clean(body.school_id);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(schoolId)) {
+        return response({ success: false, message: "Choose a valid school." }, 400);
+      }
+      const { data: school, error: schoolError } = await db.from("schools").select("id").eq("id", schoolId).maybeSingle();
+      if (schoolError) throw schoolError;
+      if (!school) return response({ success: false, message: "School not found." }, 404);
+      const input = body.settings && typeof body.settings === "object" && !Array.isArray(body.settings) ? body.settings as Record<string, unknown> : {};
+      const academicYear = clean(input.academic_year);
+      const currentTerm = clean(input.current_term);
+      const timezone = clean(input.timezone);
+      const duration = Number(input.default_exam_duration_minutes);
+      const resultsVisibility = input.results_visibility === true;
+      if (academicYear.length > 20) return response({ success: false, message: "Academic year must not exceed 20 characters." }, 400);
+      if (currentTerm.length > 40) return response({ success: false, message: "Current term must not exceed 40 characters." }, 400);
+      if (timezone.length > 80) return response({ success: false, message: "Timezone must not exceed 80 characters." }, 400);
+      if (!Number.isInteger(duration) || duration < 0 || duration > 600) return response({ success: false, message: "Default examination duration must be between 0 and 600 minutes. Use 0 for untimed examinations." }, 400);
+      const updatedBy = authData.user.id;
+      const rows = [
+        { school_id: schoolId, key: "academic_year", value: academicYear, updated_by: updatedBy, updated_at: new Date().toISOString() },
+        { school_id: schoolId, key: "current_term", value: currentTerm, updated_by: updatedBy, updated_at: new Date().toISOString() },
+        { school_id: schoolId, key: "timezone", value: timezone || "Africa/Lagos", updated_by: updatedBy, updated_at: new Date().toISOString() },
+        { school_id: schoolId, key: "default_exam_duration_minutes", value: duration, updated_by: updatedBy, updated_at: new Date().toISOString() },
+        { school_id: schoolId, key: "results_visibility", value: resultsVisibility, updated_by: updatedBy, updated_at: new Date().toISOString() },
+      ];
+      const { error } = await db.from("app_settings").upsert(rows, { onConflict: "school_id,key" });
+      if (error) throw error;
+      return response({ success: true, message: "School settings saved successfully." });
+    }
+
     if (action === "create_school") {
       const name = clean(body.name);
       const code = clean(body.code).toUpperCase();
