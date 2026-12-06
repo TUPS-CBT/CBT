@@ -72,7 +72,6 @@ Deno.serve(async req=>{
     answerRows.push(...fetched);
    }
    const answersBySession=new Map();answerRows.forEach((a:any)=>{if(!answersBySession.has(a.session_id))answersBySession.set(a.session_id,[]);answersBySession.get(a.session_id).push(a);});
-   const allQuestions=questionResult.data||[];
    const mcqQuestions=allQuestions.filter((q:any)=>Array.isArray(q.options)&&q.options.length>1);
    const theoryQuestions=allQuestions.filter((q:any)=>!Array.isArray(q.options)||q.options.length<=1);
    const mcqTotalMarks=mcqQuestions.reduce((sum:number,q:any)=>sum+Number(q.marks||0),0);
