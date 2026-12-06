@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
     const { data: profile, error: profileError } =
       await adminClient
         .from("user_profiles")
-        .select("id, role, admin_level, active")
+        .select("id, role, admin_level, active, school_id")
         .eq("id", authData.user.id)
         .single();
 
@@ -106,6 +106,9 @@ Deno.serve(async (req: Request) => {
       }, 403);
     }
 
+    const schoolId = profile.school_id;
+    if (!schoolId) return jsonResponse({ success: false, message: "A school administrator account is required." }, 403);
+
     const body = await req.json();
 
     // LIST CLASSES
@@ -114,6 +117,7 @@ Deno.serve(async (req: Request) => {
         await adminClient
           .from("classes")
           .select("id, name, level, sort_order, active")
+          .eq("school_id", schoolId)
           .order("sort_order", { ascending: true })
           .order("name", { ascending: true });
 
@@ -171,6 +175,7 @@ Deno.serve(async (req: Request) => {
         await adminClient
           .from("classes")
           .select("id")
+          .eq("school_id", schoolId)
           .ilike("name", name)
           .limit(1)
           .maybeSingle();
@@ -188,6 +193,7 @@ Deno.serve(async (req: Request) => {
         await adminClient
           .from("classes")
           .insert({
+            school_id: schoolId,
             name,
             level: level || null,
             sort_order: sortOrderRaw,
