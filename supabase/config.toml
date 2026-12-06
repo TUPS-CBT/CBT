@@ -45,8 +45,5 @@ verify_jwt = true
 [functions.staff-login]
 verify_jwt = false
 
-[functions.google-oauth-callback]
-verify_jwt = false
-
 [functions.platform-schools]
 verify_jwt = true
