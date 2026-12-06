@@ -872,7 +872,8 @@ Deno.serve(async (req: Request) => {
         .from("answers")
         .select("id", { count: "exact", head: true })
         .eq("session_id", session.id)
-        .eq("school_id", session.school_id);
+        .eq("school_id", session.school_id)
+        .not("selected_option_index", "is", null);
 
       if (countError) throw countError;
 
