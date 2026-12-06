@@ -540,3 +540,20 @@ body.admin-body #admin-layout .main-area .content-area .student-modal-card h3 {
 }
 .school-context-selector[hidden] { display: none !important; }
 #school-management-nav[hidden] { display: none !important; }
+
+
+/* School onboarding Form-owner allowlist */
+.form-grid-wide { grid-column: 1 / -1; }
+.form-grid-wide textarea,
+#update-school-form-owners {
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid #d4d4d8;
+  border-radius: 7px;
+  color: #202124;
+  background: #fff;
+  font: inherit;
+  resize: vertical;
+}
+.form-grid-wide small { display: block; margin-top: 5px; color: #6b7280; font-size: 12px; }
