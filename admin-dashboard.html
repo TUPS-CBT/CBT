@@ -20,6 +20,7 @@
   <button class="nav-button" data-panel="school-management" id="school-management-nav" hidden><span>▦</span> Manage Schools</button>
   <button class="nav-button" data-panel="school-administrators" id="school-administrators-nav" hidden><span>♙</span> School Administrators</button>
   <button class="nav-button" data-panel="platform-staff" id="platform-staff-nav" hidden><span>♜</span> Platform Staff</button>
+  <button class="nav-button" data-panel="school-settings" id="school-settings-nav" hidden><span>⚙</span> School Settings</button>
  </nav>
  <div class="sidebar-caption workspace-only" id="workspace-menu-caption">SCHOOL WORKSPACE</div>
  <div class="sidebar-caption workspace-only">MAIN MENU</div>
@@ -115,6 +116,22 @@
 </div>
    <div class="section-title"><div><h3>Registered School Administrators</h3><p id="school-admin-list-caption">Select a school to view its administrator accounts.</p></div></div>
    <div class="table-card"><div class="table-scroll"><table class="staff-table"><thead><tr><th>Name</th><th>Staff Code</th><th>Email</th><th>Access</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="school-admins-table-body"><tr><td colspan="7" class="table-empty">Select a school.</td></tr></tbody></table></div></div>
+  </section>
+  <section class="panel-view" id="panel-school-settings">
+   <div class="section-title"><div><h3>School Settings</h3><p>Maintain academic session details and default examination preferences separately for each school.</p></div></div>
+   <form id="school-settings-form" class="form-card">
+    <div class="form-grid">
+     <label>Select school<select id="school-settings-school-select" required><option value="">Choose a school</option></select></label>
+     <label>Academic year<input name="academic_year" maxlength="20" placeholder="e.g. 2026/2027"></label>
+     <label>Current term<select name="current_term"><option value="">Select term</option><option value="First Term">First Term</option><option value="Second Term">Second Term</option><option value="Third Term">Third Term</option></select></label>
+     <label>School timezone<input name="timezone" maxlength="80" value="Africa/Lagos" placeholder="Africa/Lagos"></label>
+     <label>Default examination duration (minutes)<input name="default_exam_duration_minutes" type="number" min="0" max="600" step="1" value="0" required></label>
+     <label><span>Student result visibility</span><select name="results_visibility"><option value="false">Hidden until released by school</option><option value="true">Visible when results are available</option></select></label>
+    </div>
+    <button class="primary-button" id="save-school-settings-button" type="submit">Save School Settings</button>
+    <p class="form-help">These are school-level defaults. Existing examinations and their individual access controls are not changed by saving these settings. A duration of 0 means untimed.</p>
+   </form>
+   <div id="school-settings-status" class="form-help" aria-live="polite">Choose a school to load its saved settings.</div>
   </section>
   <section class="panel-view" id="panel-platform-staff">
    <div class="section-title"><div><h3>TUPS Platform Staff</h3><p>Platform Super Admin accounts are separate from school administrators and have platform-wide privileges.</p></div><button class="secondary-button" id="refresh-platform-staff" type="button">Refresh Platform Staff</button></div>
