@@ -2,7 +2,7 @@
 /**
  * ============================================================
  * TUPS CBT — GOOGLE FORMS INTEGRATION
- * VERSION 2.9 — QUEUE AND FORM SUBMISSION DIAGNOSTICS
+ * VERSION 1.0 — MULTI-SCHOOL CENTRAL FORMS BRIDGE
  * ============================================================
  *
  * - Supports multiple Google Forms through formId.
@@ -31,9 +31,9 @@ const CBT_QUEUE_CONFIG = {
   SUPABASE_URL_PROPERTY: "TUPS_SUPABASE_URL",
   SERVICE_KEY_PROPERTY: "TUPS_SUPABASE_SERVICE_ROLE_KEY",
 
-  CLAIM_RPC: "lbis_claim_forms_submission",
-  COMPLETE_RPC: "lbis_complete_forms_submission",
-  FAIL_RPC: "lbis_fail_forms_submission",
+  CLAIM_RPC: "tups_claim_forms_submission",
+  COMPLETE_RPC: "tups_complete_forms_submission",
+  FAIL_RPC: "tups_fail_forms_submission",
 
   LEASE_MINUTES: 5,
   MAX_ATTEMPTS: 5,
