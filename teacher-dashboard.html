@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#64172d"><meta name="description" content="TUPS CBT Teacher Dashboard">
+<title>TUPS CBT | Teacher Dashboard</title>
+<link rel="stylesheet" href="assets/css/app.css?v=20261201-footerbase2">
+<link rel="stylesheet" href="assets/css/teacher-dashboard.css?v=20261204-resulttable1">
+<link rel="stylesheet" href="assets/css/google-forms-import.css?v=20261124-1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/auth.js?v=20261124-3" defer></script>
+<script src="assets/js/teacher-dashboard.js?v=20261125-teacherfix2" defer></script>
+<script src="assets/js/google-forms-import.js?v=20261126-theorymcq1" defer></script>
+</head>
+<body class="teacher-body">
+<div id="unsupported-device" class="device-message" role="alert" hidden><div class="device-message__panel"><h1>Device not supported</h1><p>TUPS CBT is designed for laptops, desktop computers and tablets. Please access the system using a supported device.</p></div></div>
+<div class="teacher-layout" id="teacher-layout">
+<aside class="teacher-sidebar">
+ <a class="teacher-brand" href="teacher-dashboard.html"><span class="teacher-brand-mark">LBIS</span><span><b>TUPS CBT</b><small>Teacher Portal</small></span></a>
+ <p class="sidebar-label">TEACHING WORKSPACE</p>
+ <nav class="teacher-nav" aria-label="Teacher dashboard navigation">
+  <button class="teacher-nav-button active" type="button" data-panel="overview"><span>▦</span> Overview</button>
+  <button class="teacher-nav-button" type="button" data-panel="create-exam"><span>＋</span> Create Examination</button>
+  <button class="teacher-nav-button" type="button" data-panel="my-exams"><span>▤</span> My Examinations</button>
+  <button class="teacher-nav-button" type="button" data-panel="question-bank"><span>☷</span> Question Extraction</button>
+  <button class="teacher-nav-button" type="button" data-panel="results"><span>▣</span> Results</button>
+ </nav>
+ <div class="teacher-sidebar-bottom">
+  <div class="teacher-help"><strong>Need assistance?</strong><p>Contact the school CBT administrator for account or examination support.</p></div>
+  <button id="teacher-sign-out" class="teacher-logout" type="button">↪ &nbsp; Sign Out</button>
+ </div>
+</aside>
+<main class="teacher-main">
+ <header class="teacher-topbar"><div><span class="topbar-kicker">LEAD BRITISH INTERNATIONAL SCHOOL</span><h1 id="teacher-page-title">Teacher Overview</h1></div><div class="teacher-user"><span class="teacher-online-dot"></span><span id="teacher-top-name">Loading account…</span><span class="teacher-avatar" id="teacher-avatar">T</span><button id="teacher-top-sign-out" class="teacher-top-logout" type="button">Logout</button></div></header>
+ <div class="teacher-content">
+  <section class="teacher-panel active" id="teacher-panel-overview">
+   <div class="teacher-welcome"><div><p class="teacher-eyebrow">TEACHER WORKSPACE</p><h2>Welcome, <span id="teacher-name">…</span></h2><p>Prepare examinations, extract questions and manage the assessments you create.</p></div><span class="teacher-role-pill">TEACHER ACCOUNT</span></div>
+   <div class="teacher-profile-grid">
+    <article class="teacher-info-card"><span>STAFF CODE</span><strong id="teacher-code">—</strong></article>
+    <article class="teacher-info-card"><span>ACCOUNT STATUS</span><strong class="teacher-status-good">Active</strong></article>
+    <article class="teacher-info-card"><span>MY EXAMINATIONS</span><strong id="teacher-exam-count">—</strong></article>
+   </div>
+   <div class="teacher-section-heading"><div><h3>Quick Actions</h3><p>Start preparing an examination or review your existing work.</p></div></div>
+   <div class="teacher-action-grid">
+    <button type="button" class="teacher-action-card" data-open-panel="create-exam"><span class="action-icon">＋</span><strong>Create Examination</strong><small>Set up a new class assessment.</small><em>Open workspace →</em></button>
+    <button type="button" class="teacher-action-card" data-open-panel="question-bank"><span class="action-icon">☷</span><strong>Question Extraction</strong><small>Bring supported MCQ questions in from Google Forms.</small><em>Open workspace →</em></button>
+    <button type="button" class="teacher-action-card" data-open-panel="my-exams"><span class="action-icon">▤</span><strong>My Examinations</strong><small>Review examinations created under your account.</small><em>View examinations →</em></button>
+   </div>
+   <div class="teacher-notice teacher-notice-info"><strong>Important</strong><p>Teachers prepare and publish examination content for review. Examination admission is controlled from the LBIS Administration Portal. Publishing an examination does not automatically open it to candidates.</p></div>
+  </section>
+  <section class="teacher-panel" id="teacher-panel-create-exam">
+   <div class="teacher-section-heading"><div><p class="teacher-eyebrow">EXAMINATION SETUP</p><h3>Create Examination</h3><p>Enter the details below to create an examination ready for question extraction.</p></div></div>
+   <form id="teacher-create-exam-form" class="teacher-form-card">
+    <div class="teacher-form-grid">
+     <label class="teacher-field teacher-field-wide">Examination title<input id="exam-title" name="title" type="text" maxlength="160" placeholder="e.g. First Term Mathematics Examination" required></label>
+     <label class="teacher-field">Subject<input id="exam-subject" name="subject" type="text" maxlength="100" placeholder="e.g. Mathematics" required></label>
+     <label class="teacher-field">Class<select id="exam-class" name="class_id" required><option value="">Loading classes…</option></select></label>
+     <label class="teacher-field">Duration (minutes)<input id="exam-duration" name="duration_minutes" type="number" min="0" max="300" step="1" value="60" required><small>Enter 0 for an untimed examination, or 1 to 300 minutes.</small></label>
+     <label class="teacher-field">Scheduled start (optional)<input id="exam-starts-at" name="starts_at" type="datetime-local"><small>Leave blank if the date has not been decided.</small></label>
+     <label class="teacher-field">Scheduled end (optional)<input id="exam-ends-at" name="ends_at" type="datetime-local"><small>If supplied, the end must be after the start.</small></label>
+    </div>
+    <div class="teacher-form-actions"><p id="teacher-create-message" class="teacher-form-message" role="status" aria-live="polite"></p><button id="teacher-create-submit" class="teacher-primary-button" type="submit">Save Examination</button></div>
+   </form>
+   <div class="teacher-notice teacher-notice-info"><strong>Ready for question extraction</strong><p>Saving creates the examination with Ready status and adds it to your Extract Questions list. This does not publish, activate or open the examination to candidates. You can extract and review its questions in the next workflow stage.</p></div>
+  </section>
+  <section class="teacher-panel" id="teacher-panel-my-exams">
+   <div class="teacher-section-heading teacher-section-heading-row"><div><p class="teacher-eyebrow">YOUR ASSESSMENTS</p><h3>My Examinations</h3><p>Only examinations created by your teacher account are shown here.</p></div><button id="teacher-refresh-exams" class="teacher-secondary-button" type="button">↻ Refresh List</button></div>
+   <div class="teacher-table-card"><div class="teacher-table-scroll"><table><thead><tr><th>Examination</th><th>Subject</th><th>Class</th><th>Duration</th><th>Questions</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody id="teacher-exams-body"><tr><td colspan="8" class="teacher-table-empty">Loading your examinations…</td></tr></tbody></table></div></div>
+   <p id="teacher-exams-summary" class="teacher-table-summary"></p>
+  </section>
+  <section class="teacher-panel" id="teacher-panel-question-bank">
+   <div class="teacher-section-heading"><div><p class="teacher-eyebrow">GOOGLE FORMS BRIDGE</p><h3>Question Extraction</h3><p>Import supported multiple-choice questions and review them before publishing.</p></div></div>
+   <div class="teacher-process-grid">
+    <article><span>01</span><h4>Provide Google Form</h4><p>Paste the Google Forms link or Form ID for the examination.</p></article>
+    <article><span>02</span><h4>Extract Questions</h4><p>The bridge reads supported single-answer MCQ items and identifies unsupported items.</p></article>
+    <article><span>03</span><h4>Review Preview</h4><p>Check question text, answer choices, correct answers and marks before saving.</p></article>
+    <article><span>04</span><h4>Extract and Review</h4><p>Extract questions into the saved examination, review them, then submit it for administrator activation.</p></article>
+   </div>
+   <div class="teacher-notice teacher-notice-info"><strong>Review is mandatory</strong><p>Extracted questions will not be published automatically. The teacher must inspect the extraction preview first. The initial release supports single-correct-answer MCQs only.</p></div>
+   <div class="teacher-google-card" aria-labelledby="google-connection-heading">
+    <div class="teacher-google-card__heading">
+     <div class="teacher-google-card__identity"><span class="teacher-google-icon" aria-hidden="true">G</span><div><h4 id="google-connection-heading">Google Account Connection</h4><p>Connect the Google account that owns the Google Forms you want to import.</p></div></div>
+     <span id="google-connection-badge" class="google-connection-badge checking">Checking connection…</span>
+    </div>
+    <div id="google-connected-details" class="teacher-google-connected" hidden>
+     <span class="teacher-google-check" aria-hidden="true">✓</span>
+     <div><strong id="google-account-email">—</strong><small>Google account connected</small></div>
+     <button id="google-disconnect-button" class="teacher-secondary-button" type="button">Disconnect</button>
+    </div>
+    <div id="google-not-connected-details" class="teacher-google-not-connected" hidden>
+     <p>Connect your Google account to grant TUPS CBT read-only access to supported Google Forms. You will choose and approve the account on Google's secure sign-in page.</p>
+     <button id="google-connect-button" class="teacher-primary-button" type="button">Connect Google Account</button>
+    </div>
+    <p id="google-connection-message" class="teacher-google-message" role="status" aria-live="polite"></p>
+   </div>
+   <div class="google-import-card">
+    <h4>Import Questions from Google Forms</h4>
+    <p class="google-import-intro">Choose one of your examinations, paste its Google Form link, and extract supported single-answer multiple-choice questions. Review the extracted questions and correct answers before saving them.</p>
+    <div class="google-import-controls">
+     <label class="google-import-field">Select examination
+      <select id="google-import-exam"><option value="">Loading your examinations…</option></select>
+     </label>
+     <label class="google-import-field">Google Form link or Form ID
+      <input id="google-import-form-url" type="url" inputmode="url" placeholder="https://docs.google.com/forms/d/…" autocomplete="url">
+     </label>
+    </div>
+    <div class="google-import-actions">
+     <button id="google-import-extract" class="google-import-extract" type="button">Extract Questions</button>
+     <button id="google-import-save" class="google-import-save" type="button" disabled>Save Questions to Examination</button>
+     <button id="google-import-refresh-exams" class="google-import-refresh" type="button">Refresh Examinations</button>
+    </div>
+    <p id="google-import-message" class="google-import-message" role="status" aria-live="polite"></p>
+    <section id="google-import-preview" class="google-import-preview" hidden aria-live="polite">
+     <h4>Extraction Preview</h4>
+     <p id="google-import-summary" class="google-import-summary"></p>
+     <section id="google-import-identity-preview" class="google-import-identity-preview" hidden>
+      <h4>Candidate Identity Fields</h4>
+      <ul id="google-import-identity-list"></ul>
+     </section>
+     <div id="google-import-question-list" class="google-import-question-list"></div>
+     <div class="google-import-warning"><strong>Review before saving:</strong> Confirm each question and its highlighted correct answer. Saving synchronises Google Forms-imported questions for this examination while preserving manually added questions. It does not publish or activate the examination.</div>
+    </section>
+   </div>
+  </section>
+  <section class="teacher-panel" id="teacher-panel-results">
+   <div class="teacher-section-heading teacher-section-heading-row"><div><p class="teacher-eyebrow">ASSESSMENT PERFORMANCE</p><h3>My Examination Results</h3><p>Review results only for examinations created by your teacher account.</p></div><div class="teacher-results-actions"><button id="teacher-results-download" class="teacher-secondary-button" type="button">Download CSV</button><button id="teacher-results-print" class="teacher-secondary-button" type="button">Print Results</button><button id="teacher-results-refresh" class="teacher-secondary-button" type="button">↻ Refresh</button></div></div>
+   <div class="teacher-results-filter-card"><label class="teacher-field">Examination<select id="teacher-results-exam"><option value="">Select examination</option></select></label><label class="teacher-field">Search candidate<input id="teacher-results-search" type="search" placeholder="Student name or admission number"></label><label class="teacher-field">Attempts<select id="teacher-results-attempts"><option value="latest">Latest attempts only</option><option value="all">All attempts</option></select></label></div>
+   <div class="teacher-results-stat-grid"><article><span>RESULT RECORDS</span><strong id="teacher-results-total">—</strong></article><article><span>AVERAGE SCORE</span><strong id="teacher-results-average">—</strong></article><article><span>HIGHEST SCORE</span><strong id="teacher-results-highest">—</strong></article><article><span>SUBMITTED</span><strong id="teacher-results-submitted">—</strong></article></div>
+   <div class="teacher-table-card teacher-results-table-card"><div class="teacher-table-scroll"><table><thead><tr><th>Candidate</th><th>Admission No.</th><th>Class</th><th>Attempt</th><th>Score</th><th>Status</th><th>Submitted</th><th>View</th></tr></thead><tbody id="teacher-results-body"><tr><td colspan="8" class="teacher-table-empty">Choose an examination to view results.</td></tr></tbody></table></div><p id="teacher-results-summary" class="teacher-table-summary"></p></div>
+   <div id="teacher-result-modal" class="teacher-result-modal" hidden><div class="teacher-result-modal-card"><div class="teacher-section-heading teacher-section-heading-row"><div><p class="teacher-eyebrow">CANDIDATE RESULT</p><h3 id="teacher-result-name">Result</h3><p id="teacher-result-subtitle"></p></div><div class="teacher-results-actions"><button id="teacher-result-print" class="teacher-secondary-button" type="button">Print Result</button><button id="teacher-result-close" class="teacher-secondary-button" type="button">Close</button></div></div><div id="teacher-result-detail"></div></div></div>
+  </section>
+  <p id="teacher-dashboard-message" class="teacher-message" role="status" aria-live="polite"></p>
+ </div>
+ <footer class="tups-footer"><strong>Designed by TUPS Technologies: visit <a href="https://info.tupstechnologies.com/" target="_blank" rel="noopener noreferrer"><em>info.tupstechnologies.com</em></a> for enquiry.</strong></footer>
+</main>
+</div>
+<script src="assets/js/password-toggle.js?v=20261127-toggle1" defer></script>
+</body>
+</html>
