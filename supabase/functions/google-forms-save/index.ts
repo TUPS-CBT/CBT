@@ -126,11 +126,17 @@ Deno.serve(async (req: Request) => {
         : [];
       const questionText = typeof source.question === "string" ? source.question.trim() : "";
       const sourceItemId = String(source.itemId || "");
-      if (!sourceItemId || !questionText || !options.length) continue;
+      if (!sourceItemId || !questionText || !options.length) {
+        unsupportedItems.push({ itemId: sourceItemId, title: questionText, reason: "Question text, item ID or options are missing." });
+        continue;
+      }
 
       const isTheory = options.length === 1;
       const correctOptionIndex = isTheory ? 0 : source.options.findIndex((option: any) => option?.isCorrect === true);
-      if (!isTheory && correctOptionIndex < 0) continue;
+      if (!isTheory && correctOptionIndex < 0) {
+        unsupportedItems.push({ itemId: sourceItemId, title: questionText, reason: "No correct answer key was found. Confirm the Form is configured as a quiz." });
+        continue;
+      }
 
       const imagePath = typeof source.questionImagePath === "string" ? source.questionImagePath.trim() : "";
       if (imagePath && !imagePath.startsWith(`${teacher.school_id}/${exam.id}/`)) {
