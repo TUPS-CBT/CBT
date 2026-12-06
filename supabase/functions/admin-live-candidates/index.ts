@@ -23,8 +23,8 @@ Deno.serve(async (req: Request) => {
   try {
     const url = Deno.env.get("SUPABASE_URL");
     if (!url) throw new Error("Supabase URL is not configured.");
-    const publishable = secret("SUPABASE_PUBLISHABLE_KEYS");
-    const serviceRole = secret("SUPABASE_SECRET_KEYS");
+    const publishable = secret("TUPS_PUBLISHABLE_KEYS");
+    const serviceRole = secret("TUPS_SECRET_KEYS");
     const authorization = (req.headers.get("Authorization") || "").trim();
     const token = authorization.toLowerCase().startsWith("bearer ")
       ? authorization.slice(7).trim()
