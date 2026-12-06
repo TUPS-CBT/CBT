@@ -151,7 +151,7 @@ Deno.serve(async (req: Request) => {
       const { data: exams, error: examError } = await db
         .from("examinations")
         .select(
-          "id, title, subject, class_id, status, accepts_new_candidates, duration_minutes, starts_at, ends_at, created_at"
+          "id, title, subject, class_id, status, accepts_new_candidates, duration_minutes, starts_at, ends_at, extracted_question_count, created_at"
         )
         .eq("school_id", schoolId)
         .order("created_at", { ascending: false });
@@ -269,7 +269,7 @@ Deno.serve(async (req: Request) => {
 
       const { data: exam, error: examError } = await db
         .from("examinations")
-        .select("id, status, accepts_new_candidates")
+        .select("id, status, accepts_new_candidates, extracted_question_count")
         .eq("id", examId)
         .eq("school_id", schoolId)
         .maybeSingle();
@@ -284,6 +284,25 @@ Deno.serve(async (req: Request) => {
           },
           404
         );
+      }
+
+      if (accepting) {
+        const { count: savedQuestionCount, error: questionCountError } = await db
+          .from("questions")
+          .select("id", { count: "exact", head: true })
+          .eq("exam_id", examId)
+          .eq("school_id", schoolId);
+
+        if (questionCountError) throw questionCountError;
+        if (!savedQuestionCount || savedQuestionCount < 1) {
+          return jsonResponse(
+            {
+              success: false,
+              message: "This examination cannot be opened because it has no saved questions. Ask the teacher to import and save its questions first.",
+            },
+            409
+          );
+        }
       }
 
       if (
