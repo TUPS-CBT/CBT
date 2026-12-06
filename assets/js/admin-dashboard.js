@@ -314,17 +314,17 @@ $("global-exam-password-form").addEventListener("submit", async (event) => {
  const button = $("reset-global-exam-password");
  if (password.length < 8) { setNotice("The new password must contain at least 8 characters."); return; }
  if (password !== confirmation) { setNotice("The two password entries do not match."); return; }
- if (!window.confirm("Reset the one global examination password for every subject and examination?")) return;
+ if (!window.confirm("Reset the one school examination password for every subject and examination?")) return;
  button.disabled = true; button.textContent = "Resetting…"; setNotice("");
  try {
   const { data, error } = await window.supabaseClient.functions.invoke("admin-exam-access", {
    body: { action: "reset_global_password", new_password: password }
   });
   if (error) throw error;
-  if (!data || data.success !== true) throw new Error(data?.message || "The global examination password could not be reset.");
+  if (!data || data.success !== true) throw new Error(data?.message || "The school examination password could not be reset.");
   form.reset(); setNotice(data.message || "Global examination password reset successfully.");
  } catch (error) {
-  setNotice(error?.message || "Unable to reset the global examination password.");
+  setNotice(error?.message || "Unable to reset the school examination password.");
  } finally {
   button.disabled = false; button.textContent = "Reset Global Password";
  }
