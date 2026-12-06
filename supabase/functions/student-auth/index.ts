@@ -177,9 +177,17 @@ async function signStudentToken(
    or when the 15-minute failure window expires.
    ========================================================= */
 
-async function hashRateKey(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
+async function hashRateKey(value: string, pepper: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(pepper),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const digest = await crypto.subtle.sign(
+    "HMAC",
+    key,
     new TextEncoder().encode(value),
   );
   return Array.from(new Uint8Array(digest))
@@ -269,7 +277,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const rateKey = schoolCode + ":" + admissionNumber.toUpperCase();
-    const rateKeyHash = await hashRateKey(rateKey);
+    const rateKeyHash = await hashRateKey(rateKey, serviceRoleKey);
 
     const db = createClient(
       supabaseUrl,
