@@ -344,7 +344,7 @@ async function loadSessionData(
     .from("answers")
     .select("question_id, selected_option_index, saved_at")
     .eq("session_id", session.id)
-        .eq("school_id", session.school_id);
+      .eq("school_id", session.school_id);
 
   if (answerError) throw answerError;
 
@@ -805,6 +805,7 @@ Deno.serve(async (req: Request) => {
           updated_at: now,
         })
         .eq("id", session.id)
+        .eq("school_id", session.school_id)
         .eq("status", "in_progress");
 
       if (error) throw error;
@@ -845,7 +846,8 @@ Deno.serve(async (req: Request) => {
       const { data: savedAnswers, error: savedAnswersError } = await db
         .from("answers")
         .select("question_id")
-        .eq("session_id", session.id);
+        .eq("session_id", session.id)
+        .eq("school_id", session.school_id);
 
       if (savedAnswersError) throw savedAnswersError;
 
