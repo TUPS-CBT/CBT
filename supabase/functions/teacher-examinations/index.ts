@@ -108,7 +108,7 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ success: false, message: "Unable to load your school's examination defaults." }, 500);
       }
 
-      const configuredDuration = setting?.value == null ? 60 : Number(setting.value);
+      const configuredDuration = setting?.value == null ? 0 : Number(setting.value);
       const defaultDuration = Number.isInteger(configuredDuration) && configuredDuration >= 0 && configuredDuration <= 300
         ? configuredDuration
         : 60;
