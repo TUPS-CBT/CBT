@@ -1,0 +1,526 @@
+:root{--navy:#64172d;--navy2:#781d37;--cyan:#b36b7e;--ink:#292629;--muted:#77727a;--line:#e2dfe1;--bg:#f5f4f5;--lbis-maroon:#781d37;--lbis-maroon-dark:#591326;--lbis-maroon-soft:#f7edf0;--lbis-grey:#77727a}
+*{box-sizing:border-box}.admin-body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}.admin-layout{min-height:100vh;display:grid;grid-template-columns:260px minmax(0,1fr)}.sidebar{background:var(--navy);color:#fff;min-height:100vh;padding:24px 15px 18px;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:12px;padding:0 10px 28px;color:#fff;text-decoration:none}.brand-mark{width:43px;height:43px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:12px}.brand b,.brand small{display:block}.brand b{font-size:16px}.brand small{font-size:10px;color:#b9cbd7;margin-top:4px}.sidebar-caption{padding:14px 11px 8px;color:#8fa9ba;font-size:9px;font-weight:800;letter-spacing:1.3px}.side-nav{display:grid;gap:4px}.nav-button{border:0;background:transparent;color:#d4e0e8;text-align:left;padding:12px 12px;border-radius:7px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:12px}.nav-button span{width:17px;text-align:center;color:#83cbd4;font-size:16px}.nav-button:hover,.nav-button.active{background:#204a67;color:#fff}.nav-button.active{box-shadow:inset 3px 0 var(--cyan)}.sidebar-bottom{margin-top:auto;padding:18px 5px 0}.logout-button{width:100%;padding:12px;border:1px solid #496579;border-radius:7px;background:transparent;color:#fff;cursor:pointer;text-align:left}.main-area{min-width:0;display:flex;flex-direction:column}.topbar{height:78px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px}.topbar-label{font-size:9px;letter-spacing:1.4px;color:#7b8c98;font-weight:800}.topbar h1{font-size:19px;margin:5px 0 0}.topbar-user{display:flex;align-items:center;gap:10px;font-size:12px;color:#526878}.online-dot{width:8px;height:8px;border-radius:50%;background:#20a875}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e8f3f6;color:#1c6174;font-weight:800}.content-area{width:min(1250px,100%);padding:30px 34px;flex:1;margin:0 auto}.welcome-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}.eyebrow{font-size:9px;letter-spacing:1.5px;color:#77909e;font-weight:800;margin:0 0 8px}.welcome-row h2{font-size:25px;margin:0 0 7px}.welcome-row p:not(.eyebrow){font-size:12px;color:var(--muted);margin:0}.role-pill{border-radius:20px;background:#e6f4f6;color:#176579;padding:8px 13px;font-size:11px;font-weight:700}.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.stat-card,.table-card,.form-card,.security-note{background:#fff;border:1px solid var(--line);border-radius:10px;padding:21px;box-shadow:0 5px 18px rgba(18,45,67,.035)}.stat-card span{font-size:9px;color:#80909b;letter-spacing:1px;font-weight:800}.stat-card strong{display:block;font-size:19px;margin:10px 0 5px}.stat-card small{font-size:10px;color:var(--muted)}.good{color:#16835c}.section-title{display:flex;align-items:center;justify-content:space-between;margin:30px 0 15px}.section-title h3{font-size:17px;margin:0 0 5px}.section-title p{font-size:11px;color:var(--muted);margin:0}.shortcut-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.shortcut-card{min-height:130px;background:#fff;border:1px solid var(--line);border-radius:9px;text-align:left;padding:18px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:8px}.shortcut-card:hover{border-color:#8bcbd4;transform:translateY(-1px)}.shortcut-card b{width:29px;height:29px;border-radius:7px;background:#e8f5f6;color:#187184;display:grid;place-items:center;font-size:17px}.shortcut-card strong{font-size:12px}.shortcut-card span{font-size:10px;color:var(--muted)}.panel-view{display:none}.panel-view.active{display:block}.form-card{max-width:850px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.form-grid label{font-size:11px;font-weight:700;color:#526878}.form-grid input{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid #d6e0e7;border-radius:6px;font-size:12px}.primary-button,.secondary-button{border:0;border-radius:6px;padding:12px 17px;font-size:11px;font-weight:700;cursor:pointer}.primary-button{margin-top:22px;background:var(--navy2);color:white}.secondary-button{background:#eaf2f5;color:#24566d}.form-help{font-size:10px;color:var(--muted);line-height:1.6}.empty-state{font-size:12px;color:var(--muted);line-height:1.7;margin:0}.security-note{max-width:850px;border-left:4px solid #27a2b4}.security-note strong{font-size:14px}.security-note p{font-size:12px;line-height:1.7;color:#617482}.notice{color:#a33a32;font-size:11px;min-height:17px;margin:8px 0}.page-footer{padding:18px;border-top:1px solid var(--line);text-align:center;color:#84939d;font-size:10px}.device-message{display:none}@media(max-width:900px){.admin-layout{grid-template-columns:220px 1fr}.shortcut-grid{grid-template-columns:repeat(2,1fr)}.content-area{padding:25px 22px}}@media(max-width:650px){.admin-layout{display:none}.device-message{display:grid}.device-message__panel{padding:30px}}
+\n.staff-table{width:100%;border-collapse:collapse;font-size:11px}.staff-table th,.staff-table td{padding:12px;text-align:left;border-bottom:1px solid #e7edf1}.staff-table th{color:#718391;background:#f7f9fb}.staff-table td{color:#30495b}\n
+.exam-table-heading{margin-top:28px}.exam-table-card{padding:0;overflow:hidden}.table-scroll{overflow-x:auto}.exam-table{width:100%;border-collapse:collapse;min-width:760px;font-size:11px}.exam-table th{background:#f5f8fa;color:#617785;text-align:left;font-size:10px;letter-spacing:.3px;font-weight:800;padding:15px 14px;border-bottom:1px solid var(--line);white-space:nowrap}.exam-table td{padding:14px;border-bottom:1px solid #edf1f4;vertical-align:middle}.exam-table tbody tr:last-child td{border-bottom:0}.table-empty{text-align:center;color:var(--muted);padding:28px!important}.table-footnote{margin:0;padding:13px 16px;border-top:1px solid var(--line);background:#fbfcfd;color:#728390;font-size:10px;line-height:1.6}.exam-status{display:inline-block;padding:5px 9px;border-radius:20px;background:#eef2f5;color:#536674;font-size:9px;font-weight:800;text-transform:capitalize;white-space:nowrap}.exam-status.active{background:#e4f5ed;color:#16734e}.exam-status.ready{background:#e8f3fa;color:#24617e}.exam-status.completed{background:#edf0f3;color:#66737d}.exam-controls{display:flex;gap:6px;flex-wrap:wrap}.exam-action{border:0;border-radius:5px;padding:8px 10px;font-size:9px;font-weight:700;cursor:pointer;white-space:nowrap}.exam-action.start{background:#e5f5ed;color:#16734e}.exam-action.close{background:#fff0e8;color:#a64b24}.exam-action:disabled{opacity:.55;cursor:not-allowed}
+
+.student-filters{margin-bottom:18px}.student-table-card{padding:0;overflow:hidden}.student-table-card .table-scroll{overflow-x:auto}.student-table-card .staff-table{min-width:850px}.student-table-card td:last-child{white-space:nowrap}.student-table-card td:last-child button{margin:2px;padding:7px 9px;font-size:10px}.student-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}.student-pagination button:disabled{opacity:.45;cursor:not-allowed}.student-modal{position:fixed;inset:0;z-index:1000;background:rgba(8,25,40,.58);display:grid;place-items:center;padding:20px}.student-modal[hidden]{display:none}.student-modal-card{background:white;width:min(720px,100%);border-radius:12px;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.2)}.student-modal-card .section-title{margin:0 0 18px}.student-view-details{font-size:12px;color:var(--muted);padding-top:14px}.student-modal-card input:disabled,.student-modal-card select:disabled{background:#f4f7f9;color:#657986}@media(max-width:650px){.student-pagination{flex-direction:column;align-items:flex-start}.student-modal{padding:10px}.student-modal-card{padding:16px}}
+
+.teacher-filters{margin-bottom:18px}.teacher-table-card{padding:0;overflow:hidden}.teacher-table-card .staff-table{min-width:950px}.teacher-table-card td:last-child{white-space:nowrap}.teacher-table-card td:last-child button{margin:2px;padding:7px 9px;font-size:10px}.teacher-reset-form{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.teacher-reset-form label{display:block;font-size:11px;font-weight:700;color:#526878}.teacher-reset-form input{display:block;width:min(420px,100%);margin-top:8px;padding:12px;border:1px solid #d6e0e7;border-radius:6px;font-size:12px}.teacher-reset-form[hidden]{display:none}
+
+/* TUPS CBT visual system — maroon red, grey and white */
+.admin-body{background:#f5f4f5;color:#292629}
+.sidebar{background:#64172d;color:#fff}
+.brand-mark{background:#fff;color:#781d37;border-radius:9px}
+.brand small{color:#e4cbd2}
+.sidebar-caption{color:#d2aab5}
+.nav-button{color:#f2e8eb;font-size:13px;padding:12px 13px;min-height:42px}
+.nav-button span{color:#e0b8c3}
+.nav-button:hover,.nav-button.active{background:#812b45;color:#fff}
+.nav-button.active{box-shadow:inset 3px 0 #fff}
+.logout-button{border-color:#a56b7c;min-height:42px;font-size:12px}
+.topbar{background:#fff;border-bottom-color:#e2dfe1}
+.topbar-label,.eyebrow{color:#781d37}
+.topbar h1{color:#292629;font-size:21px}
+.topbar-user{color:#555158;font-size:13px}
+.avatar{background:#f7edf0;color:#781d37}
+.content-area{padding:30px 36px}
+.welcome-row h2{font-size:26px;color:#292629}
+.welcome-row p:not(.eyebrow),.section-title p{color:#77727a}
+.role-pill{background:#f7edf0;color:#781d37}
+.stat-card,.table-card,.form-card,.security-note{border-color:#e2dfe1;border-radius:11px;box-shadow:0 5px 18px rgba(40,25,30,.045)}
+.stat-card span{color:#77727a}
+.stat-card strong{color:#292629;font-size:21px}
+.good{color:#35765c}
+.section-title h3{font-size:18px;color:#292629}
+.shortcut-card{border-color:#e2dfe1;border-radius:10px;min-height:138px}
+.shortcut-card:hover{border-color:#b36b7e;box-shadow:0 7px 18px rgba(90,20,40,.07)}
+.shortcut-card b{background:#f7edf0;color:#781d37}
+.form-grid label,.teacher-reset-form label{font-size:12px;color:#555158}
+.form-grid input,.form-grid select,.teacher-reset-form input{min-height:44px;border:1px solid #d5d1d4;border-radius:7px;font-size:13px;color:#292629}
+.form-grid input:focus,.form-grid select:focus,.teacher-reset-form input:focus{outline:3px solid rgba(120,29,55,.13);border-color:#a65b70}
+.primary-button,.secondary-button{min-height:40px;padding:10px 18px;border-radius:7px;font-size:12px;transition:background .15s ease,border-color .15s ease}
+.primary-button{background:#781d37;color:#fff}
+.primary-button:hover{background:#591326}
+.secondary-button{background:#f1edef;color:#64172d;border:1px solid #e0d8dc}
+.secondary-button:hover{background:#eadde2}
+.exam-table th,.staff-table th{background:#f4f1f2;color:#5d555a}
+.exam-table td,.staff-table td{color:#383338}
+.exam-status.active{background:#e7f2ec;color:#276447}
+.exam-status.ready{background:#f7edf0;color:#781d37}
+.exam-action.start{background:#e7f2ec;color:#276447}
+.exam-action.close{background:#f7edf0;color:#781d37}
+.notice{color:#9b273f;font-size:12px}
+.page-footer{color:#89838a}
+.security-note{border-left-color:#781d37}
+.student-modal-card{border-top:5px solid #781d37}
+@media(max-width:900px){.content-area{padding:24px 20px}}
+
+.live-stat-grid{margin-bottom:18px}.live-filters{max-width:none;margin-bottom:18px}.live-table-card{padding:0;overflow:hidden}.live-table{min-width:1120px}.live-table th{white-space:nowrap}.live-table td{white-space:nowrap}.live-table .exam-status{font-size:10px}.live-table-card .student-pagination{background:#fff}
+
+
+/* =========================================================
+   LBIS ADMIN DASHBOARD — FINAL BRAND AND CONTROL OVERRIDES
+   ========================================================= */
+:root {
+  --navy: #64172d;
+  --navy2: #781d37;
+  --cyan: #b36b7e;
+  --ink: #292629;
+  --muted: #77727a;
+  --line: #e2dfe1;
+  --bg: #f5f4f5;
+  --lbis-maroon: #781d37;
+  --lbis-maroon-dark: #591326;
+  --lbis-maroon-soft: #f7edf0;
+}
+.admin-body {
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sidebar {
+  background: #64172d;
+  color: #fff;
+}
+.brand-mark { color: #781d37; }
+.brand small, .sidebar-caption { color: #e4cbd2; }
+.nav-button {
+  min-height: 42px;
+  padding: 10px 12px;
+  color: #f5edf0;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.nav-button span { color: #e2bdc7; }
+.nav-button:hover, .nav-button.active { background: #812b45; }
+.nav-button.active { box-shadow: inset 3px 0 #fff; }
+.logout-button {
+  min-height: 42px;
+  padding: 10px 13px;
+  border: 1px solid #a56b7c;
+  border-radius: 7px;
+  color: #fff;
+  font-size: 12px;
+}
+.topbar {
+  min-height: 74px;
+  height: auto;
+  background: #fff;
+  border-bottom-color: var(--line);
+}
+.topbar-label, .eyebrow { color: var(--lbis-maroon); }
+.topbar-label { font-size: 9px; }
+.topbar h1 {
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1.25;
+}
+.topbar-user { color: var(--lbis-grey-700, #555158); font-size: 12px; }
+.avatar { background: var(--lbis-maroon-soft); color: var(--lbis-maroon); }
+.content-area { padding: 28px 32px; }
+.welcome-row h2 { color: var(--ink); font-size: 25px; line-height: 1.25; }
+.welcome-row p:not(.eyebrow), .section-title p { color: var(--muted); }
+.role-pill { background: var(--lbis-maroon-soft); color: var(--lbis-maroon); }
+.stat-card, .table-card, .form-card, .security-note {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 5px 18px rgba(41, 38, 41, .04);
+}
+.stat-card span { color: var(--muted); font-size: 10px; }
+.stat-card strong { color: var(--ink); font-size: 21px; }
+.section-title h3 { color: var(--ink); font-size: 17px; }
+.section-title p { font-size: 11px; line-height: 1.5; }
+.shortcut-card {
+  min-height: 132px;
+  border-color: var(--line);
+  border-radius: 9px;
+}
+.shortcut-card:hover {
+  border-color: #b36b7e;
+  box-shadow: 0 6px 16px rgba(90, 20, 40, .07);
+}
+.shortcut-card b { background: var(--lbis-maroon-soft); color: var(--lbis-maroon); }
+.shortcut-card strong { color: var(--ink); font-size: 12px; }
+.shortcut-card span { color: var(--muted); font-size: 11px; }
+.form-grid { gap: 16px; }
+.form-grid label, .teacher-reset-form label {
+  color: #555158;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.form-grid input, .form-grid select, .teacher-reset-form input {
+  min-height: 42px;
+  margin-top: 7px;
+  padding: 9px 11px;
+  border: 1px solid #d9d6d9;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.form-grid input:focus, .form-grid select:focus, .teacher-reset-form input:focus {
+  outline: 3px solid rgba(120, 29, 55, .14);
+  border-color: #a65b70;
+}
+.primary-button, .secondary-button {
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.primary-button { background: var(--lbis-maroon); color: #fff; border: 1px solid var(--lbis-maroon); }
+.primary-button:hover { background: var(--lbis-maroon-dark); border-color: var(--lbis-maroon-dark); }
+.secondary-button { background: #fff; color: var(--lbis-maroon); border: 1px solid #d9d6d9; }
+.secondary-button:hover { background: var(--lbis-maroon-soft); border-color: #c9aab4; }
+.exam-table, .staff-table { font-size: 12px; }
+.exam-table th, .staff-table th {
+  background: #f3f0f1;
+  color: #555158;
+  font-size: 10px;
+  line-height: 1.35;
+}
+.exam-table td, .staff-table td { color: #383338; font-size: 12px; }
+.exam-table th, .exam-table td, .staff-table th, .staff-table td { padding: 11px 12px; }
+.exam-action {
+  width: auto;
+  min-height: 32px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 5px;
+  font-size: 10px;
+}
+.exam-action.start { background: #e7f2ec; color: #276447; }
+.exam-action.close { background: var(--lbis-maroon-soft); color: var(--lbis-maroon); }
+.exam-action:hover { filter: brightness(.97); }
+.exam-status { font-size: 10px; }
+.notice { color: #9b273f; font-size: 12px; }
+.empty-state, .form-help { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.page-footer { color: #89838a; font-size: 11px; }
+.security-note { border-left-color: var(--lbis-maroon); }
+.student-modal { background: rgba(35, 20, 26, .56); }
+.student-modal-card {
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--lbis-maroon);
+  border-radius: 11px;
+}
+.student-pagination {
+  color: var(--muted);
+  font-size: 11px;
+}
+.student-pagination button { width: auto; }
+.live-table th, .live-table td { white-space: nowrap; }
+@media (max-width: 900px) {
+  .content-area { padding: 23px 20px; }
+  .topbar { padding: 0 22px; }
+}
+@media (max-width: 650px) {
+  .content-area { padding: 18px 14px; }
+  .topbar { padding: 0 16px; }
+  .section-title { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .section-title > button { width: auto; }
+  .form-grid { grid-template-columns: 1fr; }
+  .student-pagination { flex-wrap: wrap; }
+}
+
+
+/* Examination management and candidate attempt history */
+.exam-management-card { margin-bottom: 28px; }
+.exam-candidate-heading { align-items: end; }
+.exam-select-label { display:flex; flex-direction:column; gap:7px; min-width:260px; color:#555158; font-size:12px; font-weight:700; }
+.exam-select-label select { min-height:40px; padding:8px 10px; border:1px solid #d9d6d9; border-radius:7px; background:#fff; color:var(--ink); font:inherit; }
+.exam-history-card { width:min(900px,calc(100vw - 40px)); max-height:85vh; overflow:auto; }
+.exam-auth-history { padding:9px 11px; border:1px solid var(--line); border-radius:6px; font-size:12px; color:var(--ink); }
+.exam-history-card h4 { margin:22px 0 10px; font-size:14px; }
+.exam-history-card .secondary-button { margin-right:6px; }
+.exam-candidate-heading .section-title { margin-bottom:0; }
+@media(max-width:650px){.exam-select-label{width:100%;min-width:0}.exam-history-card{width:calc(100vw - 24px)}}
+
+/* Results Centre styles */
+.results-filters .form-grid{grid-template-columns:2fr 1.5fr 1fr}.results-table-card{margin-top:16px}.results-detail-card{max-width:980px;width:min(980px,94vw);max-height:90vh;overflow:auto}.results-score-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.results-score-strip>div{background:var(--lbis-maroon-soft);border:1px solid var(--line);border-radius:12px;padding:14px}.results-score-strip span{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}.results-score-strip strong{font-size:21px;color:var(--lbis-maroon)}.result-question-card{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0;background:#fff}.result-question-card h4{margin:0 0 12px;line-height:1.5}.result-question-card p{margin:8px 0;line-height:1.5}.result-correct{color:#166534}@media(max-width:850px){.results-filters .form-grid{grid-template-columns:1fr}.results-score-strip{grid-template-columns:repeat(2,minmax(0,1fr)}}
+/* Print and export actions */
+.results-actions{display:flex;gap:8px;flex-wrap:wrap}.results-detail-card .section-title .results-actions{display:flex;gap:8px;align-items:center}@media(max-width:700px){.results-actions{flex-wrap:wrap}}
+
+.results-release-control{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 15px;margin-top:12px;border:1px solid var(--line);border-radius:9px;background:#fff}.results-release-control span{font-size:12px;color:var(--muted)}.results-release-control button.danger-button{border-color:#c77;color:#9d263e}@media(max-width:700px){.results-release-control{align-items:flex-start;flex-direction:column}}
+
+/* Live candidate monitoring */
+.live-progress{display:flex;align-items:center;gap:7px;min-width:92px}.live-progress__bar{height:7px;width:58px;border-radius:99px;background:#ece7e9;overflow:hidden}.live-progress__fill{height:100%;background:#287a53;border-radius:99px}.live-progress small{font-size:10px;color:var(--muted)}.live-stat-grid{margin-bottom:16px}
+
+
+/* Slightly darker dashboard canvas makes white cards stand out clearly. */
+.admin-body { background: #302d2e; }
+
+
+/* Requested dashboard canvas colour */
+.admin-body { background: #f0b1bd; }
+
+
+/* Lighten the full admin workspace canvas; keep cards and sidebar unchanged. */
+.admin-body,
+.admin-layout,
+.main-area,
+.content-area {
+  background-color: #f0b1bd !important;
+}
+.panel-view { background: transparent; }
+
+ 
+/* Neutral grey workspace and subtle depth for dashboard cards. */
+.admin-body,
+.admin-layout,
+.main-area,
+.content-area {
+  background-color: #aba6a7 !important;
+}
+.panel-view { background: transparent; }
+.stat-card,
+.table-card,
+.form-card,
+.security-note,
+.shortcut-card,
+.results-table-card,
+.results-detail-card,
+.results-release-control,
+.live-stat-grid,
+.live-table-card,
+.student-modal-card {
+  box-shadow: 0 5px 18px rgba(35, 29, 31, .12), 0 1px 3px rgba(35, 29, 31, .08) !important;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+
+/* Final admin workspace background override: target the visible content canvas directly. */
+body.admin-body #admin-layout,
+body.admin-body #admin-layout > .main-area,
+body.admin-body #admin-layout > .main-area > .content-area,
+body.admin-body #admin-layout .content-area {
+  background: #aba6a7 !important;
+  background-color: #aba6a7 !important;
+}
+body.admin-body #admin-layout .content-area .panel-view {
+  background: transparent !important;
+}
+
+
+/* Improve contrast for headings and supporting text on the dark admin workspace.
+   White card typography remains dark for readability. */
+body.admin-body .content-area > .welcome-row h2,
+body.admin-body .content-area > .welcome-row > div > p:not(.eyebrow),
+body.admin-body .content-area .section-title h3,
+body.admin-body .content-area .section-title p,
+body.admin-body .content-area .panel-view > h2,
+body.admin-body .content-area .panel-view > h3,
+body.admin-body .content-area .panel-view > p,
+body.admin-body .content-area .panel-heading h2,
+body.admin-body .content-area .panel-heading h3,
+body.admin-body .content-area .panel-heading p {
+  color: #ffffff !important;
+}
+body.admin-body .content-area > .welcome-row .eyebrow {
+  color: #f2c5d2 !important;
+}
+
+
+/* Definitive text contrast override for the dark Admin Dashboard workspace.
+   Scope is limited to headings and descriptions outside white cards. */
+body.admin-body #admin-layout .content-area .welcome-row .eyebrow,
+body.admin-body #admin-layout .content-area .welcome-row h2,
+body.admin-body #admin-layout .content-area .welcome-row h2 span,
+body.admin-body #admin-layout .content-area .welcome-row p:not(.eyebrow),
+body.admin-body #admin-layout .content-area .panel-view .section-title h3,
+body.admin-body #admin-layout .content-area .panel-view .section-title p,
+body.admin-body #admin-layout .content-area .panel-view > .panel-heading h2,
+body.admin-body #admin-layout .content-area .panel-view > .panel-heading h3,
+body.admin-body #admin-layout .content-area .panel-view > .panel-heading p {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+
+/* Permanent delete actions in student and teacher management tables. */
+.delete-record-button{background:#fff0f1!important;color:#a32235!important;border:1px solid #edc5ca!important}
+.delete-record-button:hover{background:#fbdfe3!important;border-color:#d99aa4!important}
+.student-table-card td:last-child button,.teacher-table-card td:last-child button{margin:2px}
+
+/* Make all descriptive headings on the charcoal admin target canvas readable.
+   White cards and tables retain their own dark typography. */
+body.admin-body #admin-layout .content-area > .welcome-row .eyebrow,
+body.admin-body #admin-layout .content-area > .welcome-row h2,
+body.admin-body #admin-layout .content-area > .welcome-row h2 span,
+body.admin-body #admin-layout .content-area > .welcome-row > div > p:not(.eyebrow),
+body.admin-body #admin-layout .content-area > .panel-view > .section-title h3,
+body.admin-body #admin-layout .content-area > .panel-view > .section-title p,
+body.admin-body #admin-layout .content-area > .panel-view > .section-title .form-help,
+body.admin-body #admin-layout .content-area > .panel-view > .section-title .empty-state,
+body.admin-body #admin-layout .content-area > .panel-view > p:not(.form-help),
+body.admin-body #admin-layout .content-area > .panel-view > h2,
+body.admin-body #admin-layout .content-area > .panel-view > h3 {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  opacity:1!important;
+}
+
+
+/* Super Admin staff role promotion controls. */
+.teacher-role-form{margin-top:18px;padding:16px;border:1px solid var(--line);border-left:4px solid var(--lbis-maroon);border-radius:9px;background:#faf7f8}.teacher-role-form h4{margin:0 0 8px;color:var(--ink);font-size:14px}.teacher-role-form p{margin:0 0 12px}.teacher-role-form label{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;color:#555158;font-size:12px;font-weight:700}.teacher-role-form select{min-height:42px;padding:9px 11px;border:1px solid #d9d6d9;border-radius:7px;background:#fff;color:var(--ink);font:inherit}.role-change-button{border-color:#c9aab4;color:var(--lbis-maroon);font-weight:700}
+
+
+/* Dashboard switcher for teacher accounts with admin access. */
+.dashboard-switch-button{width:auto;min-height:34px;padding:7px 11px;font-size:11px}
+
+
+/* Sign out stays in the top-right dashboard header for Admin and Super Admin. */
+.topbar-signout{width:auto;min-height:38px;margin:0 0 0 8px;padding:8px 14px;border:1px solid #781d37;border-radius:7px;background:#781d37;color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.topbar-signout:hover{background:#5f142b;border-color:#5f142b}
+@media(max-width:900px){.topbar-user{gap:8px}.topbar-signout{padding:7px 10px;font-size:11px}}
+
+
+/* Combined Teacher + Admin account: readable labels on the grey workspace canvas.
+   White cards, forms and tables keep their own dark, high-contrast typography. */
+body.admin-body #admin-layout .content-area,
+body.admin-body #admin-layout .content-area .panel-view{
+  color:#fff;
+}
+body.admin-body #admin-layout .content-area .section-title h3,
+body.admin-body #admin-layout .content-area .section-title p,
+body.admin-body #admin-layout .content-area .section-title .form-help,
+body.admin-body #admin-layout .content-area .panel-view > h2,
+body.admin-body #admin-layout .content-area .panel-view > h3,
+body.admin-body #admin-layout .content-area .panel-view > p:not(.empty-state),
+body.admin-body #admin-layout .content-area .panel-view > label,
+body.admin-body #admin-layout .content-area .panel-view > .form-help{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+body.admin-body #admin-layout .content-area .table-card,
+body.admin-body #admin-layout .content-area .form-card,
+body.admin-body #admin-layout .content-area .stat-card,
+body.admin-body #admin-layout .content-area .security-note,
+body.admin-body #admin-layout .content-area .shortcut-card{
+  color:#292629;
+}
+
+
+/* High-contrast text for the dark-grey administrative workspace canvas.
+   White cards, tables, forms, and their controls retain dark readable text. */
+body.admin-body #admin-layout .content-area,
+body.admin-body #admin-layout .content-area .panel-view {
+  color: #fff !important;
+}
+body.admin-body #admin-layout .content-area .welcome-row h2,
+body.admin-body #admin-layout .content-area .welcome-row p,
+body.admin-body #admin-layout .content-area .section-title h3,
+body.admin-body #admin-layout .content-area .section-title p,
+body.admin-body #admin-layout .content-area .section-title .form-help,
+body.admin-body #admin-layout .content-area .panel-view > h2,
+body.admin-body #admin-layout .content-area .panel-view > h3,
+body.admin-body #admin-layout .content-area .panel-view > p,
+body.admin-body #admin-layout .content-area .panel-view > label,
+body.admin-body #admin-layout .content-area .panel-view > .form-help {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+body.admin-body #admin-layout .content-area .table-card,
+body.admin-body #admin-layout .content-area .form-card,
+body.admin-body #admin-layout .content-area .stat-card,
+body.admin-body #admin-layout .content-area .security-note,
+body.admin-body #admin-layout .content-area .shortcut-card,
+body.admin-body #admin-layout .content-area .student-modal-card {
+  color: #292629 !important;
+}
+body.admin-body #admin-layout .content-area .table-card *,
+body.admin-body #admin-layout .content-area .form-card *,
+body.admin-body #admin-layout .content-area .stat-card *,
+body.admin-body #admin-layout .content-area .security-note *,
+body.admin-body #admin-layout .content-area .shortcut-card *,
+body.admin-body #admin-layout .content-area .student-modal-card * {
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Make administrative panel headings readable on the dark-grey workspace.
+   Typography inside white cards remains dark for contrast. */
+body.admin-body #admin-layout .content-area .panel-view > .section-title h2,
+body.admin-body #admin-layout .content-area .panel-view > .section-title h3,
+body.admin-body #admin-layout .content-area .panel-view .section-title h2,
+body.admin-body #admin-layout .content-area .panel-view .section-title h3,
+body.admin-body #admin-layout .content-area .panel-view > h2,
+body.admin-body #admin-layout .content-area .panel-view > h3{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+body.admin-body #admin-layout .content-area .table-card h1,
+body.admin-body #admin-layout .content-area .table-card h2,
+body.admin-body #admin-layout .content-area .table-card h3,
+body.admin-body #admin-layout .content-area .form-card h1,
+body.admin-body #admin-layout .content-area .form-card h2,
+body.admin-body #admin-layout .content-area .form-card h3,
+body.admin-body #admin-layout .content-area .security-note h1,
+body.admin-body #admin-layout .content-area .security-note h2,
+body.admin-body #admin-layout .content-area .security-note h3{
+  color:#292629!important;
+  -webkit-text-fill-color:#292629!important;
+}
+
+
+/* FINAL FIX: headings in every Admin Dashboard sidebar destination. */
+body.admin-body #admin-layout .main-area .content-area .panel-view .section-title h3,
+body.admin-body #admin-layout .main-area .content-area .panel-view .section-title h3 *,
+body.admin-body #admin-layout .main-area .content-area .panel-view > h1,
+body.admin-body #admin-layout .main-area .content-area .panel-view > h2,
+body.admin-body #admin-layout .main-area .content-area .panel-view > h3,
+body.admin-body #admin-layout .main-area .content-area .panel-view .panel-heading h1,
+body.admin-body #admin-layout .main-area .content-area .panel-view .panel-heading h2,
+body.admin-body #admin-layout .main-area .content-area .panel-view .panel-heading h3 {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Preserve dark headings inside white cards and modal cards. */
+body.admin-body #admin-layout .main-area .content-area .table-card h1,
+body.admin-body #admin-layout .main-area .content-area .table-card h2,
+body.admin-body #admin-layout .main-area .content-area .table-card h3,
+body.admin-body #admin-layout .main-area .content-area .form-card h1,
+body.admin-body #admin-layout .main-area .content-area .form-card h2,
+body.admin-body #admin-layout .main-area .content-area .form-card h3,
+body.admin-body #admin-layout .main-area .content-area .security-note h1,
+body.admin-body #admin-layout .main-area .content-area .security-note h2,
+body.admin-body #admin-layout .main-area .content-area .security-note h3,
+body.admin-body #admin-layout .main-area .content-area .student-modal-card h1,
+body.admin-body #admin-layout .main-area .content-area .student-modal-card h2,
+body.admin-body #admin-layout .main-area .content-area .student-modal-card h3 {
+  color: #292629 !important;
+  -webkit-text-fill-color: #292629 !important;
+}
+/* Keep the Admin footer at the bottom of the viewport or after long content. */
+.admin-layout{min-height:100vh;}
+.main-area{min-height:100vh;}
+.content-area{flex:1 0 auto;}
+.main-area>.tups-footer{margin-top:auto;}
+
+
+/* Compact Results Centre table: keep all result columns visible on desktop. */
+.results-table-card .table-scroll{overflow-x:auto}
+.results-table-card .results-list-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:10px}
+.results-table-card .results-list-table th,
+.results-table-card .results-list-table td{padding:9px 6px;font-size:10px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.results-table-card .results-list-table th:nth-child(1){width:19%}
+.results-table-card .results-list-table th:nth-child(2){width:17%}
+.results-table-card .results-list-table th:nth-child(3){width:8%}
+.results-table-card .results-list-table th:nth-child(4){width:8%}
+.results-table-card .results-list-table th:nth-child(5){width:7%}
+.results-table-card .results-list-table th:nth-child(6){width:10%}
+.results-table-card .results-list-table th:nth-child(7){width:18%}
+.results-table-card .results-list-table th:nth-child(8){width:13%}
+.results-table-card .results-list-table td:last-child{white-space:nowrap}
+.results-table-card .results-list-table td:last-child button{padding:7px 12px;font-size:10px;min-width:58px}
+@media(max-width:760px){.results-table-card .table-scroll{overflow-x:auto}.results-table-card .results-list-table{min-width:760px}}
