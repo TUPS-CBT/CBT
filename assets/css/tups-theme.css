@@ -1,0 +1,205 @@
+/* TUPS CBT independent visual theme
+   Palette: midnight navy #02071a, neon cyan #03cdff, existing greys and white.
+   Loaded after page stylesheets; presentation only, no application logic changes. */
+:root{
+  --tups-navy:#02071a;
+  --tups-navy-2:#07132d;
+  --tups-cyan:#03cdff;
+  --tups-cyan-soft:#e7faff;
+  --tups-white:#ffffff;
+  --tups-ink:#171923;
+  --tups-muted:#77727a;
+  --tups-line:#d9d6d9;
+  --tups-glow:0 0 0 1px rgba(3,205,255,.20),0 7px 22px rgba(3,205,255,.16),0 2px 7px rgba(2,7,26,.08);
+  --lbis-maroon:var(--tups-cyan);
+  --lbis-maroon-dark:#00a9d4;
+  --lbis-maroon-deep:var(--tups-navy);
+  --lbis-maroon-soft:var(--tups-cyan-soft);
+  --lbis-focus:rgba(3,205,255,.28);
+  --brand-maroon:var(--tups-cyan);
+  --brand-maroon-dark:#00a9d4;
+  --brand-soft:var(--tups-cyan-soft);
+  --t-maroon:var(--tups-cyan);
+  --t-maroon-dark:#00a9d4;
+  --t-maroon-deep:var(--tups-navy);
+  --t-soft:var(--tups-cyan-soft);
+  --t-dark:var(--tups-navy);
+  --t-dark-2:#07132b;
+  --t-dark-3:#101c36;
+}
+html{color-scheme:light}
+body{accent-color:var(--tups-cyan)}
+/* Shared login and landing pages */
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page){
+  background:#f5f4f5;
+  color:var(--tups-ink);
+}
+.page-shell{background:#f5f4f5!important}
+.login-panel,.device-message__panel{
+  background:#fff!important;
+  border-color:var(--tups-line)!important;
+  border-top:5px solid var(--tups-cyan)!important;
+  box-shadow:var(--tups-glow)!important;
+}
+.school-mark{background:var(--tups-navy)!important;color:#fff!important;border:2px solid var(--tups-cyan)}
+h1{color:var(--tups-ink)}
+.school-name,.field-help,footer{color:#77727a}
+label{color:#41434c}
+input,select,textarea{color:#171923}
+input:focus,select:focus,textarea:focus,button:focus-visible{
+  outline:3px solid rgba(3,205,255,.28)!important;
+  outline-offset:2px;
+  border-color:var(--tups-cyan)!important;
+}
+button:not(.button-secondary){
+  background:var(--tups-cyan);
+  border-color:var(--tups-cyan);
+  color:var(--tups-navy);
+  font-weight:800;
+}
+button:not(.button-secondary):hover{
+  background:#00b8e6;
+  border-color:#00b8e6;
+  color:var(--tups-navy);
+}
+button.button-secondary,.back-link{color:var(--tups-navy);border-color:var(--tups-cyan)}
+button.button-secondary:hover{background:var(--tups-cyan-soft);border-color:var(--tups-cyan)}
+.back-link{font-weight:700}
+/* Admin dashboard: retain the existing grey workspace; replace dark sidebar and maroon accents. */
+body.admin-body .sidebar{background:var(--tups-navy)!important;color:#fff}
+body.admin-body .brand-mark{background:var(--tups-cyan)!important;color:var(--tups-navy)!important}
+body.admin-body .brand small,body.admin-body .sidebar-caption{color:#a9efff!important}
+body.admin-body .nav-button{color:#e9faff!important}
+body.admin-body .nav-button span{color:var(--tups-cyan)!important}
+body.admin-body .nav-button:hover,body.admin-body .nav-button.active{background:#102746!important;color:#fff!important}
+body.admin-body .nav-button.active{box-shadow:inset 3px 0 var(--tups-cyan)!important}
+body.admin-body .logout-button{border-color:rgba(3,205,255,.65);color:#fff}
+body.admin-body .topbar{background:#fff;color:var(--tups-ink)}
+body.admin-body .topbar-label,body.admin-body .eyebrow{color:#007fa3!important}
+body.admin-body .topbar h1{color:var(--tups-ink)!important}
+body.admin-body .avatar{background:var(--tups-cyan-soft)!important;color:var(--tups-navy)!important}
+body.admin-body .role-pill{background:var(--tups-cyan-soft)!important;color:#005b78!important}
+body.admin-body .primary-button,body.admin-body .topbar-signout{
+  background:var(--tups-cyan)!important;border-color:var(--tups-cyan)!important;color:var(--tups-navy)!important
+}
+body.admin-body .primary-button:hover,body.admin-body .topbar-signout:hover{background:#00b8e6!important;border-color:#00b8e6!important}
+body.admin-body .secondary-button{background:#fff!important;color:var(--tups-navy)!important;border-color:var(--tups-cyan)!important}
+body.admin-body .shortcut-card b{background:var(--tups-cyan-soft)!important;color:#00627f!important}
+body.admin-body .shortcut-card:hover{border-color:var(--tups-cyan)!important;box-shadow:var(--tups-glow)!important}
+body.admin-body .form-grid input:focus,body.admin-body .form-grid select:focus,body.admin-body .teacher-reset-form input:focus{outline:3px solid rgba(3,205,255,.24)!important;border-color:var(--tups-cyan)!important}
+body.admin-body .security-note{border-left-color:var(--tups-cyan)!important}
+body.admin-body .student-modal-card{border-top-color:var(--tups-cyan)!important}
+body.admin-body .results-score-strip>div{background:var(--tups-cyan-soft)!important}
+body.admin-body .results-score-strip strong{color:#00627f!important}
+body.admin-body .results-release-control button.danger-button{color:#9d263e!important}
+body.admin-body .teacher-role-form{border-left-color:var(--tups-cyan)!important;background:#fff!important}
+body.admin-body .role-change-button{color:#00627f!important;border-color:var(--tups-cyan)!important}
+/* Teacher dashboard */
+body.teacher-body .teacher-sidebar{background:var(--tups-navy)!important;color:#fff}
+body.teacher-body .teacher-brand-mark{background:var(--tups-cyan)!important;color:var(--tups-navy)!important}
+body.teacher-body .teacher-brand small,body.teacher-body .sidebar-label{color:#a9efff!important}
+body.teacher-body .teacher-nav-button{color:#e9faff!important}
+body.teacher-body .teacher-nav-button span{color:var(--tups-cyan)!important}
+body.teacher-body .teacher-nav-button:hover{background:#102746!important;color:#fff!important}
+body.teacher-body .teacher-nav-button.active{background:#102746!important;color:#fff!important;box-shadow:inset 3px 0 var(--tups-cyan)!important}
+body.teacher-body .teacher-help{background:#07132d!important;border-color:#24415b!important}
+body.teacher-body .teacher-topbar{background:var(--tups-navy)!important;color:#fff}
+body.teacher-body .topbar-kicker{color:#a9efff!important}
+body.teacher-body .teacher-avatar{background:var(--tups-cyan)!important;color:var(--tups-navy)!important}
+body.teacher-body .teacher-eyebrow{color:#007fa3!important}
+body.teacher-body .teacher-role-pill{background:var(--tups-cyan-soft)!important;color:#005b78!important;border-color:#b5efff!important}
+body.teacher-body .teacher-action-card:hover{border-color:var(--tups-cyan)!important;box-shadow:var(--tups-glow)!important}
+body.teacher-body .action-icon,.teacher-body .empty-state-icon{background:var(--tups-cyan-soft)!important;color:#00627f!important}
+body.teacher-body .teacher-action-card em,body.teacher-body .teacher-process-grid article>span{color:#007fa3!important}
+body.teacher-body .teacher-notice-info{background:var(--tups-cyan-soft)!important;border-color:#b5efff!important;color:#263d48!important}
+body.teacher-body .teacher-notice-info strong{color:#005b78!important}
+body.teacher-body .teacher-table-card th{background:var(--tups-navy)!important;color:#fff!important}
+body.teacher-body .teacher-primary-button{background:var(--tups-cyan)!important;border-color:var(--tups-cyan)!important;color:var(--tups-navy)!important}
+body.teacher-body .teacher-primary-button:hover{background:#00b8e6!important}
+body.teacher-body .teacher-secondary-button{color:var(--tups-navy)!important;border-color:var(--tups-cyan)!important}
+body.teacher-body .teacher-field input:focus,body.teacher-body .teacher-field select:focus{border-color:var(--tups-cyan)!important;box-shadow:0 0 0 3px rgba(3,205,255,.18)!important}
+body.teacher-body .teacher-results-stat-grid strong,body.teacher-body .teacher-result-score-strip strong{color:#00627f!important}
+body.teacher-body .teacher-result-score-strip>div{background:var(--tups-cyan-soft)!important}
+body.teacher-body .teacher-topbar .teacher-top-logout,
+body.teacher-body .teacher-topbar .teacher-top-logout:hover{background:var(--tups-cyan)!important;border-color:var(--tups-cyan)!important;color:var(--tups-navy)!important}
+/* Staff / platform workspace */
+body.dashboard-body .dashboard-header{background:var(--tups-navy)!important;color:#fff}
+body.dashboard-body .dashboard-brand__mark{background:var(--tups-cyan)!important;color:var(--tups-navy)!important}
+body.dashboard-body .dashboard-brand small,body.dashboard-body .connection-indicator{color:#c9f5ff!important}
+body.dashboard-body .sign-out-button,body.dashboard-body .switch-dashboard-button{
+  background:var(--tups-cyan)!important;border-color:var(--tups-cyan)!important;color:var(--tups-navy)!important
+}
+body.dashboard-body .sign-out-button:hover,body.dashboard-body .switch-dashboard-button:hover{background:#00b8e6!important}
+body.dashboard-body .eyebrow{color:#007fa3!important}
+body.dashboard-body .role-chip,body.dashboard-body .card-icon{background:var(--tups-cyan-soft)!important;color:#005b78!important}
+body.dashboard-body .card-status{color:#007fa3!important}
+body.dashboard-body .workspace-card{box-shadow:var(--tups-glow)!important}
+body.dashboard-body .workspace-card:hover{border-color:var(--tups-cyan)}
+/* Student dashboard: midnight page canvas, white cards, readable dark card text. */
+body.student-dashboard-page{background:var(--tups-navy)!important;color:#fff}
+.student-topbar{background:var(--tups-navy)!important;border-bottom:1px solid #17314b!important;color:#fff}
+.student-brand,.student-brand strong{color:#fff!important}
+.student-brand small{color:#a9efff!important}
+.student-brand-mark{background:var(--tups-cyan)!important;color:var(--tups-navy)!important}
+.student-logout, .refresh-button{background:#fff!important;color:var(--tups-navy)!important;border-color:var(--tups-cyan)!important}
+.student-logout:hover,.refresh-button:hover{background:var(--tups-cyan-soft)!important}
+.student-welcome,.summary-card,.examinations-section,.exam-card,.student-results-section,.student-result-card,.student-result-subject-row,.student-result-detail,.student-answer-item{
+  background:#fff!important;color:var(--tups-ink)!important;box-shadow:var(--tups-glow)!important
+}
+.student-welcome{border-top-color:var(--tups-cyan)!important}
+.student-dashboard-page .eyebrow,.student-result-stats strong,.student-result-view-button{color:#00627f!important}
+.student-class-card,.student-result-stats div{background:var(--tups-cyan-soft)!important}
+.student-class-card strong{color:#005b78!important}
+.student-section-actions #student-results-button,.student-result-view-button{
+  background:var(--tups-cyan)!important;border-color:var(--tups-cyan)!important;color:var(--tups-navy)!important
+}
+.student-section-actions #student-results-button:hover,.student-result-view-button:hover{background:#00b8e6!important}
+.student-section-actions #refresh-examinations{background:var(--tups-navy)!important;border-color:var(--tups-navy)!important;color:#fff!important}
+.student-answer-review-heading{color:#007fa3!important}
+.student-answer-response.incorrect{color:#a32235!important}
+/* Examination room: preserve white reading surfaces and neutral greys; use TUPS accents. */
+.exam-topbar{background:var(--tups-navy)!important;border-bottom-color:#17314b!important;color:#fff}
+.exam-brand,.exam-brand strong{color:#fff!important}
+.exam-brand small{color:#a9efff!important}
+.exam-brand-mark{background:var(--tups-cyan)!important;color:var(--tups-navy)!important}
+.exam-timer-wrap{background:#fff!important}
+.exam-timer-wrap strong{color:#005b78!important}
+.exam-exit{background:var(--tups-cyan)!important;border-color:var(--tups-cyan)!important;color:var(--tups-navy)!important}
+.exam-panel,.exam-heading,.question-panel,.navigator-panel,.theory-stage,.theory-question-card,.candidate-identity-card,.submit-dialog-card{
+  background:#fff!important;color:var(--tups-ink)!important;box-shadow:var(--tups-glow)!important
+}
+.exam-panel,.exam-heading{border-top-color:var(--tups-cyan)!important}
+.exam-heading .eyebrow,.question-topline,.theory-question-card .question-topline{color:#007fa3!important}
+.loading-mark,.result-mark,.state-icon,.exam-progress-card,#question-marks,.candidate-identity-icon{
+  background:var(--tups-cyan-soft)!important;color:#005b78!important
+}
+.exam-progress-card strong{color:#005b78!important}
+.progress-track span{background:var(--tups-cyan)!important}
+.answer-option:hover{border-color:var(--tups-cyan)!important;background:#f3fcff!important}
+.answer-option.selected{border-color:var(--tups-cyan)!important;background:var(--tups-cyan-soft)!important;box-shadow:inset 0 0 0 1px var(--tups-cyan)!important}
+.answer-option.selected .option-letter{border-color:var(--tups-cyan)!important;background:var(--tups-cyan)!important;color:var(--tups-navy)!important}
+.question-number.current{outline-color:var(--tups-cyan)!important;border-color:var(--tups-cyan)!important;color:#005b78!important}
+.legend-dot.current{border-color:var(--tups-cyan)!important;background:var(--tups-cyan-soft)!important}
+.submit-exam-button,.exam-state-panel button,.exam-result button,.theory-submit-row button{
+  background:var(--tups-cyan)!important;border-color:var(--tups-cyan)!important;color:var(--tups-navy)!important
+}
+.submit-exam-button:hover,.theory-submit-row button:hover{background:#00b8e6!important}
+.question-actions .button-secondary,.dialog-actions .button-secondary{color:var(--tups-navy)!important;border-color:var(--tups-cyan)!important}
+.theory-question-card{border-left-color:var(--tups-cyan)!important}
+.theory-answer-input:focus{outline:2px solid rgba(3,205,255,.25)!important;border-color:var(--tups-cyan)!important}
+.exam-result-mark{background:var(--tups-cyan-soft)!important}
+.exam-room-page .exam-footer{color:#d7eaf0}
+/* White cards throughout: clear black text with subtle cyan glow, while preserving semantic status colours. */
+.admin-body .stat-card,.admin-body .table-card,.admin-body .form-card,.admin-body .security-note,.admin-body .shortcut-card,
+.teacher-body .teacher-info-card,.teacher-body .teacher-action-card,.teacher-body .teacher-table-card,.teacher-body .teacher-form-card,.teacher-body .teacher-google-card,.teacher-body .teacher-results-filter-card,.teacher-body .teacher-results-stat-grid article,
+.dashboard-body .profile-strip,.dashboard-body .workspace-card,
+.student-dashboard-page .student-welcome,.student-dashboard-page .summary-card,.student-dashboard-page .examinations-section,.student-dashboard-page .exam-card,
+.exam-room-page .exam-panel,.exam-room-page .exam-heading,.exam-room-page .question-panel,.exam-room-page .navigator-panel,.exam-room-page .theory-stage,.exam-room-page .theory-question-card{
+  box-shadow:var(--tups-glow)!important
+}
+.admin-body .table-card,.admin-body .form-card,.admin-body .stat-card,.admin-body .security-note,.admin-body .shortcut-card,
+.teacher-body .teacher-info-card,.teacher-body .teacher-action-card,.teacher-body .teacher-table-card,.teacher-body .teacher-form-card,.teacher-body .teacher-google-card,
+.dashboard-body .profile-strip,.dashboard-body .workspace-card{background:#fff}
+@media(prefers-reduced-motion:no-preference){
+  .primary-button,.secondary-button,.nav-button,.teacher-nav-button,.shortcut-card,.teacher-action-card{transition:background .15s ease,border-color .15s ease,box-shadow .15s ease,color .15s ease}
+}
