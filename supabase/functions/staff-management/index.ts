@@ -746,16 +746,15 @@ Deno.serve(async (req: Request) => {
         newCode !== undefined &&
         newCode !== target.staff_code
       ) {
-        const {
-          data: duplicate,
-          error: duplicateError,
-        } = await adminClient
+        let duplicateQuery = adminClient
           .from("user_profiles")
           .select("id")
           .eq("staff_code", newCode)
-          .eq("school_id", schoolId)
-          .neq("id", targetId)
-          .maybeSingle();
+          .neq("id", targetId);
+        duplicateQuery = target.school_id
+          ? duplicateQuery.eq("school_id", target.school_id)
+          : duplicateQuery.is("school_id", null);
+        const { data: duplicate, error: duplicateError } = await duplicateQuery.maybeSingle();
 
         if (duplicateError) {
           return jsonResponse(
@@ -909,6 +908,12 @@ Deno.serve(async (req: Request) => {
           { error: "Staff record not found." },
           404,
         );
+      }
+      if (target.school_id && newRole === "super_admin") {
+        return jsonResponse({ error: "A school staff account cannot be promoted to platform Super Admin through this action." }, 403);
+      }
+      if (target.role === "super_admin" && newRole !== "super_admin") {
+        return jsonResponse({ error: "Platform Super Admin role changes require a dedicated platform account workflow." }, 403);
       }
 
       if (
