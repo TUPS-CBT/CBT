@@ -125,11 +125,11 @@ Deno.serve(async (req: Request) => {
     }
 
     const publishableKey = getSecret(
-      "SUPABASE_PUBLISHABLE_KEYS"
+      "TUPS_PUBLISHABLE_KEYS"
     );
 
     const serviceRoleKey = getSecret(
-      "SUPABASE_SECRET_KEYS"
+      "TUPS_SECRET_KEYS"
     );
 
     /* GOOGLE CONFIGURATION */
