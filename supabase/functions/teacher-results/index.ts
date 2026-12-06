@@ -38,7 +38,7 @@ if(body.action==="list_results"){
   db.from("exam_sessions").select("id,student_id,status,score,answered_count,attempt_number,started_at,submitted_at").eq("exam_id",examId).eq("school_id",schoolId).order("attempt_number",{ascending:false}).limit(5000),
   db.from("students").select("id,full_name,admission_number,class_id").eq("class_id",exam.class_id).eq("school_id",schoolId).limit(1500),
   db.from("classes").select("id,name,level").eq("id",exam.class_id).eq("school_id",schoolId).maybeSingle(),
-  db.from("questions").select("id,question_text,options,correct_option_index,marks,display_order").eq("exam_id",examId).order("display_order",{ascending:true}).limit(1000)
+  db.from("questions").select("id,question_text,options,correct_option_index,marks,display_order").eq("exam_id",examId).eq("school_id",schoolId).order("display_order",{ascending:true}).limit(1000)
  ]);
  if(sessions.error)throw sessions.error;if(students.error)throw students.error;if(classResult.error)throw classResult.error;if(questions.error)throw questions.error;
  const studentMap=new Map((students.data||[]).map((s:any)=>[s.id,s])),allSessions=sessions.data||[],latest=new Map();
