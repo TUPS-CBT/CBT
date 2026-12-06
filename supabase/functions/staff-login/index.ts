@@ -37,8 +37,6 @@ Deno.serve(async (req: Request) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     if (!supabaseUrl) throw new Error("Supabase URL is not configured.");
-    const publishableKey = getSecret("TUPS_PUBLISHABLE_KEYS");
-    const secretKey = getSecret("TUPS_SECRET_KEYS");
     const body = await req.json().catch(() => ({}));
 
     const action = typeof body.action === "string" ? body.action.trim() : "";
@@ -58,6 +56,16 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ success: false, message: "Password is required." }, 400);
     }
 
+    // Do not confirm whether a staff code exists before password authentication.
+    // Identity and role are verified together with the password in the login action.
+    if (action === "verify_staff_code") {
+      return jsonResponse({
+        success: true,
+        message: "Continue by entering your password.",
+      });
+    }
+
+    const secretKey = getSecret("TUPS_SECRET_KEYS");
     const adminClient = createClient(supabaseUrl, secretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -70,7 +78,7 @@ Deno.serve(async (req: Request) => {
         .select("id, name, code, status").eq("code", schoolCode).maybeSingle();
       if (error) throw error;
       if (!data || data.status !== "active") {
-        return jsonResponse({ success: false, message: "School Code, Staff Code or account is invalid." }, 401);
+        return jsonResponse({ success: false, message: "School Code, Staff Code, role or password is incorrect." }, 401);
       }
       school = data;
       platformLogin = false;
@@ -90,30 +98,16 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ success: false, message: "Unable to verify staff details." }, 500);
     }
     if (!profile || !roleMatches(selectedRole, profile, platformLogin)) {
-      return jsonResponse({ success: false, message: "School Code, Staff Code or selected role is incorrect." }, 401);
-    }
-
-    if (action === "verify_staff_code") {
-      return jsonResponse({
-        success: true,
-        message: "Staff Code verified.",
-        staff: {
-          id: profile.id, full_name: profile.full_name, staff_code: profile.staff_code,
-          role: profile.role, admin_level: profile.admin_level || "none",
-          school_id: profile.school_id || null, school_code: school?.code || null,
-          school_name: school?.name || null, is_platform_super_admin: platformLogin,
-          has_admin_access: profile.role === "super_admin" ||
-            profile.role === "admin" || ["admin", "super_admin"].includes(profile.admin_level || "none"),
-        },
-      });
+      return jsonResponse({ success: false, message: "School Code, Staff Code, role or password is incorrect." }, 401);
     }
 
     const { data: authUser, error: authUserError } = await adminClient.auth.admin.getUserById(profile.id);
     if (authUserError || !authUser.user?.email) {
       console.error("Auth user lookup failed:", authUserError?.message);
-      return jsonResponse({ success: false, message: "Unable to verify staff login credentials." }, 500);
+      return jsonResponse({ success: false, message: "School Code, Staff Code, role or password is incorrect." }, 401);
     }
 
+    const publishableKey = getSecret("TUPS_PUBLISHABLE_KEYS");
     const publicClient = createClient(supabaseUrl, publishableKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -121,7 +115,7 @@ Deno.serve(async (req: Request) => {
       email: authUser.user.email, password,
     });
     if (loginError || !loginData.session) {
-      return jsonResponse({ success: false, message: "Incorrect School Code, Staff Code or password." }, 401);
+      return jsonResponse({ success: false, message: "School Code, Staff Code, role or password is incorrect." }, 401);
     }
 
     return jsonResponse({
