@@ -61,7 +61,7 @@ Deno.serve(async req=>{
    const students=new Map((studentRows||[]).map((s:any)=>[s.id,s]));const className=classResult.data?.name||"—";
    const latestByStudent=new Map();
    sessions.forEach((s:any)=>{if(!latestByStudent.has(s.student_id)||s.attempt_number>latestByStudent.get(s.student_id).attempt_number)latestByStudent.set(s.student_id,s);});
-   const questionMap=new Map((questionResult.data||[]).map((q:any)=>[q.id,q]));
+   const questionMap=new Map((allQuestions||[]).map((q:any)=>[q.id,q]));
    const answerRows=[];
    if(sessions.length){
     const fetched=await fetchAllRows(
