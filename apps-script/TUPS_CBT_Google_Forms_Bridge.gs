@@ -313,10 +313,16 @@ function uploadQuestionImageToTups(contentUri, schoolId, examId, itemId) {
  * Extract questions under the central TUPS Google account.
  * Image files are copied to the private school/exam Storage folder.
  */
-function extractFormQuestions(formReference, schoolId, examId) {
+function extractFormQuestions(formReference, schoolId, examId, expectedOwnerEmails) {
   if (!/^[0-9a-f-]{36}$/i.test(String(schoolId || "")) || !/^[0-9a-f-]{36}$/i.test(String(examId || ""))) throw new Error("A valid school and examination context is required.");
   const form = openFormByReference(formReference);
   const ownerEmail = getGoogleFormOwnerEmail(form.getId());
+  const approvedOwners = Array.isArray(expectedOwnerEmails)
+    ? expectedOwnerEmails.map(function(email) { return String(email).trim().toLowerCase(); })
+    : [];
+  if (!approvedOwners.length || !approvedOwners.includes(ownerEmail)) {
+    throw new Error("This Google Form is not owned by a Google account approved for this school.");
+  }
   const items = form.getItems();
   const apiItems = getGoogleFormsApiItems(form.getId());
   const apiItemMap = {};
@@ -1222,7 +1228,7 @@ function doPost(e) {
         request.formUrl || request.formId;
 
       return jsonOutput(
-        extractFormQuestions(formReference, request.schoolId, request.examId)
+        extractFormQuestions(formReference, request.schoolId, request.examId, request.expectedOwnerEmails)
       );
     }
 
