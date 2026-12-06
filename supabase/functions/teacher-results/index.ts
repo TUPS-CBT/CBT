@@ -47,7 +47,7 @@ if(body.action==="list_results"){
  let answerRows:any[]=[];
  if(allSessions.length){
   answerRows=await fetchAllRows(
-   ()=>db.from("answers").select("session_id,question_id,selected_option_index,is_correct,marks_awarded,saved_at")
+   ()=>db.from("answers").select("session_id,question_id,selected_option_index,answer_text,is_correct,marks_awarded,saved_at")
     .eq("school_id",schoolId).in("session_id",allSessions.map((s:any)=>s.id))
     .order("session_id",{ascending:true}).order("question_id",{ascending:true})
   );
@@ -59,7 +59,7 @@ if(body.action==="list_results"){
   let correctCount=0,incorrectCount=0;
   const answers=qs.map((q:any)=>{
    const opts=Array.isArray(q.options)?q.options:[],isTheory=opts.length<=1;
-   if(isTheory)return{question_text:q.question_text,question_type:"theory",selected_answer:"Paper-based response",correct_answer:null,is_correct:null,marks_awarded:0,marks:0};
+   if(isTheory){const theory=stored.find((x:any)=>x.question_id===q.id);return{question_text:q.question_text,question_type:"theory",selected_answer:theory?.answer_text??null,answer_text:theory?.answer_text??null,correct_answer:null,is_correct:null,marks_awarded:0,marks:0};}
    const a=stored.find((x:any)=>x.question_id===q.id),selectedIndex=a?.selected_option_index??null,correctIndex=q.correct_option_index;
    const selected=selectedIndex===null?null:(opts[selectedIndex]??String(selectedIndex)),correct=opts[correctIndex]??"Not available";
    const isCorrect=selectedIndex!==null&&(a?.is_correct??(Number(selectedIndex)===Number(correctIndex)));
