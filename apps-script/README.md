@@ -52,7 +52,7 @@ Do not reuse any LBIS secret or deployment URL.
 
 ## School onboarding and Forms sharing
 
-1. TUPS Super Admin creates a school, its unique School Code, and the approved Google Form owner Google account email address(es) in the TUPS platform. These owner addresses are checked against Google Drive metadata during every import.
+1. TUPS Super Admin creates a school, its unique School Code, and the approved Google Form owner Google account email address(es) in the TUPS platform. These owner addresses are checked against Google Drive metadata during every import. An owner Google account can be assigned to one school only; separate schools must not share the same Form-owner account.
 2. TUPS Super Admin creates the first School Admin account for that school.
 3. The school shares each exam Google Form with tupstechnologies@gmail.com as **Editor**.
 4. Teachers use their own TUPS CBT accounts, enter their School Code, and import the shared Form. The Form owner email must match one of the Gmail addresses registered for that school.
