@@ -127,6 +127,9 @@ async function loadSchools(){
    selector.hidden=false;
   }
   updateSchoolWorkspaceLabel();
+  const selectedSchool=registeredSchools.find(s=>s.id===activeSchoolId);
+  const ownersField=$("update-school-form-owners");
+  if(ownersField)ownersField.value=(selectedSchool?.google_form_owner_emails||[]).join(", ");
   body.replaceChildren();
   if(!registeredSchools.length){
    const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.className="table-empty";td.textContent="No schools have been registered. Use the form above to create the first school.";tr.appendChild(td);body.appendChild(tr);
