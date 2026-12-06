@@ -90,6 +90,7 @@ async function verifyStudentToken(
       payload.role !== "student" ||
       typeof payload.sub !== "string" ||
       typeof payload.class_id !== "string" ||
+      typeof payload.school_id !== "string" ||
       typeof payload.exp !== "number" ||
       payload.exp <= now
     ) {
@@ -125,8 +126,9 @@ async function getStudentAndClass(
 ) {
   const { data: student, error: studentError } = await db
     .from("students")
-    .select("id, admission_number, full_name, class_id, active")
+    .select("id, school_id, admission_number, full_name, class_id, active")
     .eq("id", claims.sub)
+    .eq("school_id", claims.school_id)
     .maybeSingle();
 
   if (studentError) throw studentError;
@@ -134,7 +136,8 @@ async function getStudentAndClass(
   if (
     !student ||
     student.active !== true ||
-    student.class_id !== claims.class_id
+    student.class_id !== claims.class_id ||
+    student.school_id !== claims.school_id
   ) {
     return {
       error: "Your student record is no longer active. Please contact the school administrator.",
@@ -146,6 +149,7 @@ async function getStudentAndClass(
     .from("classes")
     .select("id, name, level, active")
     .eq("id", student.class_id)
+    .eq("school_id", student.school_id)
     .maybeSingle();
 
   if (classError) throw classError;
@@ -164,6 +168,7 @@ async function getSession(
   db: any,
   sessionId: string,
   studentId: string,
+  schoolId: string,
 ) {
   const { data, error } = await db
     .from("exam_sessions")
@@ -172,6 +177,7 @@ async function getSession(
     )
     .eq("id", sessionId)
     .eq("student_id", studentId)
+    .eq("school_id", schoolId)
     .maybeSingle();
 
   if (error) throw error;
@@ -182,6 +188,7 @@ async function getStudentAttempt(
   db: any,
   examId: string,
   studentId: string,
+  schoolId: string,
 ) {
   const { data, error } = await db
     .from("exam_sessions")
@@ -190,6 +197,7 @@ async function getStudentAttempt(
     )
     .eq("exam_id", examId)
     .eq("student_id", studentId)
+    .eq("school_id", schoolId)
     .order("attempt_number", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -206,14 +214,16 @@ async function finalizeSession(
   const { data: questions, error: questionError } = await db
     .from("questions")
     .select("id, correct_option_index, marks, options")
-    .eq("exam_id", session.exam_id);
+    .eq("exam_id", session.exam_id)
+    .eq("school_id", session.school_id);
 
   if (questionError) throw questionError;
 
   const { data: answers, error: answerError } = await db
     .from("answers")
     .select("id, question_id, selected_option_index")
-    .eq("session_id", session.id);
+    .eq("session_id", session.id)
+    .eq("school_id", session.school_id);
 
   if (answerError) throw answerError;
 
@@ -247,7 +257,8 @@ async function finalizeSession(
         marks_awarded: marksAwarded,
       })
       .eq("id", answer.id)
-      .eq("session_id", session.id);
+      .eq("session_id", session.id)
+      .eq("school_id", session.school_id);
 
     if (error) throw error;
   }
@@ -265,6 +276,7 @@ async function finalizeSession(
       updated_at: now,
     })
     .eq("id", session.id)
+    .eq("school_id", session.school_id)
     .eq("status", "in_progress")
     .select("id, status, submitted_at, score, answered_count, attempt_number")
     .maybeSingle();
@@ -278,6 +290,7 @@ async function finalizeSession(
     .from("exam_sessions")
     .select("id, status, submitted_at, score, answered_count, attempt_number")
     .eq("id", session.id)
+    .eq("school_id", session.school_id)
     .maybeSingle();
 
   if (currentError) throw currentError;
@@ -301,6 +314,7 @@ async function loadSessionData(
     .from("questions")
     .select("id, question_text, question_image_url, options, marks, question_type, is_required")
     .eq("exam_id", session.exam_id)
+    .eq("school_id", session.school_id)
     .in("id", order);
 
   if (questionError) throw questionError;
@@ -329,7 +343,8 @@ async function loadSessionData(
   const { data: answers, error: answerError } = await db
     .from("answers")
     .select("question_id, selected_option_index, saved_at")
-    .eq("session_id", session.id);
+    .eq("session_id", session.id)
+        .eq("school_id", session.school_id);
 
   if (answerError) throw answerError;
 
@@ -337,6 +352,7 @@ async function loadSessionData(
     .from("students")
     .select("full_name, admission_number")
     .eq("id", studentId)
+    .eq("school_id", session.school_id)
     .single();
 
   if (candidateError) throw candidateError;
@@ -345,6 +361,7 @@ async function loadSessionData(
     .from("examinations")
     .select("id, title, subject, duration_minutes, total_marks")
     .eq("id", session.exam_id)
+    .eq("school_id", session.school_id)
     .single();
 
   if (examError) throw examError;
@@ -444,7 +461,7 @@ Deno.serve(async (req: Request) => {
         }, 400);
       }
 
-      let existing = await getStudentAttempt(db, examId, student.id);
+      let existing = await getStudentAttempt(db, examId, student.id, student.school_id);
 
       // Resume an existing live attempt.
       if (existing && existing.status === "in_progress") {
@@ -453,7 +470,7 @@ Deno.serve(async (req: Request) => {
 
           // The expired attempt remains recorded. The candidate will
           // need an individual retake authorisation to start again.
-          existing = await getStudentAttempt(db, examId, student.id);
+          existing = await getStudentAttempt(db, examId, student.id, student.school_id);
         } else {
           return respond(await loadSessionData(db, existing, student.id));
         }
@@ -465,6 +482,7 @@ Deno.serve(async (req: Request) => {
           "id, title, subject, class_id, status, accepts_new_candidates, duration_minutes, starts_at, ends_at, total_marks",
         )
         .eq("id", examId)
+        .eq("school_id", student.school_id)
         .maybeSingle();
 
       if (examError) throw examError;
@@ -502,7 +520,8 @@ Deno.serve(async (req: Request) => {
       const { data: sourceQuestions, error: sourceError } = await db
         .from("questions")
         .select("id")
-        .eq("exam_id", exam.id);
+        .eq("exam_id", exam.id)
+        .eq("school_id", student.school_id);
 
       if (sourceError) throw sourceError;
 
@@ -584,6 +603,7 @@ Deno.serve(async (req: Request) => {
 
         if (
           rpcMessage.includes("STUDENT_NOT_ACTIVE") ||
+          rpcMessage.includes("STUDENT_SCHOOL_MISMATCH") ||
           rpcMessage.includes("STUDENT_CLASS_MISMATCH")
         ) {
           return respond({
@@ -613,7 +633,7 @@ Deno.serve(async (req: Request) => {
       }, 400);
     }
 
-    const session = await getSession(db, sessionId, student.id);
+    const session = await getSession(db, sessionId, student.id, student.school_id);
 
     if (!session) {
       return respond({
@@ -675,6 +695,7 @@ Deno.serve(async (req: Request) => {
         .select("id, options")
         .eq("id", questionId)
         .eq("exam_id", session.exam_id)
+        .eq("school_id", session.school_id)
         .maybeSingle();
 
       if (questionError) throw questionError;
@@ -696,6 +717,7 @@ Deno.serve(async (req: Request) => {
       const { error: saveError } = await db
         .from("answers")
         .upsert({
+          school_id: session.school_id,
           session_id: session.id,
           question_id: questionId,
           selected_option_index: selectedIndex,
@@ -721,6 +743,7 @@ Deno.serve(async (req: Request) => {
           updated_at: now,
         })
         .eq("id", session.id)
+        .eq("school_id", session.school_id)
         .eq("status", "in_progress");
 
       if (updateError) throw updateError;
@@ -807,7 +830,8 @@ Deno.serve(async (req: Request) => {
       const { data: objectiveQuestions, error: objectiveError } = await db
         .from("questions")
         .select("id, options")
-        .eq("exam_id", session.exam_id);
+        .eq("exam_id", session.exam_id)
+        .eq("school_id", session.school_id);
 
       if (objectiveError) throw objectiveError;
 
