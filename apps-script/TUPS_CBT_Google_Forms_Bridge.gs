@@ -227,6 +227,34 @@ function getIdentityTextItems(form) {
  *
  * Identity questions are excluded completely.
  */
+function getGoogleFormOwnerEmail(formId) {
+  const endpoint = "https://www.googleapis.com/drive/v3/files/" +
+    encodeURIComponent(formId) +
+    "?fields=id,mimeType,owners(emailAddress)&supportsAllDrives=true";
+  const response = UrlFetchApp.fetch(endpoint, {
+    method: "get",
+    headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() },
+    muteHttpExceptions: true
+  });
+  const status = response.getResponseCode();
+  if (status < 200 || status >= 300) {
+    throw new Error("Google Drive could not verify the Form owner (HTTP " + status + ").");
+  }
+  const file = JSON.parse(response.getContentText() || "{}");
+  if (file.mimeType !== "application/vnd.google-apps.form") {
+    throw new Error("The supplied Google Drive file is not a Google Form.");
+  }
+  const owners = Array.isArray(file.owners) ? file.owners : [];
+  const ownerEmail = owners.length && owners[0].emailAddress
+    ? String(owners[0].emailAddress).trim().toLowerCase()
+    : "";
+  if (!ownerEmail) {
+    throw new Error("Google Drive did not return an owner email for this Form. Ask TUPS support to verify the Form ownership.");
+  }
+  return ownerEmail;
+}
+
+
 function getGoogleFormsApiItems(formId) {
   const endpoint = "https://forms.googleapis.com/v1/forms/" + encodeURIComponent(formId);
   const response = UrlFetchApp.fetch(endpoint, {
@@ -288,6 +316,7 @@ function uploadQuestionImageToTups(contentUri, schoolId, examId, itemId) {
 function extractFormQuestions(formReference, schoolId, examId) {
   if (!/^[0-9a-f-]{36}$/i.test(String(schoolId || "")) || !/^[0-9a-f-]{36}$/i.test(String(examId || ""))) throw new Error("A valid school and examination context is required.");
   const form = openFormByReference(formReference);
+  const ownerEmail = getGoogleFormOwnerEmail(form.getId());
   const items = form.getItems();
   const apiItems = getGoogleFormsApiItems(form.getId());
   const apiItemMap = {};
@@ -333,6 +362,7 @@ function extractFormQuestions(formReference, schoolId, examId) {
     success: true,
     formTitle: form.getTitle(),
     formId: form.getId(),
+    ownerEmail: ownerEmail,
     isQuiz: form.isQuiz(),
     totalFormItems: items.length,
     totalExtractedQuestions: questions.length,
