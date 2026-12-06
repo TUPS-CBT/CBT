@@ -42,7 +42,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
 
     const action = typeof body.action === "string" ? body.action.trim() : "";
-    const staffCode = typeof body.staff_code === "string" ? body.staff_code.trim() : "";
+    const staffCode = typeof body.staff_code === "string" ? body.staff_code.trim().toUpperCase() : "";
     const schoolCode = typeof body.school_code === "string" ? body.school_code.trim().toUpperCase() : "";
     const selectedRole = typeof body.role === "string" ? body.role.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
