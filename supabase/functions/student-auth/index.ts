@@ -14,7 +14,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
    SECURITY
    - Never exposes student records before password verification.
-   - Uses PBKDF2 SHA-256 to verify the global password.
+   - Uses PBKDF2 SHA-256 to verify the school password.
    - Uses service-role access only on the server.
    - Does not expose the password hash or salt.
    - Does not create Supabase Auth accounts for students.
