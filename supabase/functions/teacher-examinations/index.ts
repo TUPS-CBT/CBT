@@ -214,7 +214,7 @@ Deno.serve(async (req: Request) => {
       }
       if (!ownedExam) return jsonResponse({ success: false, message: "Examination not found or it does not belong to your teacher account." }, 404);
 
-      const { data: deletion, error: deleteError } = await adminClient.rpc("lbis_teacher_delete_unused_examination", {
+      const { data: deletion, error: deleteError } = await adminClient.rpc("tups_teacher_delete_unused_examination", {
         p_exam_id: examId,
         p_teacher_id: authenticatedUserId,
       });
