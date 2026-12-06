@@ -4,6 +4,7 @@
   if (!identityForm || !passwordForm) return;
 
   const code = document.getElementById("admin-code");
+  const schoolCode = document.getElementById("school-code");
   const role = document.getElementById("admin-role");
   const identityMessage = document.getElementById("admin-identity-message");
   const passwordMessage = document.getElementById("admin-password-message");
@@ -14,9 +15,10 @@
     event.preventDefault();
     identityMessage.textContent = "";
     const adminCode = code.value.trim();
+    const selectedSchoolCode = schoolCode.value.trim().toUpperCase();
     const selectedRole = role.value;
-    if (!adminCode || !selectedRole) {
-      identityMessage.textContent = "Enter your Admin Code and select Teacher or Admin.";
+    if (!adminCode || !selectedRole || (selectedRole === "teacher" && !selectedSchoolCode)) {
+      identityMessage.textContent = "Enter your Staff Code, select a role and provide your School Code. TUPS Super Admin may leave School Code blank.";
       return;
     }
     if (!window.LBISAuth || typeof window.LBISAuth.verifyAdminCode !== "function") {
@@ -25,7 +27,7 @@
     }
     try {
       identityMessage.textContent = "Verifying access…";
-      const result = await window.LBISAuth.verifyAdminCode({adminCode, role:selectedRole});
+      const result = await window.LBISAuth.verifyAdminCode({adminCode, role:selectedRole, schoolCode:selectedSchoolCode});
       if (!result || !result.success) {
         identityMessage.textContent = (result && result.message) || "The Admin Code could not be verified.";
         return;
@@ -54,6 +56,7 @@
       passwordMessage.textContent = "Signing in…";
       const result = await window.LBISAuth.adminLogin({
         adminCode: code.value.trim(),
+        schoolCode: schoolCode.value.trim().toUpperCase(),
         role: role.value,
         password: password.value
       });
