@@ -204,15 +204,15 @@ $("create-platform-admin-form")?.addEventListener("submit",async e=>{e.preventDe
 const examBody=$("exam-table-body");
 function renderExamRows(rows){
  examBody.replaceChildren();
- if(!Array.isArray(rows)||rows.length===0){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="table-empty";td.textContent="No examinations are currently available.";tr.appendChild(td);examBody.appendChild(tr);return;}
+ if(!Array.isArray(rows)||rows.length===0){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.className="table-empty";td.textContent="No examinations are currently available.";tr.appendChild(td);examBody.appendChild(tr);return;}
  rows.forEach(exam=>{
-  const tr=document.createElement("tr"),subject=document.createElement("td"),klass=document.createElement("td"),controls=document.createElement("td"),status=document.createElement("td"),count=document.createElement("td");
+  const tr=document.createElement("tr"),subject=document.createElement("td"),klass=document.createElement("td"),controls=document.createElement("td"),status=document.createElement("td"),questions=document.createElement("td"),count=document.createElement("td");
   subject.textContent=exam.subject||exam.title||"—";klass.textContent=exam.class_name||exam.class_label||"—";
-  const accepting=exam.accepts_new_candidates===true,canStart=["ready","active","completed"].includes(String(exam.status||"").toLowerCase());
-  const wrap=document.createElement("div");wrap.className="exam-controls";const action=document.createElement("button");action.type="button";action.className="exam-action "+(accepting?"close":"start");action.textContent=accepting?"Close to New Candidates":"Start Exam";action.disabled=!canStart;action.addEventListener("click",()=>setExamEntry(exam.id,!accepting,action));wrap.appendChild(action);controls.appendChild(wrap);
+  const accepting=exam.accepts_new_candidates===true,canStart=["ready","active","completed"].includes(String(exam.status||"").toLowerCase()),questionCount=Number(exam.extracted_question_count||0);
+  const wrap=document.createElement("div");wrap.className="exam-controls";const action=document.createElement("button");action.type="button";action.className="exam-action "+(accepting?"close":"start");action.textContent=accepting?"Close to New Candidates":questionCount>0?"Start Exam":"Questions Required";action.disabled=!canStart||(!accepting&&questionCount<1);if(!accepting&&questionCount<1)action.title="Import and save questions before opening this examination.";action.addEventListener("click",()=>setExamEntry(exam.id,!accepting,action));wrap.appendChild(action);controls.appendChild(wrap);
   const pill=document.createElement("span");pill.className="exam-status "+String(exam.status||"draft").toLowerCase();pill.textContent=String(exam.status||"draft").replaceAll("_"," ");status.appendChild(pill);
-  count.textContent=Number(exam.candidate_count??exam.candidates_count??0).toLocaleString();
-  [subject,klass,controls,status,count].forEach(td=>tr.appendChild(td));examBody.appendChild(tr);
+  questions.textContent=questionCount.toLocaleString();count.textContent=Number(exam.candidate_count??exam.candidates_count??0).toLocaleString();
+  [subject,klass,controls,status,questions,count].forEach(td=>tr.appendChild(td));examBody.appendChild(tr);
  });
 }
 async function loadExaminations(){
@@ -233,11 +233,11 @@ let managementExams=[],managementCandidates=[],selectedManagementExam=null;
 function safeCell(value){const td=document.createElement("td");td.textContent=value??"—";return td;}
 function renderManagementExams(){
  const body=$("management-exam-body");body.replaceChildren();
- if(!managementExams.length){const tr=document.createElement("tr"),td=safeCell("No examinations found.");td.colSpan=7;td.className="table-empty";tr.appendChild(td);body.appendChild(tr);return;}
+ if(!managementExams.length){const tr=document.createElement("tr"),td=safeCell("No examinations found.");td.colSpan=8;td.className="table-empty";tr.appendChild(td);body.appendChild(tr);return;}
  managementExams.forEach(exam=>{
-  const tr=document.createElement("tr"),title=safeCell(exam.subject||exam.title||"—"),klass=safeCell(exam.class_label||exam.class_name||"—"),status=safeCell(String(exam.status||"—").replaceAll("_"," ")),entry=safeCell(exam.accepts_new_candidates?"Open":"Closed"),count=safeCell(String(exam.candidate_count??0)),attempted=safeCell(String(exam.attempted_count??0)),action=safeCell("");
-  const btn=document.createElement("button");btn.type="button";btn.className="exam-action "+(exam.accepts_new_candidates?"close":"start");btn.textContent=exam.accepts_new_candidates?"Close Entry":"Open / Reopen";btn.disabled=!["ready","active","completed"].includes(String(exam.status||"").toLowerCase());btn.addEventListener("click",()=>setExamEntry(exam.id,!exam.accepts_new_candidates,btn));action.appendChild(btn);
-  [title,klass,status,entry,count,attempted,action].forEach(x=>tr.appendChild(x));body.appendChild(tr);
+  const tr=document.createElement("tr"),title=safeCell(exam.subject||exam.title||"—"),klass=safeCell(exam.class_label||exam.class_name||"—"),status=safeCell(String(exam.status||"—").replaceAll("_"," ")),questions=safeCell(String(Number(exam.extracted_question_count||0))),entry=safeCell(exam.accepts_new_candidates?"Open":"Closed"),count=safeCell(String(exam.candidate_count??0)),attempted=safeCell(String(exam.attempted_count??0)),action=safeCell("");
+  const questionCount=Number(exam.extracted_question_count||0),btn=document.createElement("button");btn.type="button";btn.className="exam-action "+(exam.accepts_new_candidates?"close":"start");btn.textContent=exam.accepts_new_candidates?"Close Entry":questionCount>0?"Open / Reopen":"Questions Required";btn.disabled=!["ready","active","completed"].includes(String(exam.status||"").toLowerCase())||(!exam.accepts_new_candidates&&questionCount<1);if(!exam.accepts_new_candidates&&questionCount<1)btn.title="Import and save questions before opening this examination.";btn.addEventListener("click",()=>setExamEntry(exam.id,!exam.accepts_new_candidates,btn));action.appendChild(btn);
+  [title,klass,status,questions,entry,count,attempted,action].forEach(x=>tr.appendChild(x));body.appendChild(tr);
  });
  const select=$("exam-candidate-select"),previous=select.value;select.replaceChildren(new Option("Choose an examination",""));
  managementExams.forEach(e=>select.add(new Option((e.subject||e.title||"Examination")+" — "+(e.class_label||e.class_name||"Class"),e.id)));
@@ -247,28 +247,28 @@ async function loadExamManagement(){
  if(!context)return;
  const body=$("management-exam-body"),btn=$("refresh-exam-management");
  if(btn){btn.disabled=true;btn.textContent="Loading…";}
- body.innerHTML='<tr><td colspan="7" class="table-empty">Loading examination records…</td></tr>';
+ body.innerHTML='<tr><td colspan="8" class="table-empty">Loading examination records…</td></tr>';
  try{
   const {data,error}=await window.supabaseClient.functions.invoke("admin-examinations",{body:{action:"list_examinations"}});
   if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||"Examination records could not be loaded.");
   managementExams=data.examinations||[];renderManagementExams();
   if($("exam-candidate-select").value)await loadExamCandidates($("exam-candidate-select").value);
- }catch(err){body.innerHTML='<tr><td colspan="7" class="table-empty"></td></tr>';body.querySelector("td").textContent=err.message||"Unable to load examinations.";setNotice(err.message||"Examination management could not be loaded.");}
+ }catch(err){body.innerHTML='<tr><td colspan="8" class="table-empty"></td></tr>';body.querySelector("td").textContent=err.message||"Unable to load examinations.";setNotice(err.message||"Examination management could not be loaded.");}
  finally{if(btn){btn.disabled=false;btn.textContent="Refresh Examinations";}}
 }
 async function loadExamCandidates(examId){
  const body=$("exam-candidates-body");selectedManagementExam=examId;managementCandidates=[];
- if(!examId){body.innerHTML='<tr><td colspan="7" class="table-empty">Choose an examination above.</td></tr>';return;}
- body.innerHTML='<tr><td colspan="7" class="table-empty">Loading candidate attempts…</td></tr>';
+ if(!examId){body.innerHTML='<tr><td colspan="8" class="table-empty">Choose an examination above.</td></tr>';return;}
+ body.innerHTML='<tr><td colspan="8" class="table-empty">Loading candidate attempts…</td></tr>';
  try{
   const {data,error}=await window.supabaseClient.functions.invoke("admin-examinations",{body:{action:"list_exam_candidates",exam_id:examId}});
   if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||"Candidate histories could not be loaded.");
   managementCandidates=data.candidates||[];renderExamCandidates();
- }catch(err){body.innerHTML='<tr><td colspan="7" class="table-empty"></td></tr>';body.querySelector("td").textContent=err.message||"Unable to load candidate histories.";}
+ }catch(err){body.innerHTML='<tr><td colspan="8" class="table-empty"></td></tr>';body.querySelector("td").textContent=err.message||"Unable to load candidate histories.";}
 }
 function renderExamCandidates(){
  const body=$("exam-candidates-body");body.replaceChildren();
- if(!managementCandidates.length){body.innerHTML='<tr><td colspan="7" class="table-empty">No candidates are registered in this examination class.</td></tr>';return;}
+ if(!managementCandidates.length){body.innerHTML='<tr><td colspan="8" class="table-empty">No candidates are registered in this examination class.</td></tr>';return;}
  managementCandidates.forEach(record=>{
   const s=record.student||{},attempts=record.attempts||[],auths=record.authorizations||[],pending=auths.find(a=>a.status==="pending"),latest=[...attempts].sort((a,b)=>Number(b.attempt_number)-Number(a.attempt_number))[0];
   const tr=document.createElement("tr"),name=s.full_name||"—",admission=s.admission_number||"—",active=s.active===false?"Inactive":"Active";
