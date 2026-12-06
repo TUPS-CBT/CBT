@@ -258,13 +258,13 @@ async function loadExamManagement(){
 }
 async function loadExamCandidates(examId){
  const body=$("exam-candidates-body");selectedManagementExam=examId;managementCandidates=[];
- if(!examId){body.innerHTML='<tr><td colspan="8" class="table-empty">Choose an examination above.</td></tr>';return;}
- body.innerHTML='<tr><td colspan="8" class="table-empty">Loading candidate attempts…</td></tr>';
+ if(!examId){body.innerHTML='<tr><td colspan="7" class="table-empty">Choose an examination above.</td></tr>';return;}
+ body.innerHTML='<tr><td colspan="7" class="table-empty">Loading candidate attempts…</td></tr>';
  try{
   const {data,error}=await window.supabaseClient.functions.invoke("admin-examinations",{body:{action:"list_exam_candidates",exam_id:examId}});
   if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||"Candidate histories could not be loaded.");
   managementCandidates=data.candidates||[];renderExamCandidates();
- }catch(err){body.innerHTML='<tr><td colspan="8" class="table-empty"></td></tr>';body.querySelector("td").textContent=err.message||"Unable to load candidate histories.";}
+ }catch(err){body.innerHTML='<tr><td colspan="7" class="table-empty"></td></tr>';body.querySelector("td").textContent=err.message||"Unable to load candidate histories.";}
 }
 function renderExamCandidates(){
  const body=$("exam-candidates-body");body.replaceChildren();
