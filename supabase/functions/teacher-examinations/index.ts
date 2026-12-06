@@ -95,6 +95,30 @@ Deno.serve(async (req: Request) => {
 
     const action = body.action;
 
+    if (action === "get_exam_defaults") {
+      const { data: setting, error: settingError } = await adminClient
+        .from("app_settings")
+        .select("value")
+        .eq("school_id", schoolId)
+        .eq("key", "default_exam_duration_minutes")
+        .maybeSingle();
+
+      if (settingError) {
+        console.error("LOAD EXAM DEFAULTS ERROR:", settingError);
+        return jsonResponse({ success: false, message: "Unable to load your school's examination defaults." }, 500);
+      }
+
+      const configuredDuration = setting?.value == null ? 60 : Number(setting.value);
+      const defaultDuration = Number.isInteger(configuredDuration) && configuredDuration >= 0 && configuredDuration <= 300
+        ? configuredDuration
+        : 60;
+
+      return jsonResponse({
+        success: true,
+        default_exam_duration_minutes: defaultDuration,
+      });
+    }
+
     if (action === "list_classes") {
       const { data: classes, error } = await adminClient
         .from("classes")
