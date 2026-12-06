@@ -246,7 +246,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const serviceRoleKey = getSecret(
-      "SUPABASE_SECRET_KEYS"
+      "TUPS_SECRET_KEYS"
     );
 
     const googleClientId = getSecret(
