@@ -1,0 +1,1 @@
+alter table public.schools add column google_form_owner_emails text[] not null default '{}'::text[];
