@@ -15,6 +15,8 @@ if (window.matchMedia("(max-width: 600px)").matches) {
 const FUNCTION_URL = "https://lbeogliqawtqigipwjuh.supabase.co/functions/v1/teacher-examinations";
 let currentTeacher = null;
 let classesLoaded = false;
+let examDefaultsLoaded = false;
+let defaultExamDuration = 60;
 
 const say = text => { if (message) message.textContent = text || ""; };
 const roleNames = { teacher: "Teacher", admin: "Administrator", super_admin: "Super Administrator" };
@@ -35,7 +37,7 @@ function showPanel(name) {
   };
   $("teacher-page-title").textContent = titles[name] || "Teacher Dashboard";
   say("");
-  if (name === "create-exam") loadClasses();
+  if (name === "create-exam") { loadClasses(); loadExamDefaults(); }
   if (name === "my-exams") loadExaminations();
   if (name === "results") loadTeacherResultsExams();
   if (name === "question-bank") {
@@ -97,6 +99,24 @@ async function loadClasses(force = false) {
     select.innerHTML = '<option value="">Unable to load classes</option>';
     $("teacher-create-message").textContent = error.message;
     $("teacher-create-message").classList.remove("success");
+  }
+}
+
+async function loadExamDefaults(force = false) {
+  if (examDefaultsLoaded && !force) return;
+  const durationInput = $("exam-duration");
+  if (!durationInput) return;
+
+  try {
+    const result = await callTeacherService({ action: "get_exam_defaults" });
+    const duration = Number(result.default_exam_duration_minutes);
+    defaultExamDuration = Number.isInteger(duration) && duration >= 0 && duration <= 300 ? duration : 60;
+    durationInput.value = String(defaultExamDuration);
+    examDefaultsLoaded = true;
+  } catch (error) {
+    // Keep the existing safe form default if school settings cannot be read.
+    defaultExamDuration = 60;
+    console.warn("School examination defaults could not be loaded:", error.message);
   }
 }
 
@@ -225,7 +245,7 @@ async function createExamination(event) {
     feedback.textContent = result.message || "Examination created successfully and is ready for question extraction.";
     feedback.classList.add("success");
     form.reset();
-    $("exam-duration").value = "60";
+    $("exam-duration").value = String(defaultExamDuration);
     await loadExaminations();
     window.dispatchEvent(new Event("lbis:refresh-google-import-exams"));
     const exam = result.examination;
