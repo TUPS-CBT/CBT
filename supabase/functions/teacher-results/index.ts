@@ -35,14 +35,14 @@ if(body.action==="list_results"){
  const examId=body.exam_id;if(typeof examId!=="string")return respond({success:false,message:"Choose an examination."},400);
  const {data:exam,error:examError}=await db.from("examinations").select("id,title,subject,class_id,total_marks,created_by").eq("id",examId).eq("school_id",schoolId).eq("created_by",user.user.id).single();
  if(examError||!exam)return respond({success:false,message:"Examination not found or access denied."},404);
- const [sessions,students,classResult,questions]=await Promise.all([
-  db.from("exam_sessions").select("id,student_id,status,score,answered_count,attempt_number,started_at,submitted_at").eq("exam_id",examId).eq("school_id",schoolId).order("attempt_number",{ascending:false}).limit(5000),
-  db.from("students").select("id,full_name,admission_number,class_id").eq("class_id",exam.class_id).eq("school_id",schoolId).limit(1500),
+ const [allSessions,studentRows,classResult,qs]=await Promise.all([
+  fetchAllRows(()=>db.from("exam_sessions").select("id,student_id,status,score,answered_count,attempt_number,started_at,submitted_at").eq("exam_id",examId).eq("school_id",schoolId).order("attempt_number",{ascending:false}).order("id",{ascending:true})),
+  fetchAllRows(()=>db.from("students").select("id,full_name,admission_number,class_id").eq("class_id",exam.class_id).eq("school_id",schoolId).order("id",{ascending:true})),
   db.from("classes").select("id,name,level").eq("id",exam.class_id).eq("school_id",schoolId).maybeSingle(),
-  db.from("questions").select("id,question_text,options,correct_option_index,marks,display_order").eq("exam_id",examId).eq("school_id",schoolId).order("display_order",{ascending:true}).limit(1000)
+  fetchAllRows(()=>db.from("questions").select("id,question_text,options,correct_option_index,marks,display_order").eq("exam_id",examId).eq("school_id",schoolId).order("display_order",{ascending:true}).order("id",{ascending:true}))
  ]);
- if(sessions.error)throw sessions.error;if(students.error)throw students.error;if(classResult.error)throw classResult.error;if(questions.error)throw questions.error;
- const studentMap=new Map((students.data||[]).map((s:any)=>[s.id,s])),allSessions=sessions.data||[],latest=new Map();
+ if(classResult.error)throw classResult.error;
+ const studentMap=new Map((studentRows||[]).map((s:any)=>[s.id,s])),latest=new Map();
  allSessions.forEach((s:any)=>{if(!latest.has(s.student_id)||s.attempt_number>latest.get(s.student_id).attempt_number)latest.set(s.student_id,s);});
  let answerRows:any[]=[];
  if(allSessions.length){
