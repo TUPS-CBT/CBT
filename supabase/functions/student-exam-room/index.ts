@@ -319,8 +319,30 @@ async function loadSessionData(
 
   if (questionError) throw questionError;
 
+  // Question images are stored privately under school/exam paths.
+  // Only the authenticated candidate's exam session receives signed URLs.
+  const questionsWithSignedImages = await Promise.all((questions || []).map(async (question: any) => {
+    const imagePath = typeof question.question_image_url === "string"
+      ? question.question_image_url
+      : "";
+    if (!imagePath) return question;
+
+    const expectedPrefix = `${session.school_id}/${session.exam_id}/`;
+    if (!imagePath.startsWith(expectedPrefix)) {
+      throw new Error("A question image is outside this school's examination storage.");
+    }
+
+    const { data: signedImage, error: signedImageError } = await db.storage
+      .from("question-images")
+      .createSignedUrl(imagePath, 8 * 60 * 60);
+    if (signedImageError || !signedImage?.signedUrl) {
+      throw new Error("A question image could not be prepared for the examination.");
+    }
+    return { ...question, question_image_url: signedImage.signedUrl };
+  }));
+
   const questionMap = new Map(
-    (questions || []).map((question: any) => [
+    questionsWithSignedImages.map((question: any) => [
       question.id,
       question,
     ]),
