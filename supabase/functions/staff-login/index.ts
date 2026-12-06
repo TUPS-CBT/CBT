@@ -54,8 +54,8 @@ Deno.serve(async (req) => {
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const publishableKey = getSecret("SUPABASE_PUBLISHABLE_KEYS");
-    const secretKey = getSecret("SUPABASE_SECRET_KEYS");
+    const publishableKey = getSecret("TUPS_PUBLISHABLE_KEYS");
+    const secretKey = getSecret("TUPS_SECRET_KEYS");
 
     if (!supabaseUrl) {
       throw new Error("Supabase URL is not configured.");
