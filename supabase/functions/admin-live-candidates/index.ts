@@ -37,11 +37,14 @@ Deno.serve(async (req: Request) => {
 
     const db = createClient(url, serviceRole, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: profile, error: profileError } = await db
-      .from("user_profiles").select("id, role, admin_level, active").eq("id", userData.user.id).maybeSingle();
+      .from("user_profiles").select("id, role, admin_level, active, school_id").eq("id", userData.user.id).maybeSingle();
     if (profileError) throw profileError;
     if (!profile || profile.active !== true || !((["admin", "super_admin"].includes(profile.role)) || (["admin", "super_admin"].includes(profile.admin_level)))) {
       return respond({ success: false, message: "Administrator access required." }, 403);
     }
+
+    const schoolId = profile.school_id;
+    if (!schoolId) return respond({ success: false, message: "A school administrator account is required." }, 403);
 
     const body = await req.json().catch(() => ({}));
     if (body.action !== "list_live_candidates") {
@@ -52,6 +55,7 @@ Deno.serve(async (req: Request) => {
     const { data: sessions, error: sessionError } = await db
       .from("exam_sessions")
       .select("id, exam_id, student_id, status, started_at, deadline_at, last_seen_at, answered_count, question_order, current_question_id, attempt_number")
+      .eq("school_id", schoolId)
       .eq("status", "in_progress")
       .order("started_at", { ascending: false })
       .limit(1000);
@@ -63,10 +67,10 @@ Deno.serve(async (req: Request) => {
 
     const [studentsResult, examsResult] = await Promise.all([
       studentIds.length
-        ? db.from("students").select("id, full_name, admission_number, class_id").in("id", studentIds)
+        ? db.from("students").select("id, full_name, admission_number, class_id").eq("school_id", schoolId).in("id", studentIds)
         : Promise.resolve({ data: [], error: null } as any),
       examIds.length
-        ? db.from("examinations").select("id, title, subject, class_id, duration_minutes, total_marks").in("id", examIds)
+        ? db.from("examinations").select("id, title, subject, class_id, duration_minutes, total_marks").eq("school_id", schoolId).in("id", examIds)
         : Promise.resolve({ data: [], error: null } as any),
     ]);
     if (studentsResult.error) throw studentsResult.error;
@@ -76,7 +80,7 @@ Deno.serve(async (req: Request) => {
     const exams = new Map((examsResult.data || []).map((e: any) => [e.id, e]));
     const classIds = [...new Set((examsResult.data || []).map((e: any) => e.class_id).filter(Boolean))];
     const { data: classes, error: classError } = classIds.length
-      ? await db.from("classes").select("id, name, level").in("id", classIds)
+      ? await db.from("classes").select("id, name, level").eq("school_id", schoolId).in("id", classIds)
       : { data: [], error: null };
     if (classError) throw classError;
     const classMap = new Map((classes || []).map((c: any) => [c.id, c]));
