@@ -1,0 +1,1 @@
+revoke all on table public.schools from anon, authenticated;
