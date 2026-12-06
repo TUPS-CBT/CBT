@@ -221,7 +221,7 @@ async function finalizeSession(
 
   const { data: answers, error: answerError } = await db
     .from("answers")
-    .select("id, question_id, selected_option_index")
+    .select("id, question_id, selected_option_index, answer_text")
     .eq("session_id", session.id)
     .eq("school_id", session.school_id);
 
@@ -240,8 +240,9 @@ async function finalizeSession(
     const question: any = questionMap.get(answer.question_id);
 
     if (!question) continue;
-    // Single-option questions are paper theory, not automatically scored.
+    // Written theory responses are preserved but never automatically scored.
     if (Array.isArray(question.options) && question.options.length <= 1) continue;
+    if (answer.selected_option_index === null || answer.selected_option_index === undefined) continue;
 
     const correct =
       Number(answer.selected_option_index) ===
@@ -271,7 +272,7 @@ async function finalizeSession(
       status: finalStatus,
       submitted_at: now,
       score: totalScore,
-      answered_count: (answers || []).length,
+      answered_count: (answers || []).filter((answer: any) => answer.selected_option_index !== null && answer.selected_option_index !== undefined).length,
       last_seen_at: now,
       updated_at: now,
     })
@@ -364,7 +365,7 @@ async function loadSessionData(
 
   const { data: answers, error: answerError } = await db
     .from("answers")
-    .select("question_id, selected_option_index, saved_at")
+    .select("question_id, selected_option_index, answer_text, saved_at")
     .eq("session_id", session.id)
       .eq("school_id", session.school_id);
 
@@ -687,6 +688,39 @@ Deno.serve(async (req: Request) => {
       }, 409);
     }
 
+    // SAVE OR CHANGE A WRITTEN THEORY RESPONSE
+    if (action === "save_theory_answer") {
+      const questionId = body.question_id;
+      const answerText = typeof body.answer_text === "string" ? body.answer_text : "";
+      if (!isUuid(questionId) || answerText.length > 10000) {
+        return respond({ success: false, message: "A valid theory question and answer (maximum 10,000 characters) are required." }, 400);
+      }
+      const order: string[] = session.question_order || [];
+      if (!order.includes(questionId)) return respond({ success: false, message: "That question does not belong to your examination session." }, 403);
+      const { data: question, error: questionError } = await db.from("questions").select("id, options")
+        .eq("id", questionId).eq("exam_id", session.exam_id).eq("school_id", session.school_id).maybeSingle();
+      if (questionError) throw questionError;
+      if (!question || !Array.isArray(question.options) || question.options.length !== 1) {
+        return respond({ success: false, message: "Written answers are only accepted for theory questions." }, 400);
+      }
+      const now = new Date().toISOString();
+      if (!answerText.trim()) {
+        const { error: deleteError } = await db.from("answers").delete()
+          .eq("session_id", session.id).eq("question_id", questionId).eq("school_id", session.school_id);
+        if (deleteError) throw deleteError;
+      } else {
+        const { error: saveError } = await db.from("answers").upsert({
+          school_id: session.school_id, session_id: session.id, question_id: questionId,
+          selected_option_index: null, answer_text: answerText, saved_at: now,
+        }, { onConflict: "session_id,question_id" });
+        if (saveError) throw saveError;
+      }
+      const { error: heartbeatError } = await db.from("exam_sessions").update({ last_seen_at: now, updated_at: now })
+        .eq("id", session.id).eq("school_id", session.school_id).eq("status", "in_progress");
+      if (heartbeatError) throw heartbeatError;
+      return respond({ success: true, message: "Theory response saved.", question_id: questionId, saved_at: now });
+    }
+
     // SAVE OR CHANGE AN ANSWER
     if (action === "save_answer") {
       const questionId = body.question_id;
@@ -743,6 +777,7 @@ Deno.serve(async (req: Request) => {
           session_id: session.id,
           question_id: questionId,
           selected_option_index: selectedIndex,
+          answer_text: null,
           saved_at: now,
         }, {
           onConflict: "session_id,question_id",
@@ -754,7 +789,8 @@ Deno.serve(async (req: Request) => {
         .from("answers")
         .select("id", { count: "exact", head: true })
         .eq("session_id", session.id)
-        .eq("school_id", session.school_id);
+        .eq("school_id", session.school_id)
+        .not("selected_option_index", "is", null);
 
       if (countError) throw countError;
 
