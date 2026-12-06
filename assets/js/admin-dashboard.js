@@ -111,7 +111,7 @@ async function loadSchools(){
  const body=$("schools-table-body"),selector=$("active-school-selector"),refresh=$("refresh-schools");
  if(!body)return;
  if(refresh){refresh.disabled=true;refresh.textContent="Loading…";}
- body.innerHTML='<tr><td colspan="5" class="table-empty">Loading registered schools…</td></tr>';
+ body.innerHTML='<tr><td colspan="6" class="table-empty">Loading registered schools…</td></tr>';
  try{
   const {data,error}=await window.supabaseClient.functions.invoke("platform-schools",{body:{action:"list_schools",page:1,limit:100}});
   if(error)throw error;
@@ -122,7 +122,7 @@ async function loadSchools(){
    selector.replaceChildren(new Option("Select school workspace",""));
    registeredSchools.filter(s=>s.status==="active").forEach(s=>selector.add(new Option(s.name+" ("+s.code+")",s.id)));
    if(registeredSchools.some(s=>s.id===previous&&s.status==="active"))activeSchoolId=previous;
-   else activeSchoolId=null;
+   else{activeSchoolId=null;sessionStorage.removeItem("tups_active_school_id");}
    selector.value=activeSchoolId||"";
    selector.hidden=false;
   }
