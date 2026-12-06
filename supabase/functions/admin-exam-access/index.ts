@@ -151,8 +151,9 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const isPlatformSuperAdmin = profile.role === "super_admin" && profile.school_id === null;
-    if (!isPlatformSuperAdmin && !profile.school_id &&
-        !(profile.role === "admin" || profile.admin_level === "admin")) {
+    const isSchoolAdmin = !!profile.school_id &&
+      (profile.role === "admin" || profile.admin_level === "admin");
+    if (!isPlatformSuperAdmin && !isSchoolAdmin) {
       return jsonResponse({ success: false, message: "School administrator access is required." }, 403);
     }
     const requestedSchoolId = typeof body.school_id === "string" ? body.school_id.trim() : "";
