@@ -731,7 +731,8 @@ Deno.serve(async (req: Request) => {
       const { count, error: countError } = await db
         .from("answers")
         .select("id", { count: "exact", head: true })
-        .eq("session_id", session.id);
+        .eq("session_id", session.id)
+        .eq("school_id", session.school_id);
 
       if (countError) throw countError;
 
@@ -780,6 +781,7 @@ Deno.serve(async (req: Request) => {
           updated_at: now,
         })
         .eq("id", session.id)
+        .eq("school_id", session.school_id)
         .eq("status", "in_progress");
 
       if (error) throw error;
@@ -810,7 +812,8 @@ Deno.serve(async (req: Request) => {
       const { count, error: countError } = await db
         .from("answers")
         .select("id", { count: "exact", head: true })
-        .eq("session_id", session.id);
+        .eq("session_id", session.id)
+        .eq("school_id", session.school_id);
 
       if (countError) throw countError;
 
