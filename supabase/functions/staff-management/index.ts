@@ -205,7 +205,7 @@ Deno.serve(async (req: Request) => {
       error: callerError,
     } = await adminClient
       .from("user_profiles")
-      .select("id, full_name, staff_code, role, admin_level, active")
+      .select("id, full_name, staff_code, role, admin_level, active, school_id")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -231,8 +231,10 @@ Deno.serve(async (req: Request) => {
 
     const callerRole = callerProfile.role as StaffRole;
 
-    const isSuperAdmin = callerRole === "super_admin" || callerProfile.admin_level === "super_admin";
-    const isAdmin = !isSuperAdmin && (callerRole === "admin" || callerProfile.admin_level === "admin");
+    const isSuperAdmin = callerRole === "super_admin" && callerProfile.school_id === null;
+    const isAdmin = !isSuperAdmin && !!callerProfile.school_id &&
+      (callerRole === "admin" || callerProfile.admin_level === "admin");
+    const schoolId = callerProfile.school_id || null;
 
     /* =====================================================
        6. READ REQUEST BODY
@@ -265,6 +267,11 @@ Deno.serve(async (req: Request) => {
         .eq("id", staffId)
         .maybeSingle();
 
+      if (!isSuperAdmin) {
+        // School administrators may only resolve staff profiles in their own school.
+        if (data && data.school_id !== schoolId) return null;
+      }
+
       if (error) {
         console.error("Target profile lookup failed:", error);
         throw new Error("Unable to retrieve staff profile.");
@@ -287,13 +294,12 @@ Deno.serve(async (req: Request) => {
     }
 
     function canManageTarget(
-      target: { id: string; role: string } | null,
+      target: { id: string; role: string; school_id?: string | null } | null,
     ) {
       if (!target) return false;
 
       if (isSuperAdmin) return true;
-
-      return isAdmin && target.role === "teacher";
+      return isAdmin && target.school_id === schoolId && target.role === "teacher";
     }
 
     async function recordActivity(
@@ -304,6 +310,7 @@ Deno.serve(async (req: Request) => {
       const { error } = await adminClient
         .from("activity_logs")
         .insert({
+          school_id: schoolId,
           actor_user_id: user.id,
           action: activity,
           entity_type: "user_profile",
@@ -332,7 +339,7 @@ Deno.serve(async (req: Request) => {
           head: true,
         })
         .eq("active", true)
-        .or("role.eq.super_admin,admin_level.eq.super_admin");
+        .eq("role", "super_admin").is("school_id", null);
 
       if (error) {
         throw new Error(
@@ -386,6 +393,22 @@ Deno.serve(async (req: Request) => {
         );
       }
 
+      let targetSchoolId: string | null = null;
+      if (role === "super_admin") {
+        if (!isSuperAdmin) return jsonResponse({ error: "Only the TUPS platform Super Admin can create another platform Super Admin." }, 403);
+      } else if (isAdmin) {
+        targetSchoolId = schoolId;
+      } else if (isSuperAdmin) {
+        targetSchoolId = cleanString(body.school_id) || null;
+        if (!targetSchoolId) return jsonResponse({ error: "Choose the school for this staff account." }, 400);
+        const { data: targetSchool, error: targetSchoolError } = await adminClient
+          .from("schools").select("id,status").eq("id", targetSchoolId).maybeSingle();
+        if (targetSchoolError) throw targetSchoolError;
+        if (!targetSchool || targetSchool.status !== "active") return jsonResponse({ error: "The selected school is unavailable." }, 404);
+      } else {
+        return jsonResponse({ error: "Staff management permission required." }, 403);
+      }
+
       if (
         fullName.length > 120 ||
         email.length > 254 ||
@@ -418,6 +441,7 @@ Deno.serve(async (req: Request) => {
         .from("user_profiles")
         .select("id")
         .eq("staff_code", staffCode)
+        .eq("school_id", targetSchoolId)
         .maybeSingle();
 
       if (codeError) {
@@ -464,6 +488,7 @@ Deno.serve(async (req: Request) => {
         .from("user_profiles")
         .insert({
           id: newUserId,
+          school_id: targetSchoolId,
           full_name: fullName,
           staff_code: staffCode,
           role,
@@ -542,10 +567,12 @@ Deno.serve(async (req: Request) => {
       let query = adminClient
         .from("user_profiles")
         .select(
-          "id, full_name, staff_code, role, active, created_at, updated_at",
+          "id, full_name, staff_code, role, admin_level, active, school_id, created_at, updated_at",
           { count: "exact" },
         )
         .order("created_at", { ascending: false });
+
+      if (!isSuperAdmin) query = query.eq("school_id", schoolId);
 
       // Admins are restricted to Teacher records.
       if (isAdmin) {
@@ -724,6 +751,7 @@ Deno.serve(async (req: Request) => {
           .from("user_profiles")
           .select("id")
           .eq("staff_code", newCode)
+          .eq("school_id", schoolId)
           .neq("id", targetId)
           .maybeSingle();
 
@@ -947,6 +975,7 @@ Deno.serve(async (req: Request) => {
       if (!["none", "admin", "super_admin"].includes(newLevel)) {
         return jsonResponse({ error: "Select None, Admin or Super Admin." }, 400);
       }
+      if (newLevel === "super_admin") return jsonResponse({ error: "Platform Super Admin access is assigned only through a dedicated platform account." }, 403);
       if (target.active === true && target.admin_level === "super_admin" && newLevel !== "super_admin") {
         const activeSuperAdmins = await countActiveSuperAdmins();
         if (activeSuperAdmins <= 1) {
@@ -1187,7 +1216,8 @@ Deno.serve(async (req: Request) => {
       const { count: authoredCount, error: authoredError } = await adminClient
         .from("examinations")
         .select("id", { count: "exact", head: true })
-        .eq("created_by", targetId);
+        .eq("created_by", targetId)
+        .eq("school_id", target.school_id);
       if (authoredError) throw authoredError;
       if ((authoredCount || 0) > 0) {
         return jsonResponse({
