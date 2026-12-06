@@ -57,8 +57,8 @@ async function verifyStudentToken(token: string, signingSecret: string): Promise
     const payload = decodeJsonPart(parts[1]);
     const now = Math.floor(Date.now() / 1000);
     if (
-      payload.iss !== "lbis-cbt" ||
-      payload.aud !== "lbis-student" ||
+      payload.iss !== "tups-cbt" ||
+      payload.aud !== "tups-student" ||
       payload.role !== "student" ||
       typeof payload.sub !== "string" ||
       typeof payload.class_id !== "string" ||
