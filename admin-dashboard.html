@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#64172d">
+<meta name="theme-color" content="#02071a">
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate"><title>TUPS CBT | Administration</title>
 <link rel="stylesheet" href="assets/css/app.css?v=20261201-footerbase2"><link rel="stylesheet" href="assets/css/admin-dashboard.css?v=20261204-resulttable1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -13,11 +13,17 @@
 <div id="unsupported-device" class="device-message" role="alert" hidden><div class="device-message__panel"><h1>Device not supported</h1><p>TUPS CBT is designed for laptops, desktop computers and tablets. Please access the system using a supported device.</p></div></div>
 <div class="admin-layout" id="admin-layout">
 <aside class="sidebar">
- <a class="brand" href="admin-dashboard.html"><span class="brand-mark">LBIS</span><span><b>TUPS CBT</b><small>Administration Portal</small></span></a>
- <div class="sidebar-caption">PLATFORM</div>
- <nav class="side-nav" aria-label="Platform management"><button class="nav-button" data-panel="school-management" id="school-management-nav" hidden><span>▦</span> Manage Schools</button></nav>
- <div class="sidebar-caption">MAIN MENU</div>
- <nav class="side-nav" aria-label="Administration menu">
+ <a class="brand" href="admin-dashboard.html"><span class="brand-mark">TUPS</span><span><b>TUPS CBT</b><small>Administration Portal</small></span></a>
+ <div class="sidebar-caption platform-only">PLATFORM CONTROL</div>
+ <nav class="side-nav platform-only" aria-label="TUPS platform management">
+  <button class="nav-button active" data-panel="platform-overview" id="platform-overview-nav"><span>⌂</span> Platform Overview</button>
+  <button class="nav-button" data-panel="school-management" id="school-management-nav" hidden><span>▦</span> Manage Schools</button>
+  <button class="nav-button" data-panel="school-administrators" id="school-administrators-nav" hidden><span>♙</span> School Administrators</button>
+  <button class="nav-button" data-panel="platform-staff" id="platform-staff-nav" hidden><span>♜</span> Platform Staff</button>
+ </nav>
+ <div class="sidebar-caption workspace-only" id="workspace-menu-caption">SCHOOL WORKSPACE</div>
+ <div class="sidebar-caption workspace-only">MAIN MENU</div>
+ <nav class="side-nav workspace-only" aria-label="Administration menu">
   <button class="nav-button active" data-panel="overview"><span>▦</span> Dashboard</button>
   <button class="nav-button" data-panel="add-teacher"><span>＋</span> Add Teacher</button>
   <button class="nav-button" data-panel="add-class"><span>＋</span> Add Class</button>
@@ -28,20 +34,36 @@
   <button class="nav-button" data-panel="examinations"><span>▤</span> Examinations</button>
   <button class="nav-button" data-panel="results"><span>▥</span> Results</button>
  </nav>
- <div class="sidebar-caption">PASSWORD & SECURITY</div>
- <nav class="side-nav" aria-label="Password management">
+ <div class="sidebar-caption workspace-only">PASSWORD & SECURITY</div>
+ <nav class="side-nav workspace-only" aria-label="Password management">
   <button class="nav-button" data-panel="admin-password"><span>⌑</span> Reset Admin Password</button>
   <button class="nav-button" data-panel="teacher-password"><span>⌑</span> Reset Teacher Password</button>
   <button class="nav-button" data-panel="exam-password"><span>⌑</span> Reset Examination Password</button>
   <button class="nav-button" data-panel="view-passwords"><span>◎</span> Password Access & Recovery</button>
  </nav>
- <div class="sidebar-bottom"></div>
+ <div class="sidebar-bottom"><button type="button" class="nav-button platform-return-button" id="return-platform-control" hidden><span>↶</span> Return to Platform Control Centre</button></div>
 </aside>
 <main class="main-area">
- <header class="topbar"><div><span class="topbar-label" id="school-context-name">TUPS CBT PLATFORM</span><h1 id="page-title">Dashboard</h1></div><div class="topbar-user"><select id="active-school-selector" class="school-context-selector" aria-label="Select school workspace" hidden><option value="">Select school workspace</option></select><button id="switch-teacher-dashboard" class="secondary-button dashboard-switch-button" type="button" hidden>Switch to Teacher Dashboard</button><span class="online-dot"></span><span id="top-user">Loading account…</span><span class="avatar" id="user-initials">LB</span><button id="sign-out-button" class="topbar-signout" type="button">↪ Sign Out</button></div></header>
+ <header class="topbar"><div><span class="topbar-label" id="school-context-name">TUPS CBT PLATFORM</span><h1 id="page-title">Dashboard</h1></div><div class="topbar-user"><select id="active-school-selector" class="school-context-selector" aria-label="Select school workspace" hidden><option value="">Select school workspace</option></select><button id="return-platform-top" class="secondary-button" type="button" hidden>Platform Control Centre</button><button id="switch-teacher-dashboard" class="secondary-button dashboard-switch-button" type="button" hidden>Switch to Teacher Dashboard</button><span class="online-dot"></span><span id="top-user">Loading account…</span><span class="avatar" id="user-initials">LB</span><button id="sign-out-button" class="topbar-signout" type="button">↪ Sign Out</button></div></header>
  <section class="content-area">
   <div class="welcome-row"><div><p class="eyebrow" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">ADMINISTRATIVE WORKSPACE</p><h2 style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">Welcome, <span id="staff-name" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">…</span></h2><p style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">Manage staff, examinations and candidate activity from one place.</p></div><span class="role-pill" id="staff-role">Verifying access</span></div>
   <div id="dashboard-message" class="notice" role="status" aria-live="polite"></div>
+  <section class="panel-view" id="panel-platform-overview">
+   <div class="platform-hero"><div><p class="eyebrow">TUPS TECHNOLOGIES • MULTI-SCHOOL NETWORK</p><h2>Platform Control Centre</h2><p>Manage schools, school administrators and TUPS platform access from one central workspace.</p></div><span class="platform-status-pill">PLATFORM ADMINISTRATOR</span></div>
+   <div class="platform-stat-grid">
+    <article class="stat-card"><span>REGISTERED SCHOOLS</span><strong id="platform-school-total">—</strong><small>All schools on TUPS CBT</small></article>
+    <article class="stat-card"><span>ACTIVE SCHOOLS</span><strong id="platform-school-active">—</strong><small>Available for sign-in</small></article>
+    <article class="stat-card"><span>SUSPENDED SCHOOLS</span><strong id="platform-school-suspended">—</strong><small>Access currently restricted</small></article>
+    <article class="stat-card"><span>PLATFORM ADMINS</span><strong id="platform-admin-total">—</strong><small>TUPS platform-level accounts</small></article>
+   </div>
+   <div class="platform-action-grid">
+    <button class="platform-action-card" data-panel="school-management" type="button"><span>▦</span><strong>Manage Schools</strong><small>Register schools, manage status and approved Google Forms owners.</small><b>Open school management →</b></button>
+    <button class="platform-action-card" data-panel="school-administrators" type="button"><span>♙</span><strong>School Administrators</strong><small>Create and manage administrator accounts assigned to individual schools.</small><b>Manage school admins →</b></button>
+    <button class="platform-action-card" data-panel="platform-staff" type="button"><span>♜</span><strong>Platform Staff</strong><small>Manage TUPS-level Super Admin accounts separately from school staff.</small><b>Manage platform staff →</b></button>
+   </div>
+   <div class="section-title"><div><h3>School Network</h3><p>Open a school workspace to manage its students, teachers, classes, examinations and results.</p></div><button class="secondary-button" id="platform-refresh" type="button">Refresh Overview</button></div>
+   <div class="table-card"><div class="table-scroll"><table class="staff-table"><thead><tr><th>School</th><th>School Code</th><th>Status</th><th>Created</th><th>Workspace</th></tr></thead><tbody id="platform-schools-preview"><tr><td colspan="5" class="table-empty">Loading schools…</td></tr></tbody></table></div></div>
+  </section>
   <section class="panel-view" id="panel-school-management">
    <div class="section-title"><div><h3>School Management</h3><p>Create and manage schools on the shared TUPS CBT platform. Each school receives an independent workspace.</p></div><button class="secondary-button" id="refresh-schools" type="button">Refresh Schools</button></div>
    <form id="create-school-form" class="form-card">
@@ -56,16 +78,6 @@
     <p class="form-help">School codes are unique and are required during teacher and student sign-in. Share each school's code only with its authorised users.</p>
    </form>
    <div class="table-card"><div class="table-scroll"><table class="staff-table"><thead><tr><th>School</th><th>School Code</th><th>Status</th><th>Approved Form Owners</th><th>Created</th><th>Actions</th></tr></thead><tbody id="schools-table-body"><tr><td colspan="6" class="table-empty">Load registered schools.</td></tr></tbody></table></div></div>
-   <div class="section-title"><div><h3>Create School Administrator</h3><p>After selecting a school workspace above, create its first administrator account.</p></div></div>
-   <form id="create-school-admin-form" class="form-card">
-    <div class="form-grid">
-     <label>Administrator full name<input name="full_name" required maxlength="120" placeholder="Enter full name"></label>
-     <label>Staff code<input name="staff_code" required maxlength="40" placeholder="e.g. ADMIN001"></label>
-     <label>Email address<input name="email" type="email" required maxlength="254" placeholder="administrator@example.com"></label>
-     <label>Temporary password<input name="password" type="password" required minlength="12" autocomplete="new-password" placeholder="At least 12 characters"></label>
-    </div>
-    <button class="primary-button" id="create-school-admin-button" type="submit">Create School Admin Account</button>
-   </form>
    <form id="update-school-form-owners-form" class="form-card">
     <h4>Update Approved Google Form Owners</h4>
     <label>Approved owner Google account email address(es) for the selected school<textarea id="update-school-form-owners" name="google_form_owner_emails" rows="2" required placeholder="owner@school.edu, another-owner@gmail.com"></textarea></label>
@@ -86,6 +98,31 @@
     <button class="shortcut-card" data-panel="examinations"><b>▤</b><strong>Examinations</strong><span>Open and close candidate entry</span></button>
     <button class="shortcut-card" data-panel="teachers"><b>♙</b><strong>Manage Teachers</strong><span>View and manage staff accounts</span></button>
    </div>
+  </section>
+  <section class="panel-view" id="panel-school-administrators">
+   <div class="section-title"><div><h3>School Administrators</h3><p>Each administrator belongs to one school and can only manage that school's resources.</p></div><button class="secondary-button" id="refresh-school-admins" type="button">Refresh Administrators</button></div>
+   <div class="form-card"><div class="form-grid"><label>Select school<select id="school-admin-school-select" required><option value="">Choose a school</option></select></label><div class="platform-selection-note">Choose the school before creating or viewing its administrators. School administrators cannot access other schools.</div></div></div>
+   <div id="school-admin-create-wrap" hidden>   <div class="section-title"><div><h3>Create School Administrator</h3><p>Create an administrator account for the selected school.</p></div></div>
+   <form id="create-school-admin-form" class="form-card">
+    <div class="form-grid">
+     <label>Administrator full name<input name="full_name" required maxlength="120" placeholder="Enter full name"></label>
+     <label>Staff code<input name="staff_code" required maxlength="40" placeholder="e.g. ADMIN001"></label>
+     <label>Email address<input name="email" type="email" required maxlength="254" placeholder="administrator@example.com"></label>
+     <label>Temporary password<input name="password" type="password" required minlength="12" autocomplete="new-password" placeholder="At least 12 characters"></label>
+    </div>
+    <button class="primary-button" id="create-school-admin-button" type="submit">Create School Admin Account</button>
+   </form>
+</div>
+   <div class="section-title"><div><h3>Registered School Administrators</h3><p id="school-admin-list-caption">Select a school to view its administrator accounts.</p></div></div>
+   <div class="table-card"><div class="table-scroll"><table class="staff-table"><thead><tr><th>Name</th><th>Staff Code</th><th>Email</th><th>Status</th><th>Created</th></tr></thead><tbody id="school-admins-table-body"><tr><td colspan="5" class="table-empty">Select a school.</td></tr></tbody></table></div></div>
+  </section>
+  <section class="panel-view" id="panel-platform-staff">
+   <div class="section-title"><div><h3>TUPS Platform Staff</h3><p>Platform Super Admin accounts are separate from school administrators and have platform-wide privileges.</p></div><button class="secondary-button" id="refresh-platform-staff" type="button">Refresh Platform Staff</button></div>
+   <form id="create-platform-admin-form" class="form-card"><h4>Create Platform Super Admin</h4><div class="form-grid">
+    <label>Full name<input name="full_name" required maxlength="120"></label><label>Staff code<input name="staff_code" required maxlength="40" placeholder="e.g. TUPSADMIN02"></label>
+    <label>Email address<input name="email" type="email" required maxlength="254"></label><label>Temporary password<input name="password" type="password" required minlength="12" autocomplete="new-password" placeholder="At least 12 characters"></label>
+   </div><button class="primary-button" id="create-platform-admin-button" type="submit">Create Platform Super Admin</button><p class="form-help">Use a unique email and staff code. Set the temporary password privately; never share it in chat.</p></form>
+   <div class="table-card"><div class="table-scroll"><table class="staff-table"><thead><tr><th>Name</th><th>Staff Code</th><th>Email</th><th>Status</th><th>Created</th></tr></thead><tbody id="platform-staff-table-body"><tr><td colspan="5" class="table-empty">Load platform staff.</td></tr></tbody></table></div></div>
   </section>
   <section class="panel-view" id="panel-add-teacher">
    <div class="section-title"><div><h3>Add a Teacher</h3><p>Create a teacher login account for the TUPS CBT platform.</p></div></div>
