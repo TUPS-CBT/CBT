@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
     // Confirm that this authenticated account is an active administrator.
     const { data: profile, error: profileError } = await db
       .from("user_profiles")
-      .select("id, role, admin_level, active, full_name")
+      .select("id, role, admin_level, active, full_name, school_id")
       .eq("id", authData.user.id)
       .single();
 
@@ -137,6 +137,9 @@ Deno.serve(async (req: Request) => {
 
     // =========================================================
     // ACTION 1: LIST EXAMINATIONS
+    const schoolId = profile.school_id;
+    if (!schoolId) return jsonResponse({ success: false, message: "Select a school context before managing school examinations." }, 403);
+
     // =========================================================
 
     if (action === "list_examinations") {
@@ -145,6 +148,7 @@ Deno.serve(async (req: Request) => {
         .select(
           "id, title, subject, class_id, status, accepts_new_candidates, duration_minutes, starts_at, ends_at, created_at"
         )
+        .eq("school_id", schoolId)
         .order("created_at", { ascending: false });
 
       if (examError) throw examError;
@@ -163,6 +167,7 @@ Deno.serve(async (req: Request) => {
             ? db
                 .from("classes")
                 .select("id, name, level")
+                .eq("school_id", schoolId)
                 .in("id", classIds)
             : Promise.resolve({ data: [], error: null }),
 
@@ -171,6 +176,7 @@ Deno.serve(async (req: Request) => {
                 .from("students")
                 .select("id, class_id")
                 .in("class_id", classIds)
+                .eq("school_id", schoolId)
                 .eq("active", true)
             : Promise.resolve({ data: [], error: null }),
 
@@ -182,6 +188,7 @@ Deno.serve(async (req: Request) => {
                   "exam_id",
                   rows.map((exam: any) => exam.id)
                 )
+                .eq("school_id", schoolId)
             : Promise.resolve({ data: [], error: null }),
         ]);
 
@@ -259,6 +266,7 @@ Deno.serve(async (req: Request) => {
         .from("examinations")
         .select("id, status, accepts_new_candidates")
         .eq("id", examId)
+        .eq("school_id", schoolId)
         .maybeSingle();
 
       if (examError) throw examError;
@@ -303,6 +311,7 @@ Deno.serve(async (req: Request) => {
           updated_at: new Date().toISOString(),
         })
         .eq("id", examId)
+        .eq("school_id", schoolId)
         .select("id, status, accepts_new_candidates")
         .single();
 
@@ -363,6 +372,7 @@ Deno.serve(async (req: Request) => {
             "id, admission_number, full_name, class_id, active"
           )
           .eq("class_id", exam.class_id)
+          .eq("school_id", schoolId)
           .order("full_name", { ascending: true })
           .limit(1000),
 
@@ -372,6 +382,7 @@ Deno.serve(async (req: Request) => {
             "id, student_id, status, attempt_number, started_at, deadline_at, submitted_at, answered_count, score"
           )
           .eq("exam_id", examId)
+          .eq("school_id", schoolId)
           .order("attempt_number", { ascending: true })
           .limit(5000),
 
@@ -494,6 +505,7 @@ Deno.serve(async (req: Request) => {
         .from("students")
         .select("id, class_id, active")
         .eq("id", studentId)
+        .eq("school_id", schoolId)
         .maybeSingle();
 
       if (studentError) throw studentError;
@@ -517,6 +529,7 @@ Deno.serve(async (req: Request) => {
         .from("exam_sessions")
         .select("id, status, attempt_number")
         .eq("exam_id", examId)
+        .eq("school_id", schoolId)
         .eq("student_id", studentId)
         .order("attempt_number", { ascending: false });
 
@@ -552,6 +565,7 @@ Deno.serve(async (req: Request) => {
         .from("exam_retake_authorizations")
         .select("id")
         .eq("exam_id", examId)
+        .eq("school_id", schoolId)
         .eq("student_id", studentId)
         .eq("status", "pending")
         .maybeSingle();
@@ -572,6 +586,7 @@ Deno.serve(async (req: Request) => {
       const { data: authorization, error: insertError } = await db
         .from("exam_retake_authorizations")
         .insert({
+          school_id: schoolId,
           exam_id: examId,
           student_id: studentId,
           authorized_by: authData.user.id,
@@ -629,6 +644,7 @@ Deno.serve(async (req: Request) => {
           .from("exam_retake_authorizations")
           .select("id, status, exam_id, student_id")
           .eq("id", authorizationId)
+          .eq("school_id", schoolId)
           .maybeSingle();
 
       if (authLookupError) throw authLookupError;
