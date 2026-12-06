@@ -175,28 +175,34 @@ async function signStudentToken(
    persistent rate limiter is still required for production.
    ========================================================= */
 
-const failedAttempts = new Map<string, number[]>();
-
-function isRateLimited(key: string): boolean {
-  const now = Date.now();
-
-  const recent = (failedAttempts.get(key) || [])
-    .filter((time) => now - time < WINDOW_MS);
-
-  failedAttempts.set(key, recent);
-
-  return recent.length >= MAX_FAILURES;
+async function hashRateKey(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(value),
+  );
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
 }
 
-function recordFailure(key: string): void {
-  const now = Date.now();
+async function updatePersistentRateLimit(
+  db: ReturnType<typeof createClient>,
+  keyHash: string,
+  operation: "check" | "failure" | "reset",
+): Promise<boolean> {
+  const { data, error } = await db.rpc("tups_student_login_rate_limit", {
+    p_key_hash: keyHash,
+    p_operation: operation,
+    p_max_failures: MAX_FAILURES,
+    p_window_seconds: Math.floor(WINDOW_MS / 1000),
+  });
 
-  const recent = (failedAttempts.get(key) || [])
-    .filter((time) => now - time < WINDOW_MS);
+  if (error) {
+    console.error("Persistent student login rate limiter failed:", error);
+    throw new Error("Student login security checks are temporarily unavailable. Please try again shortly.");
+  }
 
-  recent.push(now);
-
-  failedAttempts.set(key, recent);
+  return data === true;
 }
 
 /* =========================================================
@@ -261,17 +267,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const rateKey = schoolCode + ":" + admissionNumber.toUpperCase();
-
-    if (isRateLimited(rateKey)) {
-      return jsonResponse(
-        {
-          success: false,
-          message:
-            "Too many unsuccessful attempts. Please wait 15 minutes before trying again.",
-        },
-        429,
-      );
-    }
+    const rateKeyHash = await hashRateKey(rateKey);
 
     const db = createClient(
       supabaseUrl,
@@ -283,6 +279,17 @@ Deno.serve(async (req: Request) => {
         },
       },
     );
+
+    if (!(await updatePersistentRateLimit(db, rateKeyHash, "check"))) {
+      return jsonResponse(
+        {
+          success: false,
+          message:
+            "Too many unsuccessful attempts. Please wait 15 minutes before trying again.",
+        },
+        429,
+      );
+    }
 
     /* -----------------------------------------------
        STEP 1: RESOLVE ACTIVE SCHOOL, THEN FIND STUDENT
@@ -296,7 +303,7 @@ Deno.serve(async (req: Request) => {
 
     if (schoolError) throw schoolError;
     if (!school || school.status !== "active") {
-      recordFailure(rateKey);
+      await updatePersistentRateLimit(db, rateKeyHash, "failure");
       return jsonResponse({
         success: false,
         message: "School Code, Admission Number or Examination Password is incorrect.",
@@ -318,7 +325,7 @@ Deno.serve(async (req: Request) => {
       student.active !== true ||
       !student.class_id
     ) {
-      recordFailure(rateKey);
+      await updatePersistentRateLimit(db, rateKeyHash, "failure");
 
       return jsonResponse(
         {
@@ -387,7 +394,7 @@ Deno.serve(async (req: Request) => {
     const storedHash = fromHex(settings.password_hash);
 
     if (!constantTimeEqual(suppliedHash, storedHash)) {
-      recordFailure(rateKey);
+      await updatePersistentRateLimit(db, rateKeyHash, "failure");
 
       return jsonResponse(
         {
@@ -416,7 +423,7 @@ Deno.serve(async (req: Request) => {
       !assignedClass ||
       assignedClass.active !== true
     ) {
-      recordFailure(rateKey);
+      await updatePersistentRateLimit(db, rateKeyHash, "failure");
 
       return jsonResponse(
         {
@@ -450,7 +457,7 @@ Deno.serve(async (req: Request) => {
       serviceRoleKey,
     );
 
-    failedAttempts.delete(rateKey);
+    await updatePersistentRateLimit(db, rateKeyHash, "reset");
 
     /* -----------------------------------------------
        STEP 6: RETURN VERIFIED STUDENT PROFILE
