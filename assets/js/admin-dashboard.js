@@ -3,6 +3,7 @@
 const $=id=>document.getElementById(id);
 const layout=$("admin-layout"), notice=$("dashboard-message");
 let context=null, activeSchoolId=null, registeredSchools=[];
+let schoolsPage=1;const schoolsPageSize=20;
 if(!layout)return;
 if(window.matchMedia("(max-width:600px)").matches){$("unsupported-device").hidden=false;return;}
 const setNotice=(s)=>{notice.textContent=s||""};
@@ -101,47 +102,11 @@ async function setSchoolStatus(schoolId,status,button){
  }catch(error){setNotice(error.message||"Unable to update school status.");}
  finally{button.disabled=false;}
 }
-async function loadSchools(){
- const body=$("schools-table-body"),selector=$("active-school-selector"),refresh=$("refresh-schools");
- if(!body)return;
- if(refresh){refresh.disabled=true;refresh.textContent="Loading…";}
- body.innerHTML='<tr><td colspan="6" class="table-empty">Loading registered schools…</td></tr>';
- try{
-  const {data,error}=await window.supabaseClient.functions.invoke("platform-schools",{body:{action:"list_schools",page:1,limit:100}});
-  if(error)throw error;
-  if(!data?.success)throw new Error(data?.message||"Schools could not be loaded.");
-  registeredSchools=data.schools||[];
-   populateSchoolAdminSelect();
-  if(selector){
-   const previous=activeSchoolId||sessionStorage.getItem("tups_active_school_id")||"";
-   selector.replaceChildren(new Option("Select school workspace",""));
-   registeredSchools.filter(s=>s.status==="active").forEach(s=>selector.add(new Option(s.name+" ("+s.code+")",s.id)));
-   if(registeredSchools.some(s=>s.id===previous&&s.status==="active"))activeSchoolId=previous;
-   else{activeSchoolId=null;sessionStorage.removeItem("tups_active_school_id");}
-   selector.value=activeSchoolId||"";
-   selector.hidden=false;
-  }
-  updateSchoolWorkspaceLabel();
-  const selectedSchool=registeredSchools.find(s=>s.id===activeSchoolId);
-  const ownersField=$("update-school-form-owners");
-  if(ownersField)ownersField.value=(selectedSchool?.google_form_owner_emails||[]).join(", ");
-  body.replaceChildren();
-  if(!registeredSchools.length){
-   const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.className="table-empty";td.textContent="No schools have been registered. Use the form above to create the first school.";tr.appendChild(td);body.appendChild(tr);
-  }else registeredSchools.forEach(s=>{
-   const tr=document.createElement("tr");
-   [s.name,s.code,s.status,(s.google_form_owner_emails||[]).join(", ")||"Not configured",String(s.created_at?new Date(s.created_at).toLocaleDateString():"—")].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
-   const action=document.createElement("td");
-   if(s.status==="active"){
-    const use=document.createElement("button");use.type="button";use.className="secondary-button";use.textContent="Open Workspace";use.addEventListener("click",()=>selectSchoolWorkspace(s.id));action.appendChild(use);
-   }
-   const status=document.createElement("button");status.type="button";status.className="secondary-button";status.textContent=s.status==="suspended"?"Activate":"Suspend";status.addEventListener("click",()=>setSchoolStatus(s.id,s.status==="suspended"?"active":"suspended",status));action.appendChild(status);
-   tr.appendChild(action);body.appendChild(tr);
-  });
- }catch(error){
-  body.innerHTML='<tr><td colspan="6" class="table-empty"></td></tr>';body.querySelector("td").textContent=error.message||"Unable to load schools.";setNotice(error.message||"School management could not be loaded.");
- }finally{if(refresh){refresh.disabled=false;refresh.textContent="Refresh Schools";}}
-}
+function renderSchoolsTable(){const body=$("schools-table-body");if(!body)return;body.replaceChildren();const totalPages=Math.max(1,Math.ceil(registeredSchools.length/schoolsPageSize));schoolsPage=Math.min(Math.max(1,schoolsPage),totalPages);const pageRows=registeredSchools.slice((schoolsPage-1)*schoolsPageSize,schoolsPage*schoolsPageSize);if(!registeredSchools.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.className="table-empty";td.textContent="No schools have been registered. Use the form above to create the first school.";tr.appendChild(td);body.appendChild(tr);}else pageRows.forEach(school=>{const tr=document.createElement("tr");[school.name,school.code,school.status,(school.google_form_owner_emails||[]).join(", ")||"Not configured",String(school.created_at?new Date(school.created_at).toLocaleDateString():"—")].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.appendChild(td);});const action=document.createElement("td");if(school.status==="active"){const use=document.createElement("button");use.type="button";use.className="secondary-button";use.textContent="Open Workspace";use.addEventListener("click",()=>selectSchoolWorkspace(school.id));action.appendChild(use);}const status=document.createElement("button");status.type="button";status.className="secondary-button";status.textContent=school.status==="suspended"?"Activate":"Suspend";status.addEventListener("click",()=>setSchoolStatus(school.id,school.status==="suspended"?"active":"suspended",status));action.appendChild(status);tr.appendChild(action);body.appendChild(tr);});const info=$("schools-page-info");if(info)info.textContent="Page "+schoolsPage+" of "+totalPages+" · "+registeredSchools.length+" schools";const prev=$("schools-prev"),next=$("schools-next");if(prev)prev.disabled=schoolsPage<=1;if(next)next.disabled=schoolsPage>=totalPages;}
+async function loadSchools(){const body=$("schools-table-body"),selector=$("active-school-selector"),refresh=$("refresh-schools");if(!body)return;if(refresh){refresh.disabled=true;refresh.textContent="Loading…";}body.innerHTML='<tr><td colspan="6" class="table-empty">Loading registered schools…</td></tr>';try{let all=[],page=1,total=0;do{const {data,error}=await window.supabaseClient.functions.invoke("platform-schools",{body:{action:"list_schools",page,limit:100}});if(error)throw error;if(!data?.success)throw new Error(data?.message||"Schools could not be loaded.");const rows=data.schools||[];all=all.concat(rows);total=Number(data.total||0);page++;if(!rows.length)break;}while(all.length<total);registeredSchools=all;populateSchoolAdminSelect();const settingsSelect=$("school-settings-school-select");if(settingsSelect){const old=settingsSelect.value;settingsSelect.replaceChildren(new Option("Choose a school",""));registeredSchools.forEach(school=>settingsSelect.add(new Option(school.name+" ("+school.code+")",school.id)));if(registeredSchools.some(school=>school.id===old))settingsSelect.value=old;}if(selector){const previous=activeSchoolId||sessionStorage.getItem("tups_active_school_id")||"";selector.replaceChildren(new Option("Select school workspace",""));registeredSchools.filter(school=>school.status==="active").forEach(school=>selector.add(new Option(school.name+" ("+school.code+")",school.id)));if(registeredSchools.some(school=>school.id===previous&&school.status==="active"))activeSchoolId=previous;else{activeSchoolId=null;sessionStorage.removeItem("tups_active_school_id");}selector.value=activeSchoolId||"";selector.hidden=false;}updateSchoolWorkspaceLabel();const selectedSchool=registeredSchools.find(school=>school.id===activeSchoolId),ownersField=$("update-school-form-owners");if(ownersField)ownersField.value=(selectedSchool?.google_form_owner_emails||[]).join(", ");renderSchoolsTable();}catch(error){body.innerHTML='<tr><td colspan="6" class="table-empty"></td></tr>';body.querySelector("td").textContent=error.message||"Unable to load schools.";setNotice(error.message||"School management could not be loaded.");}finally{if(refresh){refresh.disabled=false;refresh.textContent="Refresh Schools";}}}
+$("schools-prev")?.addEventListener("click",()=>{schoolsPage--;renderSchoolsTable();});
+$("schools-next")?.addEventListener("click",()=>{schoolsPage++;renderSchoolsTable();});
+
 $("create-school-form")?.addEventListener("submit",async event=>{
  event.preventDefault();
  const form=event.currentTarget,button=$("create-school-button"),values=Object.fromEntries(new FormData(form).entries());
