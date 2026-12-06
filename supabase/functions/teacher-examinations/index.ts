@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
     });
     const { data: profile, error: profileError } = await adminClient
       .from("user_profiles")
-      .select("id, role, active, full_name, staff_code")
+      .select("id, role, active, full_name, staff_code, school_id")
       .eq("id", authenticatedUserId)
       .maybeSingle();
 
@@ -94,6 +94,7 @@ Deno.serve(async (req: Request) => {
       const { data: classes, error } = await adminClient
         .from("classes")
         .select("id, name, level, sort_order")
+        .eq("school_id", schoolId)
         .eq("active", true)
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true });
@@ -113,6 +114,7 @@ Deno.serve(async (req: Request) => {
           unsupported_question_count, total_marks, created_at, updated_at
         `)
         .eq("created_by", authenticatedUserId)
+        .eq("school_id", schoolId)
         .order("created_at", { ascending: false })
         .limit(200);
 
@@ -127,7 +129,7 @@ Deno.serve(async (req: Request) => {
 
       if (classIds.length) {
         const { data: classes, error: classError } = await adminClient
-          .from("classes").select("id, name, level").in("id", classIds);
+          .from("classes").select("id, name, level").eq("school_id", schoolId).in("id", classIds);
         if (classError) {
           console.error("EXAMINATION CLASS LOOKUP ERROR:", classError);
           return jsonResponse({ success: false, message: "Unable to retrieve examination class information." }, 500);
@@ -160,7 +162,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const { data: selectedClass, error: classError } = await adminClient
-        .from("classes").select("id, name, level").eq("id", classId).eq("active", true).maybeSingle();
+        .from("classes").select("id, name, level").eq("id", classId).eq("school_id", schoolId).eq("active", true).maybeSingle();
       if (classError) {
         console.error("CLASS VALIDATION ERROR:", classError);
         return jsonResponse({ success: false, message: "Unable to verify the selected class." }, 500);
@@ -170,6 +172,7 @@ Deno.serve(async (req: Request) => {
       const { data: examination, error: insertError } = await adminClient
         .from("examinations")
         .insert({
+          school_id: schoolId,
           title, subject, class_id: classId, created_by: authenticatedUserId,
           status: "ready", accepts_new_candidates: false, duration_minutes: duration,
           starts_at: startsAt instanceof Date ? startsAt.toISOString() : null,
@@ -201,6 +204,7 @@ Deno.serve(async (req: Request) => {
         .from("examinations")
         .select("id, title")
         .eq("id", examId)
+        .eq("school_id", schoolId)
         .eq("created_by", authenticatedUserId)
         .maybeSingle();
 
