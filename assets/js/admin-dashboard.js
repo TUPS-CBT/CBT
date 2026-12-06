@@ -13,6 +13,7 @@ function showPanel(name){
  const active=document.querySelector('[data-panel="'+name+'"]');
  $("page-title").textContent=active?active.textContent.trim():"Dashboard";
  setNotice("");
+ if(name==="school-management"&&!(context?.profile?.role==="super_admin"&&!context.profile.school_id)){setNotice("Only the TUPS platform Super Admin can manage schools.");return;}
  if(context?.profile?.role==="super_admin" && !context.profile.school_id && !activeSchoolId && name!=="school-management"){setNotice("Select a school workspace before managing school resources.");return;}
  if(name==="school-management")loadSchools();
  if(name==="add-class")loadClasses();
