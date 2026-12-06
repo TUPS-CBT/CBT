@@ -573,9 +573,12 @@ Deno.serve(async (req: Request) => {
 
       if (!isSuperAdmin) query = query.eq("school_id", schoolId);
 
-      // Admins are restricted to Teacher records.
+      // School administrators see only teachers in their own school.
       if (isAdmin) {
-        query = query.eq("role", "teacher");
+        query = query.eq("school_id", schoolId).eq("role", "teacher");
+      } else if (isSuperAdmin && cleanString(body.school_id)) {
+        // The platform Super Admin may narrow the staff list to the selected school workspace.
+        query = query.eq("school_id", cleanString(body.school_id));
       }
 
       const {
