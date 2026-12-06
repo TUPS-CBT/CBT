@@ -49,7 +49,7 @@
      <label>School code<input name="code" required maxlength="20" pattern="[A-Za-z0-9_-]{3,20}" placeholder="e.g. GREENFIELD"></label>
      <label>Contact email<input name="contact_email" type="email" maxlength="254" placeholder="school@example.com"></label>
      <label>Contact phone<input name="contact_phone" maxlength="40" placeholder="Optional phone number"></label>
-     <label class="form-grid-wide">Google Form owner Gmail address(es)<textarea name="google_form_owner_emails" required rows="2" placeholder="owner@school.edu, another-owner@gmail.com"></textarea><small>Enter the Google account email address(es) that own this school's Forms. Separate multiple addresses with commas.</small></label>
+     <label class="form-grid-wide">Google Form owner Google account email address(es)<textarea name="google_form_owner_emails" required rows="2" placeholder="owner@school.edu, another-owner@gmail.com"></textarea><small>Enter the Google account email address(es) that own this school's Forms. Separate multiple addresses with commas.</small></label>
     </div>
     <button class="primary-button" id="create-school-button" type="submit">Create School</button>
     <p class="form-help">School codes are unique and are required during teacher and student sign-in. Share each school's code only with its authorised users.</p>
@@ -67,7 +67,7 @@
    </form>
    <form id="update-school-form-owners-form" class="form-card">
     <h4>Update Approved Google Form Owners</h4>
-    <label>Approved owner Gmail address(es) for the selected school<textarea id="update-school-form-owners" name="google_form_owner_emails" rows="2" required placeholder="owner@school.edu, another-owner@gmail.com"></textarea></label>
+    <label>Approved owner Google account email address(es) for the selected school<textarea id="update-school-form-owners" name="google_form_owner_emails" rows="2" required placeholder="owner@school.edu, another-owner@gmail.com"></textarea></label>
     <button class="secondary-button" id="update-school-form-owners-button" type="submit">Save Form Owner Allowlist</button>
    </form>
   </section>
