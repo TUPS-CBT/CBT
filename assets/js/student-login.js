@@ -7,6 +7,7 @@
   const SUPABASE_URL = "https://lbeogliqawtqigipwjuh.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_04oCQYdqSglFJLnMIHaNHQ_ENKeZyii";
 
+  const schoolCode = document.getElementById("school-code");
   const admission = document.getElementById("admission-number");
   const classField = document.getElementById("student-class");
   const password = document.getElementById("exam-password");
@@ -41,11 +42,12 @@
     event.preventDefault();
     showMessage("");
 
+    const school_code = schoolCode.value.trim().toUpperCase();
     const admissionNumber = admission.value.trim();
     const examPassword = password.value;
 
-    if (!admissionNumber || !examPassword) {
-      showMessage("Enter your Admission Number and Examination Password.", "error");
+    if (!school_code || !admissionNumber || !examPassword) {
+      showMessage("Enter your School Code, Admission Number and Examination Password.", "error");
       return;
     }
 
@@ -63,6 +65,7 @@
           "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
         },
         body: JSON.stringify({
+          school_code,
           admission_number: admissionNumber,
           exam_password: examPassword
         }),
