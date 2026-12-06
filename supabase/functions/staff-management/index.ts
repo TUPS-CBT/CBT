@@ -85,10 +85,10 @@ Deno.serve(async (req: Request) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
 
     const publishableKeysRaw =
-      Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+      Deno.env.get("TUPS_PUBLISHABLE_KEYS");
 
     const secretKeysRaw =
-      Deno.env.get("SUPABASE_SECRET_KEYS");
+      Deno.env.get("TUPS_SECRET_KEYS");
 
     if (
       !supabaseUrl ||
