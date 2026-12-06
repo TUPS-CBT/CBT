@@ -480,6 +480,7 @@ Deno.serve(async (req: Request) => {
           "id, class_id, status, accepts_new_candidates"
         )
         .eq("id", examId)
+        .eq("school_id", schoolId)
         .maybeSingle();
 
       if (examError) throw examError;
