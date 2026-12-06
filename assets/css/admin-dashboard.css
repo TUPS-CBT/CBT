@@ -524,3 +524,19 @@ body.admin-body #admin-layout .main-area .content-area .student-modal-card h3 {
 .results-table-card .results-list-table td:last-child{white-space:nowrap}
 .results-table-card .results-list-table td:last-child button{padding:7px 12px;font-size:10px;min-width:58px}
 @media(max-width:760px){.results-table-card .table-scroll{overflow-x:auto}.results-table-card .results-list-table{min-width:760px}}
+
+
+/* Multi-school platform workspace selector */
+.school-context-selector {
+  min-width: 210px;
+  max-width: 300px;
+  padding: 9px 34px 9px 12px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 8px;
+  background: #fff;
+  color: #202124;
+  font: inherit;
+  font-size: 13px;
+}
+.school-context-selector[hidden] { display: none !important; }
+#school-management-nav[hidden] { display: none !important; }
