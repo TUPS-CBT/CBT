@@ -90,6 +90,7 @@ function selectSchoolWorkspace(schoolId){
  sessionStorage.setItem("tups_active_school_id",school.id);
  const selector=$("active-school-selector");if(selector)selector.value=school.id;
  updateSchoolWorkspaceLabel();
+ const ownersField=$("update-school-form-owners");if(ownersField)ownersField.value=(school.google_form_owner_emails||[]).join(", ");
  setNotice("Workspace switched to "+school.name+".");
  showPanel("overview");
  loadExaminations();
@@ -128,10 +129,10 @@ async function loadSchools(){
   updateSchoolWorkspaceLabel();
   body.replaceChildren();
   if(!registeredSchools.length){
-   const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="table-empty";td.textContent="No schools have been registered. Use the form above to create the first school.";tr.appendChild(td);body.appendChild(tr);
+   const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.className="table-empty";td.textContent="No schools have been registered. Use the form above to create the first school.";tr.appendChild(td);body.appendChild(tr);
   }else registeredSchools.forEach(s=>{
    const tr=document.createElement("tr");
-   [s.name,s.code,s.status,String(s.created_at?new Date(s.created_at).toLocaleDateString():"—")].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
+   [s.name,s.code,s.status,(s.google_form_owner_emails||[]).join(", ")||"Not configured",String(s.created_at?new Date(s.created_at).toLocaleDateString():"—")].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
    const action=document.createElement("td");
    if(s.status==="active"){
     const use=document.createElement("button");use.type="button";use.className="secondary-button";use.textContent="Open Workspace";use.addEventListener("click",()=>selectSchoolWorkspace(s.id));action.appendChild(use);
@@ -140,7 +141,7 @@ async function loadSchools(){
    tr.appendChild(action);body.appendChild(tr);
   });
  }catch(error){
-  body.innerHTML='<tr><td colspan="5" class="table-empty"></td></tr>';body.querySelector("td").textContent=error.message||"Unable to load schools.";setNotice(error.message||"School management could not be loaded.");
+  body.innerHTML='<tr><td colspan="6" class="table-empty"></td></tr>';body.querySelector("td").textContent=error.message||"Unable to load schools.";setNotice(error.message||"School management could not be loaded.");
  }finally{if(refresh){refresh.disabled=false;refresh.textContent="Refresh Schools";}}
 }
 $("create-school-form")?.addEventListener("submit",async event=>{
@@ -148,7 +149,7 @@ $("create-school-form")?.addEventListener("submit",async event=>{
  const form=event.currentTarget,button=$("create-school-button"),values=Object.fromEntries(new FormData(form).entries());
  button.disabled=true;button.textContent="Creating School…";
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("platform-schools",{body:{action:"create_school",name:values.name,code:String(values.code||"").trim().toUpperCase(),contact_email:values.contact_email,contact_phone:values.contact_phone}});
+  const {data,error}=await window.supabaseClient.functions.invoke("platform-schools",{body:{action:"create_school",name:values.name,code:String(values.code||"").trim().toUpperCase(),contact_email:values.contact_email,contact_phone:values.contact_phone,google_form_owner_emails:values.google_form_owner_emails}});
   if(error)throw error;
   if(!data?.success)throw new Error(data?.message||"School could not be created.");
   form.reset();setNotice(data.message||"School created.");
@@ -158,6 +159,22 @@ $("create-school-form")?.addEventListener("submit",async event=>{
  finally{button.disabled=false;button.textContent="Create School";}
 });
 $("refresh-schools")?.addEventListener("click",loadSchools);
+$("update-school-form-owners-form")?.addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!activeSchoolId){setNotice("Select an active school workspace first.");return;}
+ const button=$("update-school-form-owners-button"),owners=$("update-school-form-owners").value;
+ button.disabled=true;button.textContent="Saving…";
+ try{
+  const {data,error}=await window.supabaseClient.functions.invoke("platform-schools",{body:{action:"set_school_google_form_owners",school_id:activeSchoolId,google_form_owner_emails:owners}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.message||"Google Form owner allowlist could not be updated.");
+  setNotice(data.message||"Approved Google Form owners updated.");
+  await loadSchools();
+  const selected=registeredSchools.find(s=>s.id===activeSchoolId);
+  if(selected)$("update-school-form-owners").value=(selected.google_form_owner_emails||[]).join(", ");
+ }catch(error){setNotice(error.message||"Unable to update Google Form owners.");}
+ finally{button.disabled=false;button.textContent="Save Form Owner Allowlist";}
+});
 $("create-school-admin-form")?.addEventListener("submit",async event=>{
  event.preventDefault();
  if(!activeSchoolId){setNotice("Select an active school workspace before creating its administrator.");return;}
