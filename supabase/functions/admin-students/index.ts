@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: profile, error: profileError } = await adminClient
       .from("user_profiles")
-      .select("id, role, admin_level, active")
+      .select("id, role, admin_level, active, school_id")
       .eq("id", authData.user.id)
       .single();
 
@@ -79,6 +79,9 @@ Deno.serve(async (req: Request) => {
       }, 403);
     }
 
+    const schoolId = profile.school_id;
+    if (!schoolId) return jsonResponse({ success: false, message: "A school administrator account is required." }, 403);
+
     const body = await req.json();
 
     // LIST CLASSES
@@ -86,6 +89,7 @@ Deno.serve(async (req: Request) => {
       const { data: classes, error } = await adminClient
         .from("classes")
         .select("id, name, level, sort_order")
+        .eq("school_id", schoolId)
         .eq("active", true)
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true });
@@ -100,6 +104,7 @@ Deno.serve(async (req: Request) => {
       const { data: students, error } = await adminClient
         .from("students")
         .select("id, admission_number, full_name, class_id, active, created_at")
+        .eq("school_id", schoolId)
         .order("full_name", { ascending: true });
 
       if (error) throw error;
@@ -146,6 +151,7 @@ Deno.serve(async (req: Request) => {
           .from("classes")
           .select("id")
           .eq("id", classId)
+          .eq("school_id", schoolId)
           .eq("active", true)
           .maybeSingle();
 
@@ -161,6 +167,7 @@ Deno.serve(async (req: Request) => {
       const { data: student, error: insertError } = await adminClient
         .from("students")
         .insert({
+          school_id: schoolId,
           admission_number: admissionNumber,
           full_name: fullName,
           class_id: classId,
@@ -222,6 +229,7 @@ Deno.serve(async (req: Request) => {
         .from("classes")
         .select("id")
         .eq("id", classId)
+        .eq("school_id", schoolId)
         .eq("active", true)
         .maybeSingle();
 
@@ -241,6 +249,7 @@ Deno.serve(async (req: Request) => {
           class_id: classId,
         })
         .eq("id", studentId)
+        .eq("school_id", schoolId)
         .select("id, admission_number, full_name, class_id, active, created_at")
         .single();
 
@@ -277,6 +286,7 @@ Deno.serve(async (req: Request) => {
         .from("students")
         .select("id, admission_number, full_name")
         .eq("id", studentId)
+        .eq("school_id", schoolId)
         .maybeSingle();
       if (studentError) throw studentError;
       if (!student)
@@ -285,7 +295,8 @@ Deno.serve(async (req: Request) => {
       const { count: sessionCount, error: sessionError } = await adminClient
         .from("exam_sessions")
         .select("id", { count: "exact", head: true })
-        .eq("student_id", studentId);
+        .eq("student_id", studentId)
+        .eq("school_id", schoolId);
       if (sessionError) throw sessionError;
       if ((sessionCount || 0) > 0)
         return jsonResponse({
@@ -296,7 +307,8 @@ Deno.serve(async (req: Request) => {
       const { error: deleteError } = await adminClient
         .from("students")
         .delete()
-        .eq("id", studentId);
+        .eq("id", studentId)
+        .eq("school_id", schoolId);
       if (deleteError) throw deleteError;
 
       return jsonResponse({
@@ -321,6 +333,7 @@ Deno.serve(async (req: Request) => {
         .from("students")
         .update({ active })
         .eq("id", studentId)
+        .eq("school_id", schoolId)
         .select("id, admission_number, full_name, class_id, active, created_at")
         .single();
 
