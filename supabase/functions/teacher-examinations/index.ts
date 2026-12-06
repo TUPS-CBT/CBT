@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const schoolId = profile.school_id;
-    const { data: school, error: schoolError } = await adminClient.from("schools").select("id,status").eq("id", schoolId).maybeSingle();
+    const { data: school, error: schoolError } = await adminClient.from("schools").select("id,status,name").eq("id", schoolId).maybeSingle();
     if (schoolError) throw schoolError;
     if (!school || school.status !== "active") return jsonResponse({ success: false, message: "Your school workspace is unavailable or suspended." }, 403);
 
@@ -116,6 +116,7 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({
         success: true,
         default_exam_duration_minutes: defaultDuration,
+        school_name: school.name || "TUPS CBT",
       });
     }
 
