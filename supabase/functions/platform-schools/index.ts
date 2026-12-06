@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
       const limit = Math.max(1, Math.min(100, Number.isInteger(Number(body.limit)) ? Number(body.limit) : 50));
       const from = (page - 1) * limit;
       const { data, error, count } = await db.from("schools")
-        .select("id, name, code, status, contact_email, contact_phone, created_at, updated_at", { count: "exact" })
+        .select("id, name, code, status, contact_email, contact_phone, google_form_owner_emails, created_at, updated_at", { count: "exact" })
         .order("created_at", { ascending: false })
         .range(from, from + limit - 1);
       if (error) throw error;
@@ -75,7 +75,14 @@ Deno.serve(async (req: Request) => {
       const code = clean(body.code).toUpperCase();
       const contactEmail = clean(body.contact_email).toLowerCase();
       const contactPhone = clean(body.contact_phone);
+      const rawOwners = Array.isArray(body.google_form_owner_emails)
+        ? body.google_form_owner_emails
+        : clean(body.google_form_owner_emails).split(",");
+      const ownerEmails = [...new Set(rawOwners.map((value: unknown) => clean(value).toLowerCase()).filter(Boolean))];
 
+      if (!ownerEmails.length || ownerEmails.some((email: string) => !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) {
+        return response({ success: false, message: "Enter at least one valid Gmail address that owns this school's Google Forms." }, 400);
+      }
       if (name.length < 2 || name.length > 160) return response({ success: false, message: "Enter a school name between 2 and 160 characters." }, 400);
       if (!/^[A-Z0-9][A-Z0-9_-]{2,19}$/.test(code)) return response({ success: false, message: "School Code must be 3–20 letters or numbers. Hyphens and underscores are allowed." }, 400);
       if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) return response({ success: false, message: "Enter a valid contact email." }, 400);
@@ -84,13 +91,36 @@ Deno.serve(async (req: Request) => {
         name, code, status: "active",
         contact_email: contactEmail || null,
         contact_phone: contactPhone || null,
-      }).select("id, name, code, status, contact_email, contact_phone, created_at").single();
+        google_form_owner_emails: ownerEmails,
+      }).select("id, name, code, status, contact_email, contact_phone, google_form_owner_emails, created_at").single();
 
       if (error) {
         if (error.code === "23505") return response({ success: false, message: "That School Code is already in use." }, 409);
         throw error;
       }
       return response({ success: true, message: "School created. Create its first School Admin account next.", school: created });
+    }
+
+    if (action === "set_school_google_form_owners") {
+      const schoolId = clean(body.school_id);
+      const rawOwners = Array.isArray(body.google_form_owner_emails)
+        ? body.google_form_owner_emails
+        : clean(body.google_form_owner_emails).split(",");
+      const ownerEmails = [...new Set(rawOwners.map((value: unknown) => clean(value).toLowerCase()).filter(Boolean))];
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(schoolId)) {
+        return response({ success: false, message: "A valid school is required." }, 400);
+      }
+      if (!ownerEmails.length || ownerEmails.some((email: string) => !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) {
+        return response({ success: false, message: "Enter at least one valid Gmail address that owns this school's Google Forms." }, 400);
+      }
+      const { data: updated, error } = await db.from("schools")
+        .update({ google_form_owner_emails: ownerEmails, updated_at: new Date().toISOString() })
+        .eq("id", schoolId)
+        .select("id, name, code, google_form_owner_emails, updated_at")
+        .maybeSingle();
+      if (error) throw error;
+      if (!updated) return response({ success: false, message: "School not found." }, 404);
+      return response({ success: true, school: updated, message: "Approved Google Form owner accounts updated." });
     }
 
     if (action === "set_school_status") {
