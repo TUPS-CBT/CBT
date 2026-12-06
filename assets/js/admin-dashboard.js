@@ -80,7 +80,7 @@ function installTenantInvokeContext(){
 function updateSchoolWorkspaceLabel(){
  const school=registeredSchools.find(x=>x.id===activeSchoolId);
  const label=$("school-context-name");
- if(label)label.textContent=school?school.name.toUpperCase():"TUPS CBT PLATFORM";
+ if(label)label.textContent=school?school.name.toUpperCase():(context?.profile?.school_id?"SCHOOL WORKSPACE":"TUPS CBT PLATFORM");
 }
 function selectSchoolWorkspace(schoolId){
  const school=registeredSchools.find(x=>x.id===schoolId&&x.status==="active");
