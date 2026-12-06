@@ -358,7 +358,7 @@ Deno.serve(async (req: Request) => {
 
       const fullName = cleanString(body.full_name);
       const email = cleanString(body.email).toLowerCase();
-      const staffCode = cleanString(body.staff_code);
+      const staffCode = cleanString(body.staff_code).toUpperCase();
       const role = cleanString(body.role);
 
       const password =
