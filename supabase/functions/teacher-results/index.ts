@@ -23,6 +23,7 @@ const db=createClient(url,secret("TUPS_SECRET_KEYS"),{auth:{persistSession:false
 const {data:profile,error:profileError}=await db.from("user_profiles").select("id,role,active,school_id").eq("id",user.user.id).single();
 if(profileError||!profile||profile.active!==true||profile.role!=="teacher")return respond({success:false,message:"Active teacher account required."},403);
 const schoolId=profile.school_id;if(!schoolId)return respond({success:false,message:"A school teacher account is required."},403);
+const {data:school,error:schoolError}=await db.from("schools").select("id,status").eq("id",schoolId).maybeSingle();if(schoolError)throw schoolError;if(!school||school.status!=="active")return respond({success:false,message:"Your school workspace is unavailable or suspended."},403);
 const body=await req.json().catch(()=>({}));
 if(body.action==="list_exams"){
  const {data:exams,error}=await db.from("examinations").select("id,title,subject,class_id,status,created_at,total_marks").eq("created_by",user.user.id).eq("school_id",schoolId).order("created_at",{ascending:false}).limit(200);if(error)throw error;
