@@ -976,26 +976,16 @@ Deno.serve(async (req: Request) => {
        ===================================================== */
 
     if (action === "set_staff_admin_level") {
-      if (!isSuperAdmin) {
-        return jsonResponse({ error: "Only Super Admins can change administrative access." }, 403);
-      }
       if (!targetId || targetId === user.id) {
-        return jsonResponse({ error: "Select another staff account. You cannot change your own administrative access." }, 400);
+        return jsonResponse({ error: "Select another teacher. You cannot change your own administrative access." }, 400);
       }
       const target = await getTargetProfile(targetId);
-      if (!target || target.role !== "teacher") {
-        return jsonResponse({ error: "This action is available for teacher accounts only." }, 404);
+      if (!target || target.role !== "teacher" || !canManageTarget(target)) {
+        return jsonResponse({ error: "You are not authorised to manage this teacher in your school." }, 403);
       }
       const newLevel = cleanString(body.admin_level);
-      if (!["none", "admin", "super_admin"].includes(newLevel)) {
-        return jsonResponse({ error: "Select None, Admin or Super Admin." }, 400);
-      }
-      if (newLevel === "super_admin") return jsonResponse({ error: "Platform Super Admin access is assigned only through a dedicated platform account." }, 403);
-      if (target.active === true && target.admin_level === "super_admin" && newLevel !== "super_admin") {
-        const activeSuperAdmins = await countActiveSuperAdmins();
-        if (activeSuperAdmins <= 1) {
-          return jsonResponse({ error: "The last active Super Admin cannot lose Super Admin access." }, 409);
-        }
+      if (!["none", "admin"].includes(newLevel)) {
+        return jsonResponse({ error: "Select None or Admin. Platform Super Admin is a separate account role." }, 400);
       }
       const { error: updateError } = await adminClient
         .from("user_profiles")
