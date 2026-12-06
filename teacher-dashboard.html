@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="assets/css/google-forms-import.css?v=20261124-1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/auth.js?v=20261124-3" defer></script>
-<script src="assets/js/teacher-dashboard.js?v=20261125-teacherfix2" defer></script>
+<script src="assets/js/teacher-dashboard.js?v=20261206-examworkflow1" defer></script>
 <script src="assets/js/google-forms-import.js?v=20261126-theorymcq1" defer></script>
 <link rel="stylesheet" href="assets/css/tups-theme.css?v=20261206-contrast1">
 </head>
@@ -47,7 +47,7 @@
     <button type="button" class="teacher-action-card" data-open-panel="question-bank"><span class="action-icon">☷</span><strong>Question Extraction</strong><small>Bring supported MCQ questions in from Google Forms.</small><em>Open workspace →</em></button>
     <button type="button" class="teacher-action-card" data-open-panel="my-exams"><span class="action-icon">▤</span><strong>My Examinations</strong><small>Review examinations created under your account.</small><em>View examinations →</em></button>
    </div>
-   <div class="teacher-notice teacher-notice-info"><strong>Important</strong><p>Teachers prepare and publish examination content for review. Examination admission is controlled from the LBIS Administration Portal. Publishing an examination does not automatically open it to candidates.</p></div>
+   <div class="teacher-notice teacher-notice-info"><strong>Important</strong><p>Teachers prepare examination content for review. Candidate admission is controlled by your school administrator from the TUPS Administration Portal. Saving questions does not automatically open an examination to candidates.</p></div>
   </section>
   <section class="teacher-panel" id="teacher-panel-create-exam">
    <div class="teacher-section-heading"><div><p class="teacher-eyebrow">EXAMINATION SETUP</p><h3>Create Examination</h3><p>Enter the details below to create an examination ready for question extraction.</p></div></div>
@@ -66,7 +66,7 @@
   </section>
   <section class="teacher-panel" id="teacher-panel-my-exams">
    <div class="teacher-section-heading teacher-section-heading-row"><div><p class="teacher-eyebrow">YOUR ASSESSMENTS</p><h3>My Examinations</h3><p>Only examinations created by your teacher account are shown here.</p></div><button id="teacher-refresh-exams" class="teacher-secondary-button" type="button">↻ Refresh List</button></div>
-   <div class="teacher-table-card"><div class="teacher-table-scroll"><table><thead><tr><th>Examination</th><th>Subject</th><th>Class</th><th>Duration</th><th>Questions</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody id="teacher-exams-body"><tr><td colspan="8" class="teacher-table-empty">Loading your examinations…</td></tr></tbody></table></div></div>
+   <div class="teacher-table-card"><div class="teacher-table-scroll"><table><thead><tr><th>Examination</th><th>Subject</th><th>Class</th><th>Duration</th><th>Saved Questions</th><th>Unsupported Items</th><th>Status</th><th>Candidate Entry</th><th>Total Marks</th><th>Created</th><th>Action</th></tr></thead><tbody id="teacher-exams-body"><tr><td colspan="11" class="teacher-table-empty">Loading your examinations…</td></tr></tbody></table></div></div>
    <p id="teacher-exams-summary" class="teacher-table-summary"></p>
   </section>
   <section class="teacher-panel" id="teacher-panel-question-bank">
