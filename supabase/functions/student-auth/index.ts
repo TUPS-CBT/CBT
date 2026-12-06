@@ -169,10 +169,12 @@ async function signStudentToken(
 }
 
 /* =========================================================
-   BASIC PER-INSTANCE FAILED-LOGIN THROTTLING
+   PERSISTENT FAILED-LOGIN RATE LIMITING
 
-   Note: This is supplementary protection. A distributed,
-   persistent rate limiter is still required for production.
+   The database RPC stores only a SHA-256 hash of the
+   school-code/admission-number key. Attempts are shared
+   across Edge Function instances and reset after success
+   or when the 15-minute failure window expires.
    ========================================================= */
 
 async function hashRateKey(value: string): Promise<string> {
