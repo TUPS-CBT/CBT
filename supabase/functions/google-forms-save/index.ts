@@ -111,7 +111,7 @@ Deno.serve(async (req: Request) => {
        ===================================================== */
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
+    const secretKeysRaw = Deno.env.get("TUPS_SECRET_KEYS");
 
     if (!supabaseUrl || !secretKeysRaw) {
       return failure(
@@ -137,7 +137,7 @@ Deno.serve(async (req: Request) => {
       return failure(
         500,
         "SECRET_KEY_PARSE",
-        "SUPABASE_SECRET_KEYS is not valid JSON.",
+        "TUPS_SECRET_KEYS is not valid JSON.",
       );
     }
 
