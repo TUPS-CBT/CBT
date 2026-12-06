@@ -24,7 +24,9 @@
       <p class="school-name">Lead British International School</p>
 
       <form id="admin-identity-form" novalidate>
-        <label for="admin-code">Admin Code</label>
+        <label for="school-code">School Code <small>(leave blank for TUPS Super Admin)</small></label>
+        <input id="school-code" name="schoolCode" type="text" autocomplete="organization" maxlength="20">
+        <label for="admin-code">Staff Code</label>
         <input id="admin-code" name="adminCode" type="text" autocomplete="username" required>
         <label for="admin-role">Select Role</label>
         <select id="admin-role" name="role" required>
