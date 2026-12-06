@@ -104,6 +104,7 @@ Deno.serve(async (req: Request) => {
         formId,
         schoolId: teacher.school_id,
         examId: exam.id,
+        expectedOwnerEmails: school.google_form_owner_emails,
       }),
     });
 
