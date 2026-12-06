@@ -593,3 +593,108 @@ body.admin-body #admin-layout .content-area > .welcome-row p:not(.eyebrow) {
   color: #17212b !important;
   -webkit-text-fill-color: #17212b !important;
 }
+
+
+/* =========================================================
+   TUPS LOGIN EXPERIENCE — shared by account, admin and student login
+   Background artwork is intentionally configurable later through
+   --tups-login-background-image; no image is selected by default.
+   ========================================================= */
+:root{
+  --tups-login-background-image:none;
+  --tups-login-overlay:linear-gradient(125deg,rgba(2,7,26,.97) 0%,rgba(4,19,43,.91) 52%,rgba(0,86,115,.76) 100%);
+}
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page){
+  background:var(--tups-navy)!important;
+  color:var(--tups-ink);
+}
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .page-shell{
+  position:relative;
+  isolation:isolate;
+  min-height:100vh;
+  width:100%;
+  padding:clamp(28px,5vh,56px) 22px 20px;
+  background-color:var(--tups-navy)!important;
+  background-image:var(--tups-login-overlay),var(--tups-login-background-image),
+    radial-gradient(ellipse at 15% 18%,rgba(3,205,255,.20),transparent 34%),
+    radial-gradient(ellipse at 88% 82%,rgba(3,205,255,.14),transparent 32%),
+    linear-gradient(135deg,#02071a,#071a36 58%,#031c32)!important;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .login-panel{
+  width:min(100%,460px);
+  padding:clamp(30px,4vw,44px);
+  border:1px solid rgba(255,255,255,.82)!important;
+  border-top:5px solid var(--tups-cyan)!important;
+  border-radius:18px;
+  background:rgba(255,255,255,.97)!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.32),0 0 0 1px rgba(3,205,255,.12)!important;
+  backdrop-filter:blur(12px);
+}
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .login-panel::before{
+  content:"TUPS TECHNOLOGIES  •  SECURE EXAMINATION PORTAL";
+  display:block;
+  margin:0 0 18px;
+  color:#007fa3;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.45px;
+  line-height:1.5;
+  text-align:center;
+}
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .login-panel h1{
+  color:var(--tups-navy)!important;
+  font-size:clamp(25px,3vw,30px);
+  font-weight:800;
+  letter-spacing:-.5px;
+}
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .school-name{
+  margin:10px 0 28px;
+  color:#627181!important;
+  font-size:13px;
+  font-weight:600;
+}
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .login-panel label{
+  color:#26364a!important;
+  font-weight:700;
+}
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .login-panel input,
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .login-panel select{
+  min-height:50px;
+  border:1px solid #d5e0e8!important;
+  border-radius:9px;
+  background:#fbfdff;
+}
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .login-panel button:not(.button-secondary){
+  min-height:50px;
+  border-radius:9px;
+  box-shadow:0 7px 18px rgba(3,145,180,.18);
+  letter-spacing:.1px;
+}
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .login-panel .back-link{
+  color:#007fa3!important;
+}
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .tups-footer{
+  margin-top:auto;
+  width:min(100%,1100px);
+  padding:15px 18px;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:12px;
+  background:rgba(2,7,26,.58)!important;
+  color:#e6f6fb!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.12);
+}
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .tups-footer strong,
+body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .tups-footer a{
+  color:#e6f6fb!important;
+}
+@media(max-width:600px){
+  body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .page-shell{
+    padding:24px 14px 14px;
+  }
+  body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page) .login-panel{
+    padding:28px 22px;
+  }
+}
