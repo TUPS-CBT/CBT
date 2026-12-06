@@ -79,9 +79,14 @@ Deno.serve(async (req: Request) => {
       .eq("id", authenticatedUserId)
       .maybeSingle();
 
-    if (profileError || !profile || profile.active !== true || profile.role !== "teacher") {
-      return jsonResponse({ success: false, message: "Only active teacher accounts can use this examination service." }, 403);
+    if (profileError || !profile || profile.active !== true || profile.role !== "teacher" || !profile.school_id) {
+      return jsonResponse({ success: false, message: "Only active school teacher accounts can use this examination service." }, 403);
     }
+
+    const schoolId = profile.school_id;
+    const { data: school, error: schoolError } = await adminClient.from("schools").select("id,status").eq("id", schoolId).maybeSingle();
+    if (schoolError) throw schoolError;
+    if (!school || school.status !== "active") return jsonResponse({ success: false, message: "Your school workspace is unavailable or suspended." }, 403);
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) {
