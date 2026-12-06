@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <meta name="theme-color" content="#781d37">
+  <meta name="description" content="TUPS CBT Student Dashboard">
+  <title>TUPS CBT | Student Dashboard</title>
+  <link rel="stylesheet" href="assets/css/app.css?v=20261201-footerbase2">
+  <link rel="stylesheet" href="assets/css/student-dashboard.css?v=20261126-answer-review2">
+  <script src="assets/js/student-dashboard.js?v=20261202-student-loadfix1" defer></script>
+</head>
+<body class="student-dashboard-page">
+  <header class="student-topbar">
+    <a class="student-brand" href="student-dashboard.html" aria-label="TUPS CBT Student Dashboard">
+      <span class="student-brand-mark">LBIS</span>
+      <span><strong>TUPS CBT</strong><small>Student Portal</small></span>
+    </a>
+    <button id="student-logout" class="student-logout" type="button">Sign Out</button>
+  </header>
+
+  <main class="student-dashboard-main">
+    <section class="student-welcome">
+      <div>
+        <p class="eyebrow">STUDENT DASHBOARD</p>
+        <h1>Welcome, <span id="student-name">Student</span></h1>
+        <p class="welcome-subtitle">Your examinations and examination activities are shown below.</p>
+      </div>
+      <div class="student-class-card">
+        <span>REGISTERED CLASS</span>
+        <strong id="student-class">Loading…</strong>
+      </div>
+    </section>
+
+    <section class="dashboard-summary" aria-label="Student information">
+      <article class="summary-card">
+        <span class="summary-label">Admission Number</span>
+        <strong id="student-admission">—</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Examinations</span>
+        <strong id="exam-total">—</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Available Now</span>
+        <strong id="exam-available">—</strong>
+      </article>
+    </section>
+
+    <section class="examinations-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR CLASS</p>
+          <h2>My Examinations</h2>
+        </div>
+        <div class="student-section-actions"><button id="student-results-button" class="refresh-button" type="button">View Results</button><button id="refresh-examinations" class="refresh-button" type="button">Refresh</button></div>
+      </div>
+      <div id="dashboard-message" class="dashboard-message" role="status" aria-live="polite">Loading your examinations…</div>
+      <div id="examination-list" class="examination-list" aria-live="polite"></div>
+    </section>
+    <section class="student-results-section" id="student-results-section" hidden><div class="section-heading"><div><p class="eyebrow">PUBLISHED RESULTS</p><h2>My Results</h2><p class="results-intro">Only results officially released by the school are displayed here.</p></div><button id="student-results-refresh" class="refresh-button" type="button">Refresh Results</button></div><div id="student-results-message" class="dashboard-message">Results are locked until the school releases them.</div><div id="student-results-list" class="student-results-list"></div></section>
+  </main>
+
+  <footer class="tups-footer"><strong>Designed by TUPS Technologies: visit <a href="https://info.tupstechnologies.com/" target="_blank" rel="noopener noreferrer"><em>info.tupstechnologies.com</em></a> for enquiry.</strong></footer>
+</body>
+</html>
