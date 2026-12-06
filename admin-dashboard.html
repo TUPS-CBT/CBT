@@ -125,11 +125,11 @@
      <label>Academic year<input name="academic_year" maxlength="20" placeholder="e.g. 2026/2027"></label>
      <label>Current term<select name="current_term"><option value="">Select term</option><option value="First Term">First Term</option><option value="Second Term">Second Term</option><option value="Third Term">Third Term</option></select></label>
      <label>School timezone<input name="timezone" maxlength="80" value="Africa/Lagos" placeholder="Africa/Lagos"></label>
-     <label>Default examination duration (minutes)<input name="default_exam_duration_minutes" type="number" min="0" max="600" step="1" value="0" required></label>
+     <label>Default examination duration (minutes)<input name="default_exam_duration_minutes" type="number" min="0" max="300" step="1" value="0" required></label>
      <label><span>Student result visibility</span><select name="results_visibility"><option value="false">Hidden until released by school</option><option value="true">Visible when results are available</option></select></label>
     </div>
     <button class="primary-button" id="save-school-settings-button" type="submit">Save School Settings</button>
-    <p class="form-help">These are school-level defaults. Existing examinations and their individual access controls are not changed by saving these settings. A duration of 0 means untimed.</p>
+    <p class="form-help">These are school-level settings. Saving them does not change existing examinations; individual examination entry and result release remain controlled by the school administrator. A duration of 0 means untimed.</p>
    </form>
    <div id="school-settings-status" class="form-help" aria-live="polite">Choose a school to load its saved settings.</div>
   </section>
