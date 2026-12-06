@@ -2,6 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const layout=$("admin-layout"), notice=$("dashboard-message");
+let context=null, activeSchoolId=null, registeredSchools=[];
 if(!layout)return;
 if(window.matchMedia("(max-width:600px)").matches){$("unsupported-device").hidden=false;return;}
 const setNotice=(s)=>{notice.textContent=s||""};
@@ -12,6 +13,8 @@ function showPanel(name){
  const active=document.querySelector('[data-panel="'+name+'"]');
  $("page-title").textContent=active?active.textContent.trim():"Dashboard";
  setNotice("");
+ if(context?.profile?.role==="super_admin" && !context.profile.school_id && !activeSchoolId && name!=="school-management"){setNotice("Select a school workspace before managing school resources.");return;}
+ if(name==="school-management")loadSchools();
  if(name==="add-class")loadClasses();
  if(name==="add-student")loadStudentClasses();
  if(name==="manage-students")loadManageStudents();
@@ -37,7 +40,7 @@ async function session(){
   if(!data?.session){location.replace("admin-login.html");return null;}
   let p=null;
   try{
-   const result=await timeout(window.supabaseClient.from("user_profiles").select("id,full_name,staff_code,role,admin_level,active").eq("id",data.session.user.id).single(),10000,"Account profile check timed out.");
+   const result=await timeout(window.supabaseClient.from("user_profiles").select("id,full_name,staff_code,role,admin_level,active,school_id").eq("id",data.session.user.id).single(),10000,"Account profile check timed out.");
    if(result.error)throw result.error;
    p=result.data;
   }catch(profileError){
@@ -60,7 +63,105 @@ async function session(){
   return null;
  }
 }
-let context=null;
+const tenantFunctionNames=new Set(["admin-students","admin-classes","admin-examinations","admin-live-candidates","admin-results","admin-exam-access","staff-management"]);
+let tenantInvokeInstalled=false;
+function installTenantInvokeContext(){
+ if(tenantInvokeInstalled||!window.supabaseClient?.functions)return;
+ const original=window.supabaseClient.functions.invoke.bind(window.supabaseClient.functions);
+ window.supabaseClient.functions.invoke=(name,options={})=>{
+  if(tenantFunctionNames.has(name)&&context?.profile?.role==="super_admin"&&!context.profile.school_id&&activeSchoolId){
+   const body=options.body&&typeof options.body==="object"?options.body:{};
+   options={...options,body:{...body,school_id:body.school_id||activeSchoolId}};
+  }
+  return original(name,options);
+ };
+ tenantInvokeInstalled=true;
+}
+function updateSchoolWorkspaceLabel(){
+ const school=registeredSchools.find(x=>x.id===activeSchoolId);
+ const label=$("school-context-name");
+ if(label)label.textContent=school?school.name.toUpperCase():"TUPS CBT PLATFORM";
+}
+function selectSchoolWorkspace(schoolId){
+ const school=registeredSchools.find(x=>x.id===schoolId&&x.status==="active");
+ if(!school){setNotice("Select an active school workspace.");return;}
+ activeSchoolId=school.id;
+ sessionStorage.setItem("tups_active_school_id",school.id);
+ const selector=$("active-school-selector");if(selector)selector.value=school.id;
+ updateSchoolWorkspaceLabel();
+ setNotice("Workspace switched to "+school.name+".");
+ showPanel("overview");
+ loadExaminations();
+}
+async function setSchoolStatus(schoolId,status,button){
+ if(!schoolId)return;
+ button.disabled=true;
+ try{
+  const {data,error}=await window.supabaseClient.functions.invoke("platform-schools",{body:{action:"set_school_status",school_id:schoolId,status}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.message||"School status could not be updated.");
+  setNotice(data.message||"School status updated.");
+  await loadSchools();
+ }catch(error){setNotice(error.message||"Unable to update school status.");}
+ finally{button.disabled=false;}
+}
+async function loadSchools(){
+ const body=$("schools-table-body"),selector=$("active-school-selector"),refresh=$("refresh-schools");
+ if(!body)return;
+ if(refresh){refresh.disabled=true;refresh.textContent="Loading…";}
+ body.innerHTML='<tr><td colspan="5" class="table-empty">Loading registered schools…</td></tr>';
+ try{
+  const {data,error}=await window.supabaseClient.functions.invoke("platform-schools",{body:{action:"list_schools",page:1,limit:100}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.message||"Schools could not be loaded.");
+  registeredSchools=data.schools||[];
+  if(selector){
+   const previous=activeSchoolId||sessionStorage.getItem("tups_active_school_id")||"";
+   selector.replaceChildren(new Option("Select school workspace",""));
+   registeredSchools.filter(s=>s.status==="active").forEach(s=>selector.add(new Option(s.name+" ("+s.code+")",s.id)));
+   if(registeredSchools.some(s=>s.id===previous&&s.status==="active"))activeSchoolId=previous;
+   else activeSchoolId=null;
+   selector.value=activeSchoolId||"";
+   selector.hidden=false;
+  }
+  updateSchoolWorkspaceLabel();
+  body.replaceChildren();
+  if(!registeredSchools.length){
+   const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="table-empty";td.textContent="No schools have been registered. Use the form above to create the first school.";tr.appendChild(td);body.appendChild(tr);
+  }else registeredSchools.forEach(s=>{
+   const tr=document.createElement("tr");
+   [s.name,s.code,s.status,String(s.created_at?new Date(s.created_at).toLocaleDateString():"—")].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
+   const action=document.createElement("td");
+   if(s.status==="active"){
+    const use=document.createElement("button");use.type="button";use.className="secondary-button";use.textContent="Open Workspace";use.addEventListener("click",()=>selectSchoolWorkspace(s.id));action.appendChild(use);
+   }
+   const status=document.createElement("button");status.type="button";status.className="secondary-button";status.textContent=s.status==="suspended"?"Activate":"Suspend";status.addEventListener("click",()=>setSchoolStatus(s.id,s.status==="suspended"?"active":"suspended",status));action.appendChild(status);
+   tr.appendChild(action);body.appendChild(tr);
+  });
+ }catch(error){
+  body.innerHTML='<tr><td colspan="5" class="table-empty"></td></tr>';body.querySelector("td").textContent=error.message||"Unable to load schools.";setNotice(error.message||"School management could not be loaded.");
+ }finally{if(refresh){refresh.disabled=false;refresh.textContent="Refresh Schools";}}
+}
+$("create-school-form")?.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const form=event.currentTarget,button=$("create-school-button"),values=Object.fromEntries(new FormData(form).entries());
+ button.disabled=true;button.textContent="Creating School…";
+ try{
+  const {data,error}=await window.supabaseClient.functions.invoke("platform-schools",{body:{action:"create_school",name:values.name,code:String(values.code||"").trim().toUpperCase(),contact_email:values.contact_email,contact_phone:values.contact_phone}});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.message||"School could not be created.");
+  form.reset();setNotice(data.message||"School created.");
+  await loadSchools();
+  if(data.school?.id)selectSchoolWorkspace(data.school.id);
+ }catch(error){setNotice(error.message||"Unable to create school.");}
+ finally{button.disabled=false;button.textContent="Create School";}
+});
+$("refresh-schools")?.addEventListener("click",loadSchools);
+$("active-school-selector")?.addEventListener("change",event=>{
+ if(event.target.value)selectSchoolWorkspace(event.target.value);
+ else{activeSchoolId=null;sessionStorage.removeItem("tups_active_school_id");updateSchoolWorkspaceLabel();showPanel("school-management");}
+});
+
 const examBody=$("exam-table-body");
 function renderExamRows(rows){
  examBody.replaceChildren();
@@ -590,12 +691,24 @@ $("results-download").addEventListener("click",exportResultsCSV);$("results-prin
 function showResult(r){$("results-detail-modal").dataset.resultId=r.id;let s=r.student||{},e=r.examination||{};$("results-detail-title").textContent=s.full_name||"Candidate";$("results-detail-subtitle").textContent=[s.admission_number,e.title,e.subject,r.class_name,"Attempt "+r.attempt_number].filter(Boolean).join(" • ");let out=$("results-detail-content");out.replaceChildren();let strip=document.createElement("div");strip.className="results-score-strip";[["Score",scoreFmt(r.score)],["Percentage",r.percentage==null?"—":Number(r.percentage).toFixed(1)+"%"],["Correct",r.correct_count??"—"],["Incorrect",r.incorrect_count??"—"]].forEach(([k,v])=>{let card=document.createElement("div"),a=document.createElement("span"),b=document.createElement("strong");a.textContent=k;b.textContent=v;card.append(a,b);strip.appendChild(card);});out.appendChild(strip);if(!r.answers?.length){let p=document.createElement("p");p.className="empty-state";p.textContent="Answer review unavailable for this attempt.";out.appendChild(p);}else r.answers.forEach((a,i)=>{let theory=a.question_type==="theory",card=document.createElement("article");card.className="result-question-card";let q=document.createElement("h4");q.textContent=(i+1)+". "+(a.question_text||"Question");card.appendChild(q);let st=document.createElement("p");st.textContent="Student answer: "+(theory?"Paper-based response":a.selected_answer??"Missing MCQ response");card.appendChild(st);if(!theory){let ca=document.createElement("p");ca.className="result-correct";ca.textContent="Correct answer: "+(a.correct_answer??"Unavailable");card.appendChild(ca);}let state=document.createElement("span");state.className="exam-status "+(theory?"draft":a.is_correct?"submitted":"failed");state.textContent=theory?"Theory – Manual marking required":a.is_correct?"Correct":a.selected_answer==null?"Missing MCQ response":"Incorrect";card.appendChild(state);let marks=document.createElement("p");marks.className="form-help";marks.textContent=theory?"Marks: Not auto-scored":"Marks: "+scoreFmt(a.marks_awarded)+" / "+scoreFmt(a.marks);card.appendChild(marks);out.appendChild(card);});$("results-detail-modal").hidden=false;}
 rs.addEventListener("change",e=>{updateResultsReleaseControl();loadResultRows(e.target.value);});$("results-release-toggle").addEventListener("click",toggleResultsRelease);$("results-search").addEventListener("input",renderResults);$("results-attempt-filter").addEventListener("change",renderResults);$("results-refresh").addEventListener("click",loadResultsExams);$("results-detail-close").addEventListener("click",()=>$("results-detail-modal").hidden=true);$("results-detail-modal").addEventListener("click",e=>{if(e.target===$("results-detail-modal"))$("results-detail-modal").hidden=true;});
 
-session().then(v=>{
+session().then(async v=>{
  context=v;
  if(context){
-  loadExaminations();
+  installTenantInvokeContext();
+  if(context.profile.role==="super_admin"&&!context.profile.school_id){
+   $("school-management-nav").hidden=false;
+   await loadSchools();
+   if(activeSchoolId)loadExaminations();
+   else showPanel("school-management");
+  }else{
+   activeSchoolId=context.profile.school_id||null;
+   $("school-management-nav").hidden=true;
+   $("active-school-selector").hidden=true;
+   updateSchoolWorkspaceLabel();
+   loadExaminations();
+  }
   const requestedPanel=new URLSearchParams(window.location.search).get("panel");
-  const allowedPanels=["overview","add-teacher","add-class","add-student","manage-students","teachers","live-candidates","examinations","results","admin-password","teacher-password","exam-password","view-passwords"];
+  const allowedPanels=["school-management","overview","add-teacher","add-class","add-student","manage-students","teachers","live-candidates","examinations","results","admin-password","teacher-password","exam-password","view-passwords"];
   if(requestedPanel&&allowedPanels.includes(requestedPanel))showPanel(requestedPanel);
  }
 }).catch(e=>{console.error(e);setNotice("Dashboard initialization failed. Reload the page.");});
