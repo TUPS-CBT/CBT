@@ -52,14 +52,14 @@ Deno.serve(async req=>{
   if(action==="list_results"){
    const examId=body.exam_id;if(typeof examId!=="string")return response({success:false,message:"Select an examination."},400);
    const {data:exam,error:ee}=await db.from("examinations").select("id,title,subject,class_id,total_marks").eq("id",examId).eq("school_id",schoolId).single();if(ee)throw ee;
-   const [sessionResult,studentsResult,classResult,questionResult]=await Promise.all([
-    db.from("exam_sessions").select("id,student_id,status,score,answered_count,attempt_number,started_at,submitted_at").eq("exam_id",examId).eq("school_id",schoolId).order("attempt_number",{ascending:false}).limit(5000),
-    db.from("students").select("id,full_name,admission_number,class_id").eq("class_id",exam.class_id).eq("school_id",schoolId).limit(1500),
+   const [sessions,studentRows,classResult,allQuestions]=await Promise.all([
+    fetchAllRows(()=>db.from("exam_sessions").select("id,student_id,status,score,answered_count,attempt_number,started_at,submitted_at").eq("exam_id",examId).eq("school_id",schoolId).order("attempt_number",{ascending:false}).order("id",{ascending:true})),
+    fetchAllRows(()=>db.from("students").select("id,full_name,admission_number,class_id").eq("class_id",exam.class_id).eq("school_id",schoolId).order("id",{ascending:true})),
     db.from("classes").select("id,name,level").eq("id",exam.class_id).eq("school_id",schoolId).maybeSingle(),
-    db.from("questions").select("id,question_text,options,correct_option_index,marks,display_order").eq("exam_id",examId).eq("school_id",schoolId).order("display_order",{ascending:true}).limit(1000)
-   ]);if(sessionResult.error)throw sessionResult.error;if(studentsResult.error)throw studentsResult.error;if(classResult.error)throw classResult.error;if(questionResult.error)throw questionResult.error;
-   const students=new Map((studentsResult.data||[]).map((s:any)=>[s.id,s]));const className=classResult.data?.name||"—";
-   const sessions=sessionResult.data||[];const latestByStudent=new Map();
+    fetchAllRows(()=>db.from("questions").select("id,question_text,options,correct_option_index,marks,display_order").eq("exam_id",examId).eq("school_id",schoolId).order("display_order",{ascending:true}).order("id",{ascending:true}))
+   ]);if(classResult.error)throw classResult.error;
+   const students=new Map((studentRows||[]).map((s:any)=>[s.id,s]));const className=classResult.data?.name||"—";
+   const latestByStudent=new Map();
    sessions.forEach((s:any)=>{if(!latestByStudent.has(s.student_id)||s.attempt_number>latestByStudent.get(s.student_id).attempt_number)latestByStudent.set(s.student_id,s);});
    const questionMap=new Map((questionResult.data||[]).map((q:any)=>[q.id,q]));
    const answerRows=[];
