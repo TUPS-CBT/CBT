@@ -25,8 +25,17 @@ Deno.serve(async req=>{
   const db=createClient(url,secret("TUPS_SECRET_KEYS"),{auth:{persistSession:false,autoRefreshToken:false}});
   const {data:profile,error:profileErr}=await db.from("user_profiles").select("id,role,admin_level,active,school_id").eq("id",userData.user.id).single();
   if(profileErr||!profile||!profile.active||!(["admin","super_admin"].includes(profile.role)||["admin","super_admin"].includes(profile.admin_level)))return response({success:false,message:"Administrator access required."},403);
-  const schoolId=profile.school_id;if(!schoolId)return response({success:false,message:"Select a school context before viewing results."},403);
   const body=await req.json().catch(()=>({}));const action=body.action;
+  const isPlatformSuperAdmin=profile.role==="super_admin"&&profile.school_id===null;
+  const isSchoolAdmin=!!profile.school_id&&(profile.role==="admin"||profile.admin_level==="admin");
+  if(!isPlatformSuperAdmin&&!isSchoolAdmin)return response({success:false,message:"School administrator access is required."},403);
+  const requestedSchoolId=typeof body.school_id==="string"?body.school_id.trim():"";
+  if(profile.school_id&&requestedSchoolId&&requestedSchoolId!==profile.school_id)return response({success:false,message:"You cannot access another school's results."},403);
+  const schoolId=profile.school_id||(isPlatformSuperAdmin?requestedSchoolId:"");
+  if(!schoolId)return response({success:false,message:"Select a school context before viewing results."},400);
+  const {data:school,error:schoolError}=await db.from("schools").select("id,status").eq("id",schoolId).maybeSingle();
+  if(schoolError)throw schoolError;
+  if(!school||school.status!=="active")return response({success:false,message:"The selected school is unavailable or suspended."},403);
   if(action==="list_exams"){
    const {data:exams,error}=await db.from("examinations").select("id,title,subject,class_id,status,created_at,results_released").eq("school_id",schoolId).order("created_at",{ascending:false}).limit(300);if(error)throw error;
    const classIds=[...new Set((exams||[]).map((x:any)=>x.class_id).filter(Boolean))];let classMap=new Map();
