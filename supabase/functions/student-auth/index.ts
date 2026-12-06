@@ -6,8 +6,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
    Version 1.0
 
    PURPOSE
-   - Verify student Admission Number.
-   - Verify the single global examination password.
+   - Verify school code and student Admission Number.
+   - Verify that school's examination password.
    - Confirm that the student is active.
    - Retrieve the student's registered class.
    - Issue a signed, time-limited student token.
@@ -231,6 +231,9 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
 
+    const schoolCode =
+      typeof body.school_code === "string" ? body.school_code.trim().toUpperCase() : "";
+
     const admissionNumber =
       typeof body.admission_number === "string"
         ? body.admission_number.trim()
@@ -242,6 +245,7 @@ Deno.serve(async (req: Request) => {
         : "";
 
     if (
+      !/^[A-Z0-9][A-Z0-9_-]{2,19}$/.test(schoolCode) ||
       !/^[a-z0-9][a-z0-9/.-]{0,59}$/i.test(admissionNumber) ||
       password.length < 1 ||
       password.length > 128
@@ -250,13 +254,13 @@ Deno.serve(async (req: Request) => {
         {
           success: false,
           message:
-            "Admission Number or Examination Password is incorrect.",
+            "School Code, Admission Number or Examination Password is incorrect.",
         },
         401,
       );
     }
 
-    const rateKey = admissionNumber.toUpperCase();
+    const rateKey = schoolCode + ":" + admissionNumber.toUpperCase();
 
     if (isRateLimited(rateKey)) {
       return jsonResponse(
@@ -281,14 +285,30 @@ Deno.serve(async (req: Request) => {
     );
 
     /* -----------------------------------------------
-       STEP 1: FIND ACTIVE STUDENT
+       STEP 1: RESOLVE ACTIVE SCHOOL, THEN FIND STUDENT
        ----------------------------------------------- */
+
+    const { data: school, error: schoolError } = await db
+      .from("schools")
+      .select("id, name, code, status")
+      .eq("code", schoolCode)
+      .maybeSingle();
+
+    if (schoolError) throw schoolError;
+    if (!school || school.status !== "active") {
+      recordFailure(rateKey);
+      return jsonResponse({
+        success: false,
+        message: "School Code, Admission Number or Examination Password is incorrect.",
+      }, 401);
+    }
 
     const { data: student, error: studentError } = await db
       .from("students")
       .select(
-        "id, admission_number, full_name, class_id, active",
+        "id, school_id, admission_number, full_name, class_id, active",
       )
+      .eq("school_id", school.id)
       .ilike("admission_number", admissionNumber)
       .maybeSingle();
 
@@ -319,7 +339,7 @@ Deno.serve(async (req: Request) => {
       .select(
         "password_hash, password_salt, hash_iterations",
       )
-      .eq("id", 1)
+      .eq("school_id", school.id)
       .maybeSingle();
 
     if (
@@ -388,6 +408,7 @@ Deno.serve(async (req: Request) => {
         .from("classes")
         .select("id, name, level, active")
         .eq("id", student.class_id)
+        .eq("school_id", school.id)
         .maybeSingle();
 
     if (
@@ -418,6 +439,7 @@ Deno.serve(async (req: Request) => {
       aud: "tups-student",
       sub: student.id,
       role: "student",
+      school_id: school.id,
       class_id: assignedClass.id,
       iat: now,
       exp: now + TOKEN_LIFETIME_SECONDS,
@@ -446,6 +468,9 @@ Deno.serve(async (req: Request) => {
 
       student: {
         id: student.id,
+        school_id: school.id,
+        school_code: school.code,
+        school_name: school.name,
         admission_number: student.admission_number,
         full_name: student.full_name,
         class_id: assignedClass.id,
