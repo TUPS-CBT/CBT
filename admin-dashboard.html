@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#64172d">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate"><title>TUPS CBT | Administration</title>
+<link rel="stylesheet" href="assets/css/app.css?v=20261201-footerbase2"><link rel="stylesheet" href="assets/css/admin-dashboard.css?v=20261204-resulttable1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/auth.js?v=20261126-session2" defer></script><script src="assets/js/admin-dashboard.js?v=20261126-pagination10" defer></script>
+</head>
+<body class="admin-body">
+<div id="unsupported-device" class="device-message" role="alert" hidden><div class="device-message__panel"><h1>Device not supported</h1><p>TUPS CBT is designed for laptops, desktop computers and tablets. Please access the system using a supported device.</p></div></div>
+<div class="admin-layout" id="admin-layout">
+<aside class="sidebar">
+ <a class="brand" href="admin-dashboard.html"><span class="brand-mark">LBIS</span><span><b>TUPS CBT</b><small>Administration Portal</small></span></a>
+ <div class="sidebar-caption">MAIN MENU</div>
+ <nav class="side-nav" aria-label="Administration menu">
+  <button class="nav-button active" data-panel="overview"><span>▦</span> Dashboard</button>
+  <button class="nav-button" data-panel="add-teacher"><span>＋</span> Add Teacher</button>
+  <button class="nav-button" data-panel="add-class"><span>＋</span> Add Class</button>
+  <button class="nav-button" data-panel="add-student"><span>＋</span> Add Student</button>
+  <button class="nav-button" data-panel="manage-students"><span>☷</span> Manage Students</button>
+  <button class="nav-button" data-panel="teachers"><span>♙</span> Manage Teachers</button>
+  <button class="nav-button" data-panel="live-candidates"><span>◉</span> Live Candidates</button>
+  <button class="nav-button" data-panel="examinations"><span>▤</span> Examinations</button>
+  <button class="nav-button" data-panel="results"><span>▥</span> Results</button>
+ </nav>
+ <div class="sidebar-caption">PASSWORD & SECURITY</div>
+ <nav class="side-nav" aria-label="Password management">
+  <button class="nav-button" data-panel="admin-password"><span>⌑</span> Reset Admin Password</button>
+  <button class="nav-button" data-panel="teacher-password"><span>⌑</span> Reset Teacher Password</button>
+  <button class="nav-button" data-panel="exam-password"><span>⌑</span> Reset Examination Password</button>
+  <button class="nav-button" data-panel="view-passwords"><span>◎</span> Password Access & Recovery</button>
+ </nav>
+ <div class="sidebar-bottom"></div>
+</aside>
+<main class="main-area">
+ <header class="topbar"><div><span class="topbar-label">LEAD BRITISH INTERNATIONAL SCHOOL</span><h1 id="page-title">Dashboard</h1></div><div class="topbar-user"><button id="switch-teacher-dashboard" class="secondary-button dashboard-switch-button" type="button" hidden>Switch to Teacher Dashboard</button><span class="online-dot"></span><span id="top-user">Loading account…</span><span class="avatar" id="user-initials">LB</span><button id="sign-out-button" class="topbar-signout" type="button">↪ Sign Out</button></div></header>
+ <section class="content-area">
+  <div class="welcome-row"><div><p class="eyebrow" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">ADMINISTRATIVE WORKSPACE</p><h2 style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">Welcome, <span id="staff-name" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">…</span></h2><p style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">Manage staff, examinations and candidate activity from one place.</p></div><span class="role-pill" id="staff-role">Verifying access</span></div>
+  <div id="dashboard-message" class="notice" role="status" aria-live="polite"></div>
+  <section class="panel-view active" id="panel-overview">
+   <div class="stat-grid"><article class="stat-card"><span>ACCOUNT ROLE</span><strong id="profile-role">—</strong><small>Authenticated administrator</small></article><article class="stat-card"><span>ACCOUNT STATUS</span><strong class="good">Active</strong><small>Access verified</small></article><article class="stat-card"><span>STAFF CODE</span><strong id="staff-code">—</strong><small>Your administrator identity</small></article></div>
+   <div class="section-title exam-table-heading"><div><h3 style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">Examination Management</h3><p style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">Monitor subjects, classes, examination status and candidate numbers.</p></div><button class="secondary-button" id="refresh-examinations" type="button">Refresh Examinations</button></div>
+   <div class="table-card exam-table-card"><div class="table-scroll"><table class="exam-table" aria-label="Examination management table">
+    <thead><tr><th>Subject</th><th>Class</th><th>Controls</th><th>Status</th><th>No. of Candidates</th></tr></thead>
+    <tbody id="exam-table-body"><tr><td colspan="5" class="table-empty">Loading examination records…</td></tr></tbody>
+   </table></div><p class="table-footnote">“Close to New Candidates” only blocks new entries. Candidates with an active examination session are allowed to continue.</p></div>
+   <div class="section-title"><div><h3 style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">Administration shortcuts</h3><p style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">Choose a task from the sidebar or use a shortcut below.</p></div></div>
+   <div class="shortcut-grid">
+    <button class="shortcut-card" data-panel="add-teacher"><b>＋</b><strong>Add Teacher</strong><span>Create a teacher account</span></button>
+    <button class="shortcut-card" data-panel="live-candidates"><b>◉</b><strong>Live Candidates</strong><span>Monitor active exam attempts</span></button>
+    <button class="shortcut-card" data-panel="examinations"><b>▤</b><strong>Examinations</strong><span>Open and close candidate entry</span></button>
+    <button class="shortcut-card" data-panel="teachers"><b>♙</b><strong>Manage Teachers</strong><span>View and manage staff accounts</span></button>
+   </div>
+  </section>
+  <section class="panel-view" id="panel-add-teacher">
+   <div class="section-title"><div><h3>Add a Teacher</h3><p>Create a teacher login account for the TUPS CBT platform.</p></div></div>
+   <form id="add-teacher-form" class="form-card">
+    <div class="form-grid"><label>Teacher full name<input name="full_name" required autocomplete="name" placeholder="Enter full name"></label><label>Staff code<input name="staff_code" required placeholder="e.g. LBIS/PRI/027"></label><label>Teacher email<input name="email" type="email" required autocomplete="email" placeholder="name@lbis.org"></label><label>Temporary password<input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label></div>
+    <button class="primary-button" type="submit" id="create-teacher-button">Create Teacher Account</button><p class="form-help">Share temporary credentials securely and require the teacher to change the password through the approved account-recovery process.</p>
+   </form>
+  </section>
+  <section class="panel-view" id="panel-add-class">
+   <div class="section-title"><div><h3>Add a Class</h3><p>Create the classes students will be assigned to when their records are registered.</p></div><button class="secondary-button" id="refresh-classes" type="button">Refresh Classes</button></div>
+   <form id="add-class-form" class="form-card">
+    <div class="form-grid">
+     <label>Class name<input name="name" required maxlength="100" autocomplete="off" placeholder="e.g. Primary 1, JSS 1, Nursery 2"></label>
+     <label>Level / Section<input name="level" maxlength="80" autocomplete="off" placeholder="e.g. Primary, Junior Secondary, Nursery"></label>
+     <label>Display order<input name="sort_order" type="number" min="0" step="1" value="0"></label>
+    </div>
+    <button class="primary-button" type="submit" id="create-class-button">Create Class</button>
+    <p class="form-help">Create each class once. Active classes will automatically appear in the Add Student class dropdown.</p>
+   </form>
+   <div class="section-title"><div><h3>Available Classes</h3><p>Classes currently registered in the school database.</p></div></div>
+   <div class="table-card" id="classes-content"><p class="empty-state">Loading classes…</p></div>
+  </section>
+  <section class="panel-view" id="panel-add-student">
+   <div class="section-title"><div><h3>Add a Student</h3><p>Register a student in the TUPS CBT student records.</p></div></div>
+   <form id="add-student-form" class="form-card">
+    <div class="form-grid">
+     <label>Student full name<input name="full_name" required maxlength="150" autocomplete="off" placeholder="Enter student's full name"></label>
+     <label>Admission number<input name="admission_number" required maxlength="60" autocomplete="off" placeholder="Enter admission number"></label>
+     <label>Class
+      <select name="class_id" id="student-class" required>
+       <option value="">Loading available classes…</option>
+      </select>
+     </label>
+    </div>
+    <button class="primary-button" type="submit" id="create-student-button">Add Student</button>
+    <p class="form-help">Admission numbers must be unique. The system checks duplicates without regard to letter case or extra spaces. Select the student's current class before saving.</p>
+   </form>
+  </section>
+  <section class="panel-view" id="panel-manage-students">
+   <div class="section-title"><div><h3>Manage Students</h3><p>Search, filter, view, edit and manage student records.</p></div><button class="secondary-button" id="refresh-students" type="button">Refresh Students</button></div>
+   <div class="form-card student-filters">
+    <div class="form-grid">
+     <label>Search student<input id="student-search" type="search" placeholder="Name or admission number"></label>
+     <button class="secondary-button" id="export-students-csv" type="button">Download Filtered Students CSV</button>
+     <label>Filter by class<select id="manage-student-class"><option value="">All classes</option></select></label>
+    </div>
+   </div>
+   <div class="table-card student-table-card"><div class="table-scroll"><table class="staff-table"><thead><tr><th>Admission Number</th><th>Full Name</th><th>Class</th><th>Status</th><th>Actions</th></tr></thead><tbody id="manage-students-body"><tr><td colspan="5" class="table-empty">Use Refresh Students to load student records.</td></tr></tbody></table></div><div class="student-pagination"><span id="student-page-info">Page 0 of 0</span><div><button class="secondary-button" id="student-prev" type="button">Previous</button> <button class="secondary-button" id="student-next" type="button">Next</button></div></div></div>
+   <div id="student-edit-modal" class="student-modal" hidden><div class="student-modal-card"><div class="section-title"><div><h3 id="student-modal-title">Student Details</h3></div><button type="button" class="secondary-button" id="student-modal-close">Close</button></div><form id="manage-student-edit-form"><input type="hidden" name="id"><div class="form-grid"><label>Full name<input name="full_name" required maxlength="150"></label><label>Admission number<input name="admission_number" required maxlength="60"></label><label>Class<select name="class_id" id="edit-student-class" required></select></label></div><div id="student-view-details" class="student-view-details"></div><button class="primary-button" id="save-student-edit" type="submit">Save Changes</button></form></div></div>
+  </section>
+  <section class="panel-view" id="panel-teachers">
+   <div class="section-title"><div><h3>Manage Teachers</h3><p>Search, view, edit and manage teacher accounts. Super Admins can promote existing teachers to Admin or Super Admin without creating another account.</p></div><button class="secondary-button" id="reload-teachers" type="button">Refresh Teachers</button></div>
+   <div class="form-card teacher-filters"><div class="form-grid">
+    <label>Search teacher<input id="teacher-search" type="search" placeholder="Teacher name or staff code"></label>
+    <button class="secondary-button" id="export-teachers-csv" type="button">Download Filtered Teachers CSV</button>
+    <label>Filter by status<select id="teacher-status-filter"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+   </div></div>
+   <div class="table-card teacher-table-card"><div class="table-scroll"><table class="staff-table"><thead><tr><th>Teacher Name</th><th>Staff Code</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody id="teachers-table-body"><tr><td colspan="5" class="table-empty">Select Refresh Teachers to load teacher accounts.</td></tr></tbody></table></div><div class="student-pagination"><span id="teacher-page-info">Page 0 of 0</span><div><button class="secondary-button" id="teacher-prev" type="button">Previous</button> <button class="secondary-button" id="teacher-next" type="button">Next</button></div></div></div>
+   <div id="teacher-modal" class="student-modal" hidden><div class="student-modal-card"><div class="section-title"><div><h3 id="teacher-modal-title">Teacher Details</h3></div><button type="button" class="secondary-button" id="teacher-modal-close">Close</button></div>
+    <form id="teacher-edit-form"><input type="hidden" name="id"><div class="form-grid">
+     <label>Full name<input name="full_name" required maxlength="150"></label><label>Staff code<input name="staff_code" required maxlength="60"></label><label>Email address<input name="email" type="email" required></label>
+    </div><p id="teacher-modal-status" class="student-view-details"></p><button class="primary-button" id="save-teacher-edit" type="submit">Save Changes</button></form>
+    <form id="teacher-reset-form" class="teacher-reset-form"><label>New temporary password<input name="password" type="password" minlength="12" required autocomplete="new-password" placeholder="At least 12 characters"></label><button class="secondary-button" id="reset-teacher-password" type="submit">Reset Password</button><p class="form-help">Existing passwords cannot be viewed. This action sets a new password.</p></form>
+    <form id="teacher-role-form" class="teacher-role-form" hidden>
+     <h4>Administrative Access</h4>
+     <p class="form-help">Grant or remove administrative access for this existing teacher account. The Teacher role, teaching assignments, login credentials and examination history remain unchanged. Only an active Super Admin can perform this action.</p>
+     <label>Administrative access<select name="admin_level" required><option value="none">No administrative access</option><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select></label>
+     <button class="primary-button" id="save-teacher-role" type="submit">Save Administrative Access</button>
+    </form>
+   </div></div>
+  </section>
+  <section class="panel-view" id="panel-live-candidates">
+   <div class="section-title"><div><h3>Live Candidates</h3><p>Monitor candidates with an examination session currently in progress.</p></div><button class="secondary-button" id="refresh-live" type="button">Refresh Candidates</button></div>
+   <div class="stat-grid live-stat-grid"><article class="stat-card"><span>ACTIVE CANDIDATES</span><strong id="live-total">—</strong><small>Currently in progress</small></article><article class="stat-card"><span>LAST UPDATED</span><strong id="live-updated">—</strong><small>Most recent refresh</small></article><article class="stat-card"><span>MONITORING STATUS</span><strong id="live-status">Waiting</strong><small>Secure session monitor</small></article></div>
+   <div class="form-card live-filters"><div class="form-grid"><label>Search candidate<input id="live-search" type="search" placeholder="Name or admission number"></label><label>Filter by examination<select id="live-exam-filter"><option value="">All examinations</option></select></label></div></div>
+   <div class="table-card live-table-card"><div class="table-scroll"><table class="staff-table live-table" aria-label="Live examination candidates"><thead><tr><th>Candidate</th><th>Admission No.</th><th>Class</th><th>Examination</th><th>Started</th><th>Time Remaining</th><th>Progress</th><th>Current Question</th><th>Last Activity</th><th>Connection</th></tr></thead><tbody id="live-candidates-body"><tr><td colspan="10" class="table-empty">Select Live Candidates to load active examination sessions.</td></tr></tbody></table></div><div class="student-pagination"><span id="live-page-info">0 active candidates</span><span class="form-help">Automatically refreshes every 15 seconds while this tab is open.</span></div></div>
+  </section>
+  <section class="panel-view" id="panel-examinations">
+   <div class="section-title"><div><h3>Examination Management</h3><p>Open or close candidate entry, review candidate attempts and manage individual retake approvals.</p></div><button class="secondary-button" id="refresh-exam-management" type="button">Refresh Examinations</button></div>
+   <div class="table-card exam-management-card"><div class="table-scroll"><table class="staff-table"><thead><tr><th>Examination</th><th>Class</th><th>Status</th><th>Candidate Entry</th><th>Candidates</th><th>Attempted</th><th>Action</th></tr></thead><tbody id="management-exam-body"><tr><td colspan="7" class="table-empty">Select Examinations to load records.</td></tr></tbody></table></div><p class="table-footnote">Closing candidate entry does not interrupt candidates already taking an examination. Reopening permits candidates with no previous attempt; candidates who have already attempted remain locked unless individually authorised.</p></div>
+   <div class="section-title exam-candidate-heading"><div><h3>Candidate Attempts & Retake Authorisation</h3><p>Select an examination to review every candidate's attempt history, scores and retake approval status.</p></div><label class="exam-select-label">Select examination<select id="exam-candidate-select"><option value="">Choose an examination</option></select></label></div>
+   <div class="table-card"><div class="table-scroll"><table class="staff-table"><thead><tr><th>Candidate</th><th>Admission No.</th><th>Account</th><th>Attempts</th><th>Latest Result</th><th>Retake Approval</th><th>Action</th></tr></thead><tbody id="exam-candidates-body"><tr><td colspan="7" class="table-empty">Choose an examination above.</td></tr></tbody></table></div></div>
+   <div id="exam-candidate-history" class="student-modal" hidden><div class="student-modal-card exam-history-card"><div class="section-title"><div><h3 id="exam-history-title">Candidate Attempt History</h3><p id="exam-history-subtitle"></p></div><button type="button" class="secondary-button" id="exam-history-close">Close</button></div><div id="exam-history-content"></div></div></div>
+  </section>
+  <section class="panel-view" id="panel-results"><div class="section-title"><div><h3>Results Centre</h3><p>Review examination scores and candidate answers.</p></div><div class="results-actions"><button class="secondary-button" id="results-download" type="button">Download CSV</button><button class="secondary-button" id="results-print" type="button">Print Results</button><button class="secondary-button" id="results-refresh" type="button">Refresh</button></div></div><div class="form-card results-filters"><div class="form-grid"><label>Examination<select id="results-exam-select"><option value="">Select an examination</option></select></label><label>Search candidate<input id="results-search" type="search" placeholder="Name or admission number"></label><label>Attempt<select id="results-attempt-filter"><option value="latest">Latest attempt only</option><option value="all">All attempts</option></select></label></div><div class="results-release-control"><span id="results-release-status">Select an examination to manage parent/student viewing.</span><button class="secondary-button" id="results-release-toggle" type="button" disabled>Release Results</button></div></div><div class="results-stats stat-grid"><article class="stat-card"><span>RECORDS</span><strong id="results-total">—</strong><small>Shown</small></article><article class="stat-card"><span>AVERAGE SCORE</span><strong id="results-average">—</strong><small>Submitted attempts</small></article><article class="stat-card"><span>HIGHEST</span><strong id="results-highest">—</strong><small>Submitted attempt</small></article><article class="stat-card"><span>SUBMITTED</span><strong id="results-submitted">—</strong><small>Completed attempts</small></article></div><div class="table-card results-table-card"><div class="table-scroll"><table class="staff-table results-list-table"><thead><tr><th>Candidate</th><th>Admission No.</th><th>Class</th><th>Attempt</th><th>Score</th><th>Status</th><th>Submitted</th><th>Details</th></tr></thead><tbody id="results-body"><tr><td colspan="8" class="table-empty">Select an examination to load results.</td></tr></tbody></table></div><div class="student-pagination"><span id="results-count">0 candidates</span></div></div><div id="results-detail-modal" class="student-modal" hidden><div class="student-modal-card results-detail-card"><div class="section-title"><div><h3 id="results-detail-title">Candidate Result</h3><p id="results-detail-subtitle"></p></div><div class="results-actions"><button type="button" class="secondary-button" id="results-detail-print">Print Result</button><button type="button" class="secondary-button" id="results-detail-close">Close</button></div></div><div id="results-detail-content"></div></div></div></section>
+  <section class="panel-view" id="panel-admin-password"><div class="section-title"><div><h3>Reset Admin Password</h3><p>Secure administrator account recovery.</p></div></div><div class="table-card"><p class="empty-state">Administrator password resets must be performed through a privileged, audited recovery operation. The current staff-management service supports password reset; the administrator-target selection and confirmation workflow will be connected next.</p></div></section>
+  <section class="panel-view" id="panel-teacher-password"><div class="section-title"><div><h3>Reset Teacher Password</h3><p>Issue a new password for a teacher account.</p></div></div><div class="table-card"><p class="empty-state">Use Manage Teachers to identify the account. The secure reset action will be added to each teacher record through the staff-management service.</p></div></section>
+  <section class="panel-view" id="panel-exam-password">
+   <div class="section-title"><div><h3>Reset Global Examination Password</h3><p>One password controls entry to every examination and subject.</p></div></div>
+   <form id="global-exam-password-form" class="form-card">
+    <div class="form-grid">
+     <label>New examination password<input name="new_password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required placeholder="Enter the new shared password"></label>
+     <label>Confirm new password<input name="confirm_password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required placeholder="Re-enter the new shared password"></label>
+    </div>
+    <button class="primary-button" id="reset-global-exam-password" type="submit">Reset Global Password</button>
+    <p class="form-help">This change applies to all examinations. Students who have already entered an examination will not be interrupted. Reset the password again after the examination period.</p>
+   </form>
+   <div class="security-note"><strong>Security notice</strong><p>The current password cannot be viewed. Only its secure hash is stored. Only an authenticated administrator can replace it.</p></div>
+  </section>
+  <section class="panel-view" id="panel-view-passwords"><div class="section-title"><div><h3>Password Access & Recovery</h3><p>Understand what administrators can safely view or recover.</p></div></div><div class="security-note"><strong>Existing passwords cannot be viewed.</strong><p>Supabase Authentication stores password hashes, not readable passwords. For security, TUPS CBT must never expose a teacher's or administrator's existing password. The correct action is to reset the password and issue a new temporary credential securely.</p><p>This section will provide audited reset actions for administrator and teacher accounts. Examination password recovery will be available only after examination-password support is implemented.</p></div></section>
+ </section>
+ <footer class="tups-footer"><strong>Designed by TUPS Technologies: visit <a href="https://info.tupstechnologies.com/" target="_blank" rel="noopener noreferrer"><em>info.tupstechnologies.com</em></a> for enquiry.</strong></footer>
+</main></div>
+<script src="assets/js/password-toggle.js?v=20261127-toggle1" defer></script>
+</body></html>
