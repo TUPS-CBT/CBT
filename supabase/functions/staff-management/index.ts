@@ -262,7 +262,7 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await adminClient
         .from("user_profiles")
         .select(
-          "id, full_name, staff_code, role, admin_level, active, created_at, updated_at",
+          "id, full_name, staff_code, role, admin_level, active, school_id, created_at, updated_at",
         )
         .eq("id", staffId)
         .maybeSingle();
@@ -434,15 +434,14 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      const {
-        data: existingCode,
-        error: codeError,
-      } = await adminClient
+      let existingCodeQuery = adminClient
         .from("user_profiles")
         .select("id")
-        .eq("staff_code", staffCode)
-        .eq("school_id", targetSchoolId)
-        .maybeSingle();
+        .eq("staff_code", staffCode);
+      existingCodeQuery = targetSchoolId
+        ? existingCodeQuery.eq("school_id", targetSchoolId)
+        : existingCodeQuery.is("school_id", null);
+      const { data: existingCode, error: codeError } = await existingCodeQuery.maybeSingle();
 
       if (codeError) {
         return jsonResponse(
