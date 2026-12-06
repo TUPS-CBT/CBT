@@ -95,11 +95,12 @@
     return data;
   }
 
-  async function verifyAdminCode({ adminCode, role }) {
+  async function verifyAdminCode({ adminCode, role, schoolCode }) {
     try {
       const data = await callStaffLogin({
         action: "verify_staff_code",
         staff_code: adminCode,
+        school_code: schoolCode || "",
         role
       });
       return {
@@ -112,11 +113,12 @@
     }
   }
 
-  async function adminLogin({ adminCode, role, password }) {
+  async function adminLogin({ adminCode, role, password, schoolCode }) {
     try {
       const data = await callStaffLogin({
         action: "login",
         staff_code: adminCode,
+        school_code: schoolCode || "",
         role,
         password
       });
@@ -138,7 +140,11 @@
         full_name: staff.full_name,
         staff_code: staff.staff_code,
         role: staff.role,
-        admin_level: staff.admin_level || "none"
+        admin_level: staff.admin_level || "none",
+        school_id: staff.school_id || null,
+        school_code: staff.school_code || null,
+        school_name: staff.school_name || null,
+        is_platform_super_admin: staff.is_platform_super_admin === true
       }));
 
       return {
