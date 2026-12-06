@@ -20,23 +20,24 @@ const auth=createClient(url,secret("TUPS_PUBLISHABLE_KEYS"),{auth:{persistSessio
 const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/,"");if(!token)return respond({success:false,message:"Sign in required."},401);
 const {data:user,error:userError}=await auth.auth.getUser(token);if(userError||!user.user)return respond({success:false,message:"Session invalid."},401);
 const db=createClient(url,secret("TUPS_SECRET_KEYS"),{auth:{persistSession:false,autoRefreshToken:false}});
-const {data:profile,error:profileError}=await db.from("user_profiles").select("id,role,active").eq("id",user.user.id).single();
+const {data:profile,error:profileError}=await db.from("user_profiles").select("id,role,active,school_id").eq("id",user.user.id).single();
 if(profileError||!profile||profile.active!==true||profile.role!=="teacher")return respond({success:false,message:"Active teacher account required."},403);
+const schoolId=profile.school_id;if(!schoolId)return respond({success:false,message:"A school teacher account is required."},403);
 const body=await req.json().catch(()=>({}));
 if(body.action==="list_exams"){
- const {data:exams,error}=await db.from("examinations").select("id,title,subject,class_id,status,created_at,total_marks").eq("created_by",user.user.id).order("created_at",{ascending:false}).limit(200);if(error)throw error;
+ const {data:exams,error}=await db.from("examinations").select("id,title,subject,class_id,status,created_at,total_marks").eq("created_by",user.user.id).eq("school_id",schoolId).order("created_at",{ascending:false}).limit(200);if(error)throw error;
  const ids=[...new Set((exams||[]).map((e:any)=>e.class_id).filter(Boolean))];let classMap=new Map();
- if(ids.length){const {data:classes,error:ce}=await db.from("classes").select("id,name,level").in("id",ids);if(ce)throw ce;classMap=new Map((classes||[]).map((c:any)=>[c.id,c]));}
+ if(ids.length){const {data:classes,error:ce}=await db.from("classes").select("id,name,level").eq("school_id",schoolId).in("id",ids);if(ce)throw ce;classMap=new Map((classes||[]).map((c:any)=>[c.id,c]));}
  return respond({success:true,examinations:(exams||[]).map((e:any)=>({...e,class_name:classMap.get(e.class_id)?.name||"—"}))});
 }
 if(body.action==="list_results"){
  const examId=body.exam_id;if(typeof examId!=="string")return respond({success:false,message:"Choose an examination."},400);
- const {data:exam,error:examError}=await db.from("examinations").select("id,title,subject,class_id,total_marks,created_by").eq("id",examId).eq("created_by",user.user.id).single();
+ const {data:exam,error:examError}=await db.from("examinations").select("id,title,subject,class_id,total_marks,created_by").eq("id",examId).eq("school_id",schoolId).eq("created_by",user.user.id).single();
  if(examError||!exam)return respond({success:false,message:"Examination not found or access denied."},404);
  const [sessions,students,classResult,questions]=await Promise.all([
-  db.from("exam_sessions").select("id,student_id,status,score,answered_count,attempt_number,started_at,submitted_at").eq("exam_id",examId).order("attempt_number",{ascending:false}).limit(5000),
-  db.from("students").select("id,full_name,admission_number,class_id").eq("class_id",exam.class_id).limit(1500),
-  db.from("classes").select("id,name,level").eq("id",exam.class_id).maybeSingle(),
+  db.from("exam_sessions").select("id,student_id,status,score,answered_count,attempt_number,started_at,submitted_at").eq("exam_id",examId).eq("school_id",schoolId).order("attempt_number",{ascending:false}).limit(5000),
+  db.from("students").select("id,full_name,admission_number,class_id").eq("class_id",exam.class_id).eq("school_id",schoolId).limit(1500),
+  db.from("classes").select("id,name,level").eq("id",exam.class_id).eq("school_id",schoolId).maybeSingle(),
   db.from("questions").select("id,question_text,options,correct_option_index,marks,display_order").eq("exam_id",examId).order("display_order",{ascending:true}).limit(1000)
  ]);
  if(sessions.error)throw sessions.error;if(students.error)throw students.error;if(classResult.error)throw classResult.error;if(questions.error)throw questions.error;
@@ -46,7 +47,7 @@ if(body.action==="list_results"){
  if(allSessions.length){
   answerRows=await fetchAllRows(
    ()=>db.from("answers").select("session_id,question_id,selected_option_index,is_correct,marks_awarded,saved_at")
-    .in("session_id",allSessions.map((s:any)=>s.id))
+    .eq("school_id",schoolId).in("session_id",allSessions.map((s:any)=>s.id))
     .order("session_id",{ascending:true}).order("question_id",{ascending:true})
   );
  }
