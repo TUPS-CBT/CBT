@@ -23,29 +23,30 @@ Deno.serve(async req=>{
   if(!token)return response({success:false,message:"Sign in required."},401);
   const {data:userData,error:userErr}=await auth.auth.getUser(token);if(userErr||!userData.user)return response({success:false,message:"Session invalid or expired."},401);
   const db=createClient(url,secret("TUPS_SECRET_KEYS"),{auth:{persistSession:false,autoRefreshToken:false}});
-  const {data:profile,error:profileErr}=await db.from("user_profiles").select("id,role,admin_level,active").eq("id",userData.user.id).single();
+  const {data:profile,error:profileErr}=await db.from("user_profiles").select("id,role,admin_level,active,school_id").eq("id",userData.user.id).single();
   if(profileErr||!profile||!profile.active||!(["admin","super_admin"].includes(profile.role)||["admin","super_admin"].includes(profile.admin_level)))return response({success:false,message:"Administrator access required."},403);
+  const schoolId=profile.school_id;if(!schoolId)return response({success:false,message:"Select a school context before viewing results."},403);
   const body=await req.json().catch(()=>({}));const action=body.action;
   if(action==="list_exams"){
-   const {data:exams,error}=await db.from("examinations").select("id,title,subject,class_id,status,created_at,results_released").order("created_at",{ascending:false}).limit(300);if(error)throw error;
+   const {data:exams,error}=await db.from("examinations").select("id,title,subject,class_id,status,created_at,results_released").eq("school_id",schoolId).order("created_at",{ascending:false}).limit(300);if(error)throw error;
    const classIds=[...new Set((exams||[]).map((x:any)=>x.class_id).filter(Boolean))];let classMap=new Map();
-   if(classIds.length){const {data:classes,error:ce}=await db.from("classes").select("id,name,level").in("id",classIds);if(ce)throw ce;classMap=new Map((classes||[]).map((c:any)=>[c.id,c]));}
+   if(classIds.length){const {data:classes,error:ce}=await db.from("classes").select("id,name,level").eq("school_id",schoolId).in("id",classIds);if(ce)throw ce;classMap=new Map((classes||[]).map((c:any)=>[c.id,c]));}
    return response({success:true,examinations:(exams||[]).map((e:any)=>({...e,class_name:classMap.get(e.class_id)?.name||"—"}))});
   }
   if(action==="set_results_release"){
    const examId=body.exam_id;const released=body.results_released;
    if(typeof examId!=="string"||typeof released!=="boolean")return response({success:false,message:"A valid examination and release setting are required."},400);
-   const {data:updated,error}=await db.from("examinations").update({results_released:released,updated_at:new Date().toISOString()}).eq("id",examId).select("id,results_released").single();
+   const {data:updated,error}=await db.from("examinations").update({results_released:released,updated_at:new Date().toISOString()}).eq("id",examId).eq("school_id",schoolId).select("id,results_released").single();
    if(error)throw error;
    return response({success:true,message:released?"Results released to students and parents.":"Results viewing has been locked.",examination:updated});
   }
   if(action==="list_results"){
    const examId=body.exam_id;if(typeof examId!=="string")return response({success:false,message:"Select an examination."},400);
-   const {data:exam,error:ee}=await db.from("examinations").select("id,title,subject,class_id,total_marks").eq("id",examId).single();if(ee)throw ee;
+   const {data:exam,error:ee}=await db.from("examinations").select("id,title,subject,class_id,total_marks").eq("id",examId).eq("school_id",schoolId).single();if(ee)throw ee;
    const [sessionResult,studentsResult,classResult,questionResult]=await Promise.all([
-    db.from("exam_sessions").select("id,student_id,status,score,answered_count,attempt_number,started_at,submitted_at").eq("exam_id",examId).order("attempt_number",{ascending:false}).limit(5000),
-    db.from("students").select("id,full_name,admission_number,class_id").eq("class_id",exam.class_id).limit(1500),
-    db.from("classes").select("id,name,level").eq("id",exam.class_id).maybeSingle(),
+    db.from("exam_sessions").select("id,student_id,status,score,answered_count,attempt_number,started_at,submitted_at").eq("exam_id",examId).eq("school_id",schoolId).order("attempt_number",{ascending:false}).limit(5000),
+    db.from("students").select("id,full_name,admission_number,class_id").eq("class_id",exam.class_id).eq("school_id",schoolId).limit(1500),
+    db.from("classes").select("id,name,level").eq("id",exam.class_id).eq("school_id",schoolId).maybeSingle(),
     db.from("questions").select("id,question_text,options,correct_option_index,marks,display_order").eq("exam_id",examId).order("display_order",{ascending:true}).limit(1000)
    ]);if(sessionResult.error)throw sessionResult.error;if(studentsResult.error)throw studentsResult.error;if(classResult.error)throw classResult.error;if(questionResult.error)throw questionResult.error;
    const students=new Map((studentsResult.data||[]).map((s:any)=>[s.id,s]));const className=classResult.data?.name||"—";
@@ -56,7 +57,7 @@ Deno.serve(async req=>{
    if(sessions.length){
     const fetched=await fetchAllRows(
      ()=>db.from("answers").select("session_id,question_id,selected_option_index,is_correct,marks_awarded,saved_at")
-       .in("session_id",sessions.map((s:any)=>s.id))
+       .eq("school_id",schoolId).in("session_id",sessions.map((s:any)=>s.id))
        .order("session_id",{ascending:true}).order("question_id",{ascending:true})
     );
     answerRows.push(...fetched);
