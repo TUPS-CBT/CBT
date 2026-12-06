@@ -16,10 +16,10 @@ async function fetchAllRows(queryFactory: () => any, pageSize = 1000): Promise<a
 
 Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{headers:cors});if(req.method!=="POST")return respond({success:false,message:"Method not allowed"},405);try{
 const url=Deno.env.get("SUPABASE_URL");if(!url)throw Error("Supabase URL missing");
-const auth=createClient(url,secret("SUPABASE_PUBLISHABLE_KEYS"),{auth:{persistSession:false,autoRefreshToken:false}});
+const auth=createClient(url,secret("TUPS_PUBLISHABLE_KEYS"),{auth:{persistSession:false,autoRefreshToken:false}});
 const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/,"");if(!token)return respond({success:false,message:"Sign in required."},401);
 const {data:user,error:userError}=await auth.auth.getUser(token);if(userError||!user.user)return respond({success:false,message:"Session invalid."},401);
-const db=createClient(url,secret("SUPABASE_SECRET_KEYS"),{auth:{persistSession:false,autoRefreshToken:false}});
+const db=createClient(url,secret("TUPS_SECRET_KEYS"),{auth:{persistSession:false,autoRefreshToken:false}});
 const {data:profile,error:profileError}=await db.from("user_profiles").select("id,role,active").eq("id",user.user.id).single();
 if(profileError||!profile||profile.active!==true||profile.role!=="teacher")return respond({success:false,message:"Active teacher account required."},403);
 const body=await req.json().catch(()=>({}));
