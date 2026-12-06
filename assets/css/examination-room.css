@@ -73,3 +73,8 @@
 /* Google Forms question image */
 .exam-question-image,.google-import-question-image{display:block;width:auto;max-width:100%;max-height:420px;height:auto;object-fit:contain;margin:14px 0 18px;border:1px solid #e2dfe1;border-radius:8px;background:#fff}
 .theory-question-card .exam-question-image{margin:12px 0 16px}
+
+.theory-answer-label{display:block;margin:18px 0 7px;color:#383238;font-size:12px;font-weight:800}
+.theory-answer-input{display:block;width:100%;min-height:130px;padding:13px 14px;border:1px solid #cfc9cd;border-radius:8px;background:#fff;color:#242024;font:inherit;font-size:14px;line-height:1.6;resize:vertical}
+.theory-answer-input:focus{outline:2px solid rgba(120,29,55,.18);border-color:#781d37}
+.theory-answer-status{display:block;margin-top:7px;color:#6e6870;font-size:11px;line-height:1.5}
