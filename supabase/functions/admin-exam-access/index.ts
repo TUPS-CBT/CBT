@@ -142,7 +142,7 @@ Deno.serve(async (req: Request) => {
     const { data: profile, error: profileError } =
       await adminClient
         .from("user_profiles")
-        .select("id, role, admin_level, active")
+        .select("id, role, admin_level, active, school_id")
         .eq("id", authData.user.id)
         .single();
 
@@ -150,7 +150,7 @@ Deno.serve(async (req: Request) => {
       profileError ||
       !profile ||
       profile.active !== true ||
-      !((["admin", "super_admin"].includes(profile.role)) || (["admin", "super_admin"].includes(profile.admin_level)))
+      !profile.school_id || !((profile.role === "admin") || (profile.admin_level === "admin"))
     ) {
       return jsonResponse({
         success: false,
@@ -190,18 +190,19 @@ Deno.serve(async (req: Request) => {
       salt,
     );
 
-    // Store the single global examination password.
+    // Store this school examination password.
     const { error: saveError } = await adminClient
       .from("exam_access_settings")
       .upsert({
         id: 1,
+        school_id: profile.school_id,
         password_hash: passwordHash,
         password_salt: toHex(salt),
         hash_iterations: ITERATIONS,
         updated_at: new Date().toISOString(),
         updated_by: authData.user.id,
       }, {
-        onConflict: "id",
+        onConflict: "school_id",
       });
 
     if (saveError) {
@@ -211,7 +212,7 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({
       success: true,
       message:
-        "The global examination password has been reset. It now applies to all examinations and subjects.",
+        "This school examination password has been reset. It applies only to this school examinations and subjects.",
     });
 
   } catch (error) {
