@@ -62,7 +62,7 @@ Deno.serve(async (req: Request) => {
     if (!teacher || teacher.active !== true || teacher.role !== "teacher" || !teacher.school_id) {
       return respond({ success: false, message: "An active school teacher account is required." }, 403);
     }
-    const { data: school, error: schoolError } = await db.from("schools").select("id,status").eq("id", teacher.school_id).maybeSingle();
+    const { data: school, error: schoolError } = await db.from("schools").select("id,status,google_form_owner_emails").eq("id", teacher.school_id).maybeSingle();
     if (schoolError) throw schoolError;
     if (!school || school.status !== "active") return respond({ success: false, message: "Your school workspace is unavailable or suspended." }, 403);
 
@@ -117,6 +117,16 @@ Deno.serve(async (req: Request) => {
     if (!bridgeResponse.ok || !bridgeData || bridgeData.success !== true) {
       const reason = typeof bridgeData?.message === "string" ? bridgeData.message : "The central Google Forms bridge could not read this Form.";
       return respond({ success: false, message: reason }, 502);
+    }
+    const approvedOwners = Array.isArray(school.google_form_owner_emails)
+      ? school.google_form_owner_emails.map((email: string) => String(email).trim().toLowerCase())
+      : [];
+    const actualOwner = typeof bridgeData.ownerEmail === "string" ? bridgeData.ownerEmail.trim().toLowerCase() : "";
+    if (!approvedOwners.length || !actualOwner || !approvedOwners.includes(actualOwner)) {
+      return respond({
+        success: false,
+        message: "This Google Form is not owned by an account approved for your school. Ask your school administrator to register the correct Form owner Gmail with TUPS."
+      }, 403);
     }
 
     const sourceQuestions = Array.isArray(bridgeData.questions) ? bridgeData.questions : [];
