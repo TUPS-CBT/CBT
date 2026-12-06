@@ -26,6 +26,9 @@
   let theoryQuestions = [];
   let phase = "mcq";
   let answers = new Map();
+  let theoryAnswers = new Map();
+  let theorySaveTimers = new Map();
+  let theorySaving = Promise.resolve();
   let currentIndex = 0;
   let deadlineMs = null;
   let serverOffsetMs = 0;
@@ -117,6 +120,47 @@
     });
   }
   function renderQuestion() {
+  function scheduleTheorySave(questionId, answerText) {
+    const existing = theorySaveTimers.get(questionId);
+    if (existing) clearTimeout(existing);
+    const status = document.getElementById(`theory-status-${questionId}`);
+    if (status) status.textContent = "Saving…";
+    const timer = setTimeout(() => {
+      theorySaveTimers.delete(questionId);
+      saveTheoryAnswer(questionId, answerText);
+    }, 650);
+    theorySaveTimers.set(questionId, timer);
+  }
+
+  function saveTheoryAnswer(questionId, answerText) {
+    const pending = theorySaveTimers.get(questionId);
+    if (pending) {
+      clearTimeout(pending);
+      theorySaveTimers.delete(questionId);
+    }
+    theorySaving = theorySaving.then(async () => {
+      const result = await api("save_theory_answer", {question_id:questionId, answer_text:answerText});
+      const status = document.getElementById(`theory-status-${questionId}`);
+      if (status) status.textContent = answerText.trim() ? "Response saved." : "No response entered.";
+      return result;
+    }).catch((error) => {
+      const status = document.getElementById(`theory-status-${questionId}`);
+      if (status) status.textContent = error.message || "Response could not be saved. Please try again.";
+      showSave(error.message || "A theory response could not be saved.", "error");
+    });
+    return theorySaving;
+  }
+
+  async function flushTheorySaves() {
+    const pending = [...theorySaveTimers.keys()];
+    for (const questionId of pending) {
+      const field = document.getElementById(`theory-answer-${questionId}`);
+      await saveTheoryAnswer(questionId, field ? field.value : (theoryAnswers.get(questionId) || ""));
+    }
+    await theorySaving;
+  }
+
+
     const layout = document.querySelector(".exam-layout");
     if (phase === "theory") {
       layout.hidden = true;
@@ -132,7 +176,7 @@
         const label = document.createElement("span");
         label.textContent = `THEORY QUESTION ${i + 1}`;
         const note = document.createElement("span");
-        note.textContent = "Answer on paper";
+        note.textContent = "Written response · Not auto-marked";
         top.append(label, note);
         const heading = document.createElement("h3");
         heading.textContent = q.question_text || "Question text unavailable.";
@@ -144,13 +188,32 @@
           image.loading = "lazy";
           article.appendChild(image);
         }
-        const instruction = document.createElement("p");
-        instruction.textContent = "Write your answer on the examination paper. No answer is required in the CBT.";
-        article.append(top, heading, instruction);
+        const instruction = document.createElement("label");
+        instruction.className = "theory-answer-label";
+        instruction.textContent = "Your answer (optional)";
+        instruction.htmlFor = `theory-answer-${q.id}`;
+        const textarea = document.createElement("textarea");
+        textarea.id = `theory-answer-${q.id}`;
+        textarea.className = "theory-answer-input";
+        textarea.rows = 5;
+        textarea.maxLength = 10000;
+        textarea.placeholder = "Type your answer here…";
+        textarea.value = theoryAnswers.get(q.id) || "";
+        textarea.setAttribute("aria-label", `Answer to theory question ${i + 1}`);
+        textarea.addEventListener("input", () => {
+          theoryAnswers.set(q.id, textarea.value);
+          scheduleTheorySave(q.id, textarea.value);
+        });
+        textarea.addEventListener("blur", () => saveTheoryAnswer(q.id, textarea.value));
+        const status = document.createElement("small");
+        status.className = "theory-answer-status";
+        status.id = `theory-status-${q.id}`;
+        status.textContent = textarea.value ? "Previously saved response loaded." : "Your response will save automatically.";
+        article.append(top, heading, instruction, textarea, status);
         ui.theoryList.appendChild(article);
       });
       ui.submit.disabled = false;
-      showSave("All objective MCQs are complete. Answer the theory questions on paper, then submit your examination.");
+      showSave("All objective MCQs are complete. Enter any theory responses you wish to provide, then submit your examination.");
       updateProgress();
       return;
     }
@@ -305,6 +368,7 @@
     ui.cancel.disabled = true;
     try {
       await saving;
+      await flushTheorySaves();
       const data = await api("submit", {automatic:isAutomatic});
       finished = true;
       clearInterval(timerHandle);
@@ -345,7 +409,7 @@
       return;
     }
     ui.dialogMessage.textContent = theoryQuestions.length
-      ? "Have you completed writing all the theory answers on your examination paper? Once submitted, you cannot return to this examination."
+      ? "Have you completed writing all the theory answers in the answer boxes? Once submitted, you cannot return to this examination."
       : "You have answered all objective questions. Once submitted, you cannot change your answers.";
     ui.dialog.hidden = false;
     ui.confirm.disabled = false;
@@ -381,6 +445,7 @@
       (data.answers || []).forEach((answer) => {
         const question = questions.find(q => q.id === answer.question_id);
         if (question && Array.isArray(question.options) && question.options.length > 1 && Number.isInteger(answer.selected_option_index)) answers.set(answer.question_id, answer.selected_option_index);
+        if (question && Array.isArray(question.options) && question.options.length === 1 && typeof answer.answer_text === "string") theoryAnswers.set(answer.question_id, answer.answer_text);
       });
       const preferred = data.session.current_question_id;
       const savedIndex = objectiveQuestions.findIndex(q => q.id === preferred);
