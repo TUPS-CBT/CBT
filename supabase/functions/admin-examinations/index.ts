@@ -134,11 +134,16 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const action = body.action;
-
-    // =========================================================
-    // ACTION 1: LIST EXAMINATIONS
-    const schoolId = profile.school_id;
-    if (!schoolId) return jsonResponse({ success: false, message: "Select a school context before managing school examinations." }, 403);
+    const isPlatformSuperAdmin = profile.role === "super_admin" && profile.school_id === null;
+    const isSchoolAdmin = !!profile.school_id && (profile.role === "admin" || profile.admin_level === "admin");
+    if (!isPlatformSuperAdmin && !isSchoolAdmin) return jsonResponse({ success: false, message: "School administrator access is required." }, 403);
+    const requestedSchoolId = typeof body.school_id === "string" ? body.school_id.trim() : "";
+    if (profile.school_id && requestedSchoolId && requestedSchoolId !== profile.school_id) return jsonResponse({ success: false, message: "You cannot access another school's examinations." }, 403);
+    const schoolId = profile.school_id || (isPlatformSuperAdmin ? requestedSchoolId : "");
+    if (!schoolId) return jsonResponse({ success: false, message: "Select a school context before managing school examinations." }, 400);
+    const { data: school, error: schoolError } = await db.from("schools").select("id,status").eq("id", schoolId).maybeSingle();
+    if (schoolError) throw schoolError;
+    if (!school || school.status !== "active") return jsonResponse({ success: false, message: "The selected school is unavailable or suspended." }, 403);
 
     // =========================================================
 
