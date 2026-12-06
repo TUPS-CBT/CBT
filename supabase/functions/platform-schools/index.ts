@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
         : clean(body.google_form_owner_emails).split(",");
       const ownerEmails = [...new Set(rawOwners.map((value: unknown) => clean(value).toLowerCase()).filter(Boolean))];
 
-      if (!ownerEmails.length || ownerEmails.some((email: string) => !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) {
+      if (!ownerEmails.length || ownerEmails.some((email: string) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
         return response({ success: false, message: "Enter at least one valid Gmail address that owns this school's Google Forms." }, 400);
       }
       if (name.length < 2 || name.length > 160) return response({ success: false, message: "Enter a school name between 2 and 160 characters." }, 400);
@@ -110,7 +110,7 @@ Deno.serve(async (req: Request) => {
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(schoolId)) {
         return response({ success: false, message: "A valid school is required." }, 400);
       }
-      if (!ownerEmails.length || ownerEmails.some((email: string) => !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) {
+      if (!ownerEmails.length || ownerEmails.some((email: string) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
         return response({ success: false, message: "Enter at least one valid Gmail address that owns this school's Google Forms." }, 400);
       }
       const { data: updated, error } = await db.from("schools")
