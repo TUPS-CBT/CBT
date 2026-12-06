@@ -64,6 +64,9 @@ Deno.serve(async (req: Request) => {
     if (!teacher || teacher.active !== true || teacher.role !== "teacher" || !teacher.school_id) {
       return respond({ success: false, message: "An active school teacher account is required." }, 403);
     }
+    const { data: school, error: schoolError } = await db.from("schools").select("id,status").eq("id", teacher.school_id).maybeSingle();
+    if (schoolError) throw schoolError;
+    if (!school || school.status !== "active") return respond({ success: false, message: "Your school workspace is unavailable or suspended." }, 403);
 
     const body = await req.json().catch(() => ({}));
     const examId = typeof body.exam_id === "string" ? body.exam_id.trim() : "";
