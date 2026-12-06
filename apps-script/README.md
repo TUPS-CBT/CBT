@@ -23,7 +23,7 @@ This is the TUPS-specific Google Apps Script source. It must be installed in a *
 2. Create a **new standalone Apps Script project** for TUPS CBT.
 3. Copy the complete contents of TUPS_CBT_Google_Forms_Bridge.gs into the script editor.
 4. Open Project Settings and enable **Show "appsscript.json" manifest file in editor**. Replace the manifest with the contents of appsscript.json.
-5. In the Apps Script project's associated Google Cloud project, enable the **Google Forms API**. The bridge uses the Forms API to read question-level image metadata and temporary image content URIs.
+5. In the Apps Script project's associated Google Cloud project, enable the **Google Forms API** and **Google Drive API**. The bridge uses Forms API to read question-level image metadata and Drive API to verify the Form owner email before a school can import it.
 6. In Apps Script **Project Settings → Script Properties**, add:
 
 | Property | Value |
@@ -52,10 +52,10 @@ Do not reuse any LBIS secret or deployment URL.
 
 ## School onboarding and Forms sharing
 
-1. TUPS Super Admin creates a school and its unique School Code in the TUPS platform.
+1. TUPS Super Admin creates a school, its unique School Code, and the approved Google Form owner Gmail address(es) in the TUPS platform. These owner addresses are checked against Google Drive metadata during every import.
 2. TUPS Super Admin creates the first School Admin account for that school.
 3. The school shares each exam Google Form with tupstechnologies@gmail.com as **Editor**.
-4. Teachers use their own TUPS CBT accounts, enter their School Code, and import the shared Form.
+4. Teachers use their own TUPS CBT accounts, enter their School Code, and import the shared Form. The Form owner email must match one of the Gmail addresses registered for that school.
 5. The school keeps ownership of its Form and its Google account. It never receives the central TUPS account password or TUPS Supabase service-role key.
 
 ## Supported extraction rules
