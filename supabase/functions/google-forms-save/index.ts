@@ -156,7 +156,7 @@ Deno.serve(async (req: Request) => {
         marks: isTheory ? 0 : (Number.isFinite(points) && points >= 0 ? points : 1),
         display_order: questions.length + 1,
         question_type: "mcq_single",
-        is_required: isTheory ? false : source.required === true,
+        is_required: isTheory ? false : true,
       });
     }
 
