@@ -117,7 +117,7 @@ async function loadExaminations() {
   const tbody = $("teacher-exams-body");
   const summary = $("teacher-exams-summary");
   if (!tbody) return;
-  tbody.innerHTML = '<tr><td colspan="8" class="teacher-table-empty">Loading your examinations…</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="11" class="teacher-table-empty">Loading your examinations…</td></tr>';
   if (summary) summary.textContent = "";
   try {
     const result = await callTeacherService({ action: "list_teacher_examinations" });
@@ -125,26 +125,33 @@ async function loadExaminations() {
     $("teacher-exam-count").textContent = String(result.total ?? exams.length);
 
     if (!exams.length) {
-      tbody.innerHTML = '<tr><td colspan="8" class="teacher-table-empty">You have not created any examinations yet. Use Create Examination to get started.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="11" class="teacher-table-empty">You have not created any examinations yet. Use Create Examination to get started.</td></tr>';
     } else {
       tbody.innerHTML = exams.map(exam => {
         const className = exam.class ? (exam.class.name + (exam.class.level ? " (" + exam.class.level + ")" : "")) : "Class unavailable";
         const status = String(exam.status || "draft").toLowerCase();
+        const questionCount = Number(exam.extracted_question_count || 0);
+        const unsupportedCount = Number(exam.unsupported_question_count || 0);
+        const entryLabel = exam.accepts_new_candidates === true ? "Open to candidates" : status === "completed" ? "Closed" : "Awaiting administrator";
+        const entryClass = exam.accepts_new_candidates === true ? "active" : "draft";
         return '<tr>' +
           '<td><strong>' + escapeHtml(exam.title) + '</strong></td>' +
           '<td>' + escapeHtml(exam.subject) + '</td>' +
           '<td>' + escapeHtml(className) + '</td>' +
-          '<td>' + escapeHtml(exam.duration_minutes) + ' mins</td>' +
-          '<td>' + escapeHtml(exam.extracted_question_count ?? 0) + '</td>' +
+          '<td>' + escapeHtml(Number(exam.duration_minutes) === 0 ? 'Untimed' : exam.duration_minutes + ' mins') + '</td>' +
+          '<td>' + escapeHtml(questionCount) + '</td>' +
+          '<td>' + escapeHtml(unsupportedCount) + '</td>' +
           '<td><span class="teacher-status-pill ' + escapeHtml(status) + '">' + escapeHtml(status.replace(/_/g, " ")) + '</span></td>' +
+          '<td><span class="teacher-status-pill ' + entryClass + '">' + escapeHtml(entryLabel) + '</span></td>' +
+          '<td>' + escapeHtml(Number(exam.total_marks || 0)) + '</td>' +
           '<td>' + escapeHtml(formatDate(exam.created_at)) + '</td>' +
           '<td><button type="button" class="teacher-delete-exam-button" data-delete-exam="' + escapeHtml(exam.id) + '" data-exam-title="' + escapeHtml(exam.title) + '">Delete</button></td>' +
           '</tr>';
       }).join("");
     }
-    if (summary) summary.textContent = exams.length + " examination(s) found. The list is limited to your own examinations.";
+    if (summary) summary.textContent = exams.length + " examination(s) found. Only your own examinations are shown. Candidate entry is controlled by your school administrator.";
   } catch (error) {
-    tbody.innerHTML = '<tr><td colspan="8" class="teacher-table-empty error">' + escapeHtml(error.message) + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" class="teacher-table-empty error">' + escapeHtml(error.message) + '</td></tr>';
     $("teacher-exam-count").textContent = "—";
   }
 }
@@ -254,7 +261,7 @@ const TEACHER_RESULTS_URL="https://lbeogliqawtqigipwjuh.supabase.co/functions/v1
 let teacherResultRows=[];
 async function callTeacherResults(payload){const {data:s,error}=await window.supabaseClient.auth.getSession();if(error||!s?.session?.access_token)throw Error("Your session has expired. Sign in again.");const response=await fetch(TEACHER_RESULTS_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":window.TUPS_SUPABASE_PUBLISHABLE_KEY||"sb_publishable_04oCQYdqSglFJLnMIHaNHQ_ENKeZyii","Authorization":"Bearer "+s.session.access_token},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw Error(data.message||"Results could not be loaded.");return data;}
 function teacherScore(v){return v==null?"—":Number(v).toLocaleString(undefined,{maximumFractionDigits:2});}
-function teacherResultsEmpty(text){const b=$("teacher-results-body");b.innerHTML='<tr><td colspan="8" class="teacher-table-empty"></td></tr>';b.querySelector("td").textContent=text;}
+function teacherResultsEmpty(text){const b=$("teacher-results-body");b.innerHTML='<tr><td colspan="11" class="teacher-table-empty"></td></tr>';b.querySelector("td").textContent=text;}
 async function loadTeacherResultsExams(){const select=$("teacher-results-exam"),previous=select.value;$("teacher-results-refresh").disabled=true;try{const data=await callTeacherResults({action:"list_exams"});select.replaceChildren(new Option("Select examination",""));(data.examinations||[]).forEach(e=>select.add(new Option([e.title,e.subject,e.class_name].filter(Boolean).join(" • "),e.id)));if((data.examinations||[]).some(e=>e.id===previous))select.value=previous;if(select.value)await loadTeacherResultRows(select.value);else teacherResultsEmpty("Select one of your examinations.");}catch(e){teacherResultsEmpty(e.message);say(e.message);}finally{$("teacher-results-refresh").disabled=false;}}
 async function loadTeacherResultRows(id){if(!id)return;teacherResultsEmpty("Loading results…");try{const d=await callTeacherResults({action:"list_results",exam_id:id});teacherResultRows=d.results||[];renderTeacherResults();}catch(e){teacherResultRows=[];teacherResultsEmpty(e.message);say(e.message);}}
 function renderTeacherResults(){const q=$("teacher-results-search").value.trim().toLowerCase(),mode=$("teacher-results-attempts").value;let rows=teacherResultRows.filter(r=>!q||[r.student?.full_name,r.student?.admission_number].some(v=>String(v||"").toLowerCase().includes(q)));if(mode==="latest")rows=rows.filter(r=>r.is_latest);const submitted=rows.filter(r=>r.status==="submitted"),scores=submitted.map(r=>Number(r.score||0));$("teacher-results-total").textContent=String(rows.length);$("teacher-results-submitted").textContent=String(submitted.length);$("teacher-results-average").textContent=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):"—";$("teacher-results-highest").textContent=scores.length?Math.max(...scores).toLocaleString(undefined,{maximumFractionDigits:2}):"—";$("teacher-results-summary").textContent=rows.length+" result record(s) shown";const body=$("teacher-results-body");body.replaceChildren();if(!rows.length){teacherResultsEmpty(teacherResultRows.length?"No search matches.":"No attempts recorded.");return;}rows.forEach(r=>{const tr=document.createElement("tr");[r.student?.full_name||"—",r.student?.admission_number||"—",r.class_name||"—","Attempt "+r.attempt_number,teacherScore(r.score),r.status,r.submitted_at?new Date(r.submitted_at).toLocaleString():"—"].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===5){const p=document.createElement("span");p.className="teacher-status-pill "+v;p.textContent=String(v).replace(/_/g," ");td.replaceChildren(p);}tr.appendChild(td);});const td=document.createElement("td"),btn=document.createElement("button");btn.type="button";btn.className="teacher-secondary-button";btn.textContent="View";btn.addEventListener("click",()=>showTeacherResult(r));td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);});}
