@@ -76,7 +76,7 @@ Deno.serve(async (req: Request) => {
     if (!examId || !formId) return respond({ success: false, message: "Choose an examination and provide a valid Google Form link or Form ID." }, 400);
 
     const { data: exam, error: examError } = await db.from("examinations")
-      .select("id, title, school_id, created_by, status")
+      .select("id, title, school_id, created_by, status, accepts_new_candidates")
       .eq("id", examId)
       .eq("school_id", teacher.school_id)
       .eq("created_by", teacher.id)
@@ -84,8 +84,18 @@ Deno.serve(async (req: Request) => {
 
     if (examError) throw examError;
     if (!exam) return respond({ success: false, message: "Examination not found or it does not belong to your school and teacher account." }, 404);
-    if (["completed", "cancelled"].includes(String(exam.status))) {
-      return respond({ success: false, message: "Questions cannot be re-extracted into a completed or cancelled examination." }, 409);
+    if (!["ready", "draft"].includes(String(exam.status)) || exam.accepts_new_candidates === true) {
+      return respond({ success: false, message: "This examination is not in a closed preparation state. Close candidate entry before extracting or previewing questions." }, 409);
+    }
+
+    const { count: attemptCount, error: attemptError } = await db.from("exam_sessions")
+      .select("id", { count: "exact", head: true })
+      .eq("exam_id", exam.id)
+      .eq("school_id", teacher.school_id);
+
+    if (attemptError) throw attemptError;
+    if ((attemptCount || 0) > 0) {
+      return respond({ success: false, message: "Questions and question images cannot be re-extracted after a candidate has started this examination. Existing attempts and results are protected." }, 409);
     }
 
     const bridgeUrl = (Deno.env.get("TUPS_FORMS_BRIDGE_URL") || "").trim();
