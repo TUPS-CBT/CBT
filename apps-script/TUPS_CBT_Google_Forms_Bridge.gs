@@ -942,6 +942,63 @@ function markQueueJobFailed(job, errorMessage) {
 
 
 /**
+ * Revalidate the current school and Google Form owner immediately before
+ * sending a queued candidate response. This deliberately reads the live
+ * school allowlist instead of trusting the extraction-time snapshot.
+ */
+function verifyQueuedFormOwner(formId, schoolId) {
+  if (!/^[0-9a-f-]{36}$/i.test(String(schoolId || ""))) {
+    throw new Error("ADMIN_REVIEW: The queued submission has no valid school ID.");
+  }
+
+  const config = getQueueWorkerConfig();
+  const endpoint = config.url +
+    "/rest/v1/schools?id=eq." + encodeURIComponent(schoolId) +
+    "&select=id,status,google_form_owner_emails";
+
+  const response = UrlFetchApp.fetch(endpoint, {
+    method: "get",
+    headers: {
+      apikey: config.serviceKey,
+      Authorization: "Bearer " + config.serviceKey,
+      Accept: "application/json"
+    },
+    muteHttpExceptions: true
+  });
+
+  const statusCode = response.getResponseCode();
+  const responseText = response.getContentText();
+  if (statusCode < 200 || statusCode >= 300) {
+    throw new Error("Unable to revalidate the school's Google Form owner approval (HTTP " + statusCode + ").");
+  }
+
+  let rows;
+  try {
+    rows = JSON.parse(responseText || "[]");
+  } catch (error) {
+    throw new Error("Supabase returned an unreadable school approval record.");
+  }
+
+  if (!Array.isArray(rows) || rows.length !== 1 || rows[0].status !== "active") {
+    throw new Error("ADMIN_REVIEW: The school is unavailable or suspended. The queued Form response was not submitted.");
+  }
+
+  const approvedOwners = Array.isArray(rows[0].google_form_owner_emails)
+    ? rows[0].google_form_owner_emails.map(function(email) {
+        return String(email || "").trim().toLowerCase();
+      }).filter(Boolean)
+    : [];
+
+  const actualOwner = getGoogleFormOwnerEmail(formId);
+  if (!approvedOwners.length || approvedOwners.indexOf(actualOwner) === -1) {
+    throw new Error("ADMIN_REVIEW: This Google Form owner is no longer approved for the school. The queued response was not submitted.");
+  }
+
+  return actualOwner;
+}
+
+
+/**
  * 12. PROCESS ONE QUEUE JOB
  */
 function processFormsQueueJob(job) {
@@ -969,6 +1026,10 @@ function processFormsQueueJob(job) {
     }
 
     const form = openFormByReference(payload.formId);
+
+    // Recheck the current school status and Form owner allowlist at submission
+    // time. A Form that was approved at extraction can later be reassigned.
+    verifyQueuedFormOwner(form.getId(), payload.schoolId);
 
     getIdentityTextItems(form);
 
@@ -1056,44 +1117,47 @@ function processFormsQueueJob(job) {
  * 13. SCHEDULED QUEUE WORKER
  */
 function runFormsQueueWorker() {
-  getQueueWorkerConfig();
-
-  const jobs = callSupabaseQueueRpc(
-    CBT_QUEUE_CONFIG.CLAIM_RPC,
-    {
-      p_lease_minutes: CBT_QUEUE_CONFIG.LEASE_MINUTES
-    }
-  );
-
-  // Log a safe claim-response summary without candidate names or answer payloads.
-  Logger.log("QUEUE CLAIM RPC RESPONSE SUMMARY: " + JSON.stringify(
-    Array.isArray(jobs)
-      ? jobs.map(function(job) {
-          return {
-            id: job && job.id,
-            status: job && job.status,
-            attempt_count: job && job.attempt_count
-          };
-        })
-      : {
-          responseType: typeof jobs,
-          responseValue: jobs
-        }
-  ));
-
-
-  if (!Array.isArray(jobs) || jobs.length === 0) {
-    Logger.log("No Google Forms submissions are waiting (claim RPC returned no jobs).");
+  // Prevent overlapping scheduled executions. UserLock is separate from the
+  // ScriptLock used by submitCandidateAnswers for Google Forms idempotency.
+  const workerLock = LockService.getUserLock();
+  if (!workerLock.tryLock(1000)) {
+    Logger.log("A TUPS Forms queue worker is already running; this trigger will exit.");
     return;
   }
 
-  const job = jobs[0];
+  const startedAt = Date.now();
+  const maxRunMs = 4 * 60 * 1000; // Stay safely inside the five-minute queue lease.
+  let processed = 0;
 
-  Logger.log(
-    "Processing Google Forms queue job: " + job.id
-  );
+  try {
+    getQueueWorkerConfig();
 
-  processFormsQueueJob(job);
+    while (Date.now() - startedAt < maxRunMs) {
+      const jobs = callSupabaseQueueRpc(
+        CBT_QUEUE_CONFIG.CLAIM_RPC,
+        {
+          p_lease_minutes: CBT_QUEUE_CONFIG.LEASE_MINUTES
+        }
+      );
+
+      if (!Array.isArray(jobs) || jobs.length === 0) {
+        if (processed === 0) {
+          Logger.log("No Google Forms submissions are waiting (claim RPC returned no jobs).");
+        }
+        break;
+      }
+
+      // The database routine atomically claims one job per call.
+      const job = jobs[0];
+      Logger.log("Processing Google Forms queue job: " + job.id);
+      processFormsQueueJob(job);
+      processed++;
+    }
+
+    Logger.log("TUPS Forms queue worker finished. Jobs processed: " + processed);
+  } finally {
+    workerLock.releaseLock();
+  }
 }
 
 
