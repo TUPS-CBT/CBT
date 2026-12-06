@@ -11,11 +11,20 @@ function showPanel(name){
  const pp=["platform-overview","school-management","school-administrators","platform-staff"],pa=context?.profile?.role==="super_admin"&&!context.profile.school_id;
  if(pp.includes(name)&&!pa){setNotice("Only the TUPS platform Super Admin can open this section.");return;}
  if(pa&&!pp.includes(name)&&!activeSchoolId){setNotice("Open a school workspace before managing school resources.");return;}
- document.querySelectorAll(".panel-view").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));document.querySelectorAll(".nav-button").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));
+ document.querySelectorAll(".panel-view").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));
+ document.querySelectorAll(".nav-button").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));
  const active=document.querySelector('[data-panel="'+name+'"]');$("page-title").textContent=active?active.textContent.trim():(name==="platform-overview"?"Platform Overview":"Dashboard");setNotice("");
  if(name==="platform-overview")loadPlatformOverview();if(name==="school-management")loadSchools();if(name==="school-administrators")loadSchoolAdministrators();if(name==="platform-staff")loadPlatformStaff();
  if(name==="add-class")loadClasses();if(name==="add-student")loadStudentClasses();if(name==="manage-students")loadManageStudents();if(name==="teachers")loadTeachers();if(name==="live-candidates")loadLiveCandidates();if(name==="examinations")loadExamManagement();if(name==="results")loadResultsExams();
+ if(name==="add-class")loadClasses();
+ if(name==="add-student")loadStudentClasses();
+ if(name==="manage-students")loadManageStudents();
+ if(name==="teachers")loadTeachers();
+ if(name==="live-candidates")loadLiveCandidates();
+ if(name==="examinations")loadExamManagement();
+ if(name==="results")loadResultsExams();
 }
+document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>showPanel(b.dataset.panel)));
 async function session(){
  if(!window.supabaseClient){setNotice("Secure connection unavailable. Reload this page.");return null;}
  const timeout=(promise,ms,message)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(message)),ms))]);
@@ -108,7 +117,7 @@ async function loadSchools(){
   if(error)throw error;
   if(!data?.success)throw new Error(data?.message||"Schools could not be loaded.");
   registeredSchools=data.schools||[];
-   fillSchoolAdminOptions();
+   populateSchoolAdminSelect();
   if(selector){
    const previous=activeSchoolId||sessionStorage.getItem("tups_active_school_id")||"";
    selector.replaceChildren(new Option("Select school workspace",""));
@@ -184,6 +193,20 @@ $("create-school-admin-form")?.addEventListener("submit",async event=>{
  finally{button.disabled=false;button.textContent="Create School Admin Account";}
 });
 $("active-school-selector")?.addEventListener("change",event=>{if(event.target.value){selectSchoolWorkspace(event.target.value);setPlatformMode(false);}else{activeSchoolId=null;sessionStorage.removeItem("tups_active_school_id");setPlatformMode(true);showPanel("platform-overview");}});
+
+const examBody=$("exam-table-body");
+function renderExamRows(rows){
+ examBody.replaceChildren();
+ if(!Array.isArray(rows)||rows.length===0){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="table-empty";td.textContent="No examinations are currently available.";tr.appendChild(td);examBody.appendChild(tr);return;}
+ rows.forEach(exam=>{
+  const tr=document.createElement("tr"),subject=document.createElement("td"),klass=document.createElement("td"),controls=document.createElement("td"),status=document.createElement("td"),count=document.createElement("td");
+  subject.textContent=exam.subject||exam.title||"—";klass.textContent=exam.class_name||exam.class_label||"—";
+  const accepting=exam.accepts_new_candidates===true,canStart=["ready","active","completed"].includes(String(exam.status||"").toLowerCase());
+  const wrap=document.createElement("div");wrap.className="exam-controls";const action=document.createElement("button");action.type="button";action.className="exam-action "+(accepting?"close":"start");action.textContent=accepting?"Close to New Candidates":"Start Exam";action.disabled=!canStart;action.addEventListener("click",()=>setExamEntry(exam.id,!accepting,action));wrap.appendChild(action);controls.appendChild(wrap);
+  const pill=document.createElement("span");pill.className="exam-status "+String(exam.status||"draft").toLowerCase();pill.textContent=String(exam.status||"draft").replaceAll("_"," ");status.appendChild(pill);
+  count.textContent=Number(exam.candidate_count??exam.candidates_count??0).toLocaleString();
+  [subject,klass,controls,status,count].forEach(td=>tr.appendChild(td));examBody.appendChild(tr);
+ });
 }
 async function loadExaminations(){
  if(!context)return;const btn=$("refresh-examinations");btn.disabled=true;btn.textContent="Refreshing…";
