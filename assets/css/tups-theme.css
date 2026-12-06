@@ -480,3 +480,116 @@ body.exam-room-page{
   background-color:var(--tups-canvas)!important;
 }
 body.teacher-body .teacher-panel{background:transparent!important}
+
+
+/* Contrast correction: text on white dashboard surfaces must remain dark.
+   This is shared by the Platform, Admin, Teacher, Staff and Student portals. */
+body.admin-body .platform-hero,
+body.admin-body .platform-stat-grid .stat-card,
+body.admin-body .platform-action-card,
+body.admin-body .table-card,
+body.admin-body .form-card,
+body.admin-body .stat-card,
+body.admin-body .security-note,
+body.admin-body .shortcut-card,
+body.teacher-body .teacher-welcome,
+body.teacher-body .teacher-info-card,
+body.teacher-body .teacher-action-card,
+body.teacher-body .teacher-table-card,
+body.teacher-body .teacher-form-card,
+body.teacher-body .teacher-google-card,
+body.teacher-body .teacher-results-filter-card,
+body.teacher-body .teacher-results-stat-grid article,
+body.dashboard-body .profile-strip,
+body.dashboard-body .workspace-card,
+body.student-dashboard-page .student-welcome,
+body.student-dashboard-page .summary-card,
+body.student-dashboard-page .examinations-section,
+body.student-dashboard-page .exam-card,
+body.student-dashboard-page .student-results-section,
+body.student-dashboard-page .student-result-card,
+body.exam-room-page .exam-panel,
+body.exam-room-page .exam-heading,
+body.exam-room-page .question-panel,
+body.exam-room-page .navigator-panel,
+body.exam-room-page .theory-stage,
+body.exam-room-page .theory-question-card {
+  color: #17212b !important;
+}
+body.admin-body .platform-hero h1,
+body.admin-body .platform-hero h2,
+body.admin-body .platform-hero h3,
+body.admin-body .platform-hero p,
+body.admin-body .platform-hero .eyebrow,
+body.admin-body .platform-stat-grid .stat-card span,
+body.admin-body .platform-stat-grid .stat-card strong,
+body.admin-body .platform-stat-grid .stat-card small,
+body.admin-body .platform-action-card strong,
+body.admin-body .platform-action-card small,
+body.admin-body .platform-action-card b,
+body.admin-body .platform-action-card > span,
+body.admin-body .content-area .welcome-row h1,
+body.admin-body .content-area .welcome-row h2,
+body.admin-body .content-area .welcome-row h2 span,
+body.admin-body .content-area .welcome-row p,
+body.teacher-body .teacher-welcome h1,
+body.teacher-body .teacher-welcome h2,
+body.teacher-body .teacher-welcome p,
+body.teacher-body .teacher-info-card h1,
+body.teacher-body .teacher-info-card h2,
+body.teacher-body .teacher-info-card h3,
+body.teacher-body .teacher-info-card p,
+body.teacher-body .teacher-action-card h1,
+body.teacher-body .teacher-action-card h2,
+body.teacher-body .teacher-action-card h3,
+body.teacher-body .teacher-action-card p,
+body.teacher-body .teacher-form-card h1,
+body.teacher-body .teacher-form-card h2,
+body.teacher-body .teacher-form-card h3,
+body.teacher-body .teacher-form-card p,
+body.dashboard-body .profile-strip *,
+body.dashboard-body .workspace-card h1,
+body.dashboard-body .workspace-card h2,
+body.dashboard-body .workspace-card h3,
+body.dashboard-body .workspace-card p,
+body.student-dashboard-page .student-welcome h1,
+body.student-dashboard-page .student-welcome h2,
+body.student-dashboard-page .student-welcome p,
+body.student-dashboard-page .summary-card span,
+body.student-dashboard-page .summary-card strong,
+body.student-dashboard-page .examinations-section h1,
+body.student-dashboard-page .examinations-section h2,
+body.student-dashboard-page .exam-card h1,
+body.student-dashboard-page .exam-card h2,
+body.student-dashboard-page .exam-card p,
+body.student-dashboard-page .student-results-section h1,
+body.student-dashboard-page .student-results-section h2,
+body.exam-room-page .exam-panel h1,
+body.exam-room-page .exam-panel h2,
+body.exam-room-page .exam-panel h3,
+body.exam-room-page .exam-panel p,
+body.exam-room-page .exam-heading h1,
+body.exam-room-page .exam-heading h2,
+body.exam-room-page .question-panel h1,
+body.exam-room-page .question-panel h2,
+body.exam-room-page .question-panel p {
+  color: #17212b !important;
+  -webkit-text-fill-color: #17212b !important;
+}
+/* The admin welcome strip is a white information surface, so use dark text. */
+body.admin-body #admin-layout .content-area > .welcome-row {
+  background: #ffffff !important;
+  color: #17212b !important;
+  border: 1px solid #dce5eb;
+  border-left: 4px solid #03cdff;
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: var(--tups-card-shadow);
+}
+body.admin-body #admin-layout .content-area > .welcome-row .eyebrow,
+body.admin-body #admin-layout .content-area > .welcome-row h2,
+body.admin-body #admin-layout .content-area > .welcome-row h2 span,
+body.admin-body #admin-layout .content-area > .welcome-row p:not(.eyebrow) {
+  color: #17212b !important;
+  -webkit-text-fill-color: #17212b !important;
+}
