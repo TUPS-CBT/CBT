@@ -698,3 +698,100 @@ body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashb
     padding:28px 22px;
   }
 }
+
+/* TUPS Platform Control Centre — final layout refinement */
+body.admin-body .platform-hero{
+  align-items:center;
+  padding:30px 32px;
+  border:1px solid #173b56;
+  border-left:5px solid var(--tups-cyan);
+  background:linear-gradient(115deg,#02071a 0%,#081a35 68%,#0a2c43 100%);
+  box-shadow:0 14px 34px rgba(2,7,26,.16);
+}
+body.admin-body .platform-hero h2,
+body.admin-body .platform-hero p:not(.eyebrow){
+  color:#f4fbff!important;
+  -webkit-text-fill-color:#f4fbff!important;
+}
+body.admin-body .platform-hero .eyebrow{
+  color:#70e5ff!important;
+  letter-spacing:1.7px;
+}
+body.admin-body .platform-status-pill{
+  border-color:rgba(3,205,255,.55);
+  background:rgba(3,205,255,.12);
+  color:#a9efff;
+  white-space:nowrap;
+}
+body.admin-body .platform-stat-grid .stat-card{
+  position:relative;
+  overflow:hidden;
+  padding:20px 21px;
+  border:1px solid #dce8ee;
+  border-top:3px solid var(--tups-cyan);
+  border-radius:12px;
+  box-shadow:0 7px 22px rgba(2,7,26,.055);
+}
+body.admin-body .platform-stat-grid .stat-card strong{
+  margin:12px 0 5px;
+  font-size:clamp(25px,2.2vw,30px);
+  letter-spacing:-.7px;
+}
+body.admin-body .platform-action-card{
+  min-height:174px;
+  border-color:#dce8ee;
+  box-shadow:0 7px 22px rgba(2,7,26,.055);
+}
+body.admin-body .platform-action-card:focus-visible{
+  outline:3px solid rgba(3,205,255,.55);
+  outline-offset:3px;
+}
+body.admin-body .platform-action-card>span{
+  width:42px;height:42px;border:1px solid #b8effb;
+}
+body.admin-body .platform-action-card b{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+body.admin-body .school-context-selector{
+  min-height:39px;
+  border:1px solid #b8dce7;
+  box-shadow:0 2px 8px rgba(2,7,26,.06);
+}
+body.admin-body .platform-selection-note{
+  padding:12px 14px;
+  border-left:3px solid var(--tups-cyan);
+  border-radius:0 8px 8px 0;
+  background:#f0fbfe;
+}
+body.admin-body .teacher-role-form{
+  border-left-color:var(--tups-cyan);
+  background:#f4fbfd;
+}
+body.admin-body .role-change-button{
+  border-color:#9bddec;
+  color:#005b78;
+}
+body.admin-body .topbar-user{
+  flex-wrap:wrap;
+}
+body.admin-body .platform-mode .content-area{
+  width:min(1380px,100%);
+}
+@media(max-width:1050px){
+  body.admin-body .topbar{padding:14px 20px;gap:12px}
+  body.admin-body .topbar-user{justify-content:flex-end}
+}
+@media(max-width:760px){
+  body.admin-body .topbar{align-items:flex-start;flex-direction:column}
+  body.admin-body .topbar-user{width:100%;justify-content:flex-start}
+  body.admin-body .school-context-selector{max-width:100%;min-width:180px}
+  body.admin-body .platform-hero{padding:23px 22px}
+}
+@media(max-width:520px){
+  body.admin-body .platform-stat-grid{grid-template-columns:1fr 1fr}
+  body.admin-body .platform-stat-grid .stat-card{min-width:0;padding:14px}
+  body.admin-body .platform-stat-grid .stat-card strong{font-size:23px}
+  body.admin-body .platform-stat-grid .stat-card small{font-size:10px}
+}
