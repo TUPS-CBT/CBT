@@ -157,6 +157,19 @@ $("create-school-form")?.addEventListener("submit",async event=>{
  finally{button.disabled=false;button.textContent="Create School";}
 });
 $("refresh-schools")?.addEventListener("click",loadSchools);
+$("create-school-admin-form")?.addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!activeSchoolId){setNotice("Select an active school workspace before creating its administrator.");return;}
+ const form=event.currentTarget,button=$("create-school-admin-button"),values=Object.fromEntries(new FormData(form).entries());
+ button.disabled=true;button.textContent="Creating Administrator…";
+ try{
+  const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action:"create_staff",full_name:values.full_name,staff_code:values.staff_code,email:values.email,password:values.password,role:"admin",school_id:activeSchoolId}});
+  if(error)throw error;
+  if(!data||data.success===false)throw new Error(data?.message||data?.error||"School administrator account could not be created.");
+  form.reset();setNotice(data.message||"School administrator account created. Share the School Code and temporary login details securely.");
+ }catch(error){setNotice(error.message||"Unable to create the school administrator account.");}
+ finally{button.disabled=false;button.textContent="Create School Admin Account";}
+});
 $("active-school-selector")?.addEventListener("change",event=>{
  if(event.target.value)selectSchoolWorkspace(event.target.value);
  else{activeSchoolId=null;sessionStorage.removeItem("tups_active_school_id");updateSchoolWorkspaceLabel();showPanel("school-management");}
