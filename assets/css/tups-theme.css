@@ -243,3 +243,226 @@ body.student-dashboard-page{background:var(--tups-navy)!important;color:#fff}
 .admin-body .platform-action-card:focus-visible{outline:3px solid rgba(3,205,255,.35);outline-offset:3px}
 @media(max-width:1050px){.platform-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.platform-hero{align-items:flex-start;flex-direction:column;padding:22px}.platform-action-grid{grid-template-columns:1fr}.platform-stat-grid{gap:10px}.platform-stat-grid .stat-card{padding:15px}}
+
+
+/* ==========================================================
+   TUPS CBT — unified visual system across every portal
+   Shared rules are intentionally loaded after each page's
+   legacy stylesheet so the TUPS palette wins consistently.
+   ========================================================== */
+:root{
+  --tups-canvas:#f2f5f8;
+  --tups-card:#ffffff;
+  --tups-border:#dce5eb;
+  --tups-text:#17212b;
+  --tups-subtext:#647382;
+  --tups-radius:12px;
+  --tups-card-shadow:0 5px 18px rgba(2,7,26,.07),0 1px 3px rgba(2,7,26,.05);
+}
+body.admin-body,
+body.teacher-body,
+body.dashboard-body,
+body.student-dashboard-page,
+body.exam-room-page{
+  color:var(--tups-text);
+}
+body.admin-body,
+body.teacher-body,
+body.dashboard-body,
+body.exam-room-page{
+  background:var(--tups-canvas)!important;
+}
+body.admin-body .admin-layout,
+body.teacher-body .teacher-layout,
+body.dashboard-body #dashboard-shell,
+body.exam-room-page .exam-shell{
+  background:var(--tups-canvas);
+}
+/* All authenticated portals share the same midnight navigation/header. */
+body.admin-body .sidebar,
+body.teacher-body .teacher-sidebar,
+body.dashboard-body .dashboard-header,
+body.student-dashboard-page .student-topbar,
+body.exam-room-page .exam-topbar{
+  background:var(--tups-navy)!important;
+  color:#fff!important;
+  border-color:#17314b!important;
+}
+body.admin-body .topbar,
+body.teacher-body .teacher-topbar{
+  background:var(--tups-navy)!important;
+  color:#fff!important;
+  border-bottom:1px solid #17314b!important;
+  box-shadow:0 3px 14px rgba(2,7,26,.12);
+}
+body.admin-body .topbar h1,
+body.admin-body .topbar-label,
+body.admin-body .topbar .eyebrow,
+body.teacher-body .teacher-topbar h1,
+body.teacher-body .topbar-kicker{
+  color:#fff!important;
+}
+body.admin-body .topbar-label,
+body.teacher-body .topbar-kicker{
+  color:#a9efff!important;
+}
+body.admin-body .topbar,
+body.teacher-body .teacher-topbar,
+body.dashboard-body .dashboard-header,
+body.student-dashboard-page .student-topbar,
+body.exam-room-page .exam-topbar{
+  min-height:72px;
+}
+/* Unified white content surfaces and consistent depth. */
+body.admin-body .stat-card,
+body.admin-body .table-card,
+body.admin-body .form-card,
+body.admin-body .security-note,
+body.admin-body .shortcut-card,
+body.admin-body .platform-hero,
+body.admin-body .platform-action-card,
+body.teacher-body .teacher-welcome,
+body.teacher-body .teacher-info-card,
+body.teacher-body .teacher-action-card,
+body.teacher-body .teacher-table-card,
+body.teacher-body .teacher-form-card,
+body.teacher-body .teacher-google-card,
+body.teacher-body .teacher-results-filter-card,
+body.teacher-body .teacher-results-stat-grid article,
+body.dashboard-body .profile-strip,
+body.dashboard-body .workspace-card,
+body.student-dashboard-page .student-welcome,
+body.student-dashboard-page .summary-card,
+body.student-dashboard-page .examinations-section,
+body.student-dashboard-page .exam-card,
+body.student-dashboard-page .student-results-section,
+body.student-dashboard-page .student-result-card,
+body.exam-room-page .exam-panel,
+body.exam-room-page .exam-heading,
+body.exam-room-page .question-panel,
+body.exam-room-page .navigator-panel,
+body.exam-room-page .theory-stage,
+body.exam-room-page .theory-question-card{
+  background:var(--tups-card)!important;
+  color:var(--tups-text)!important;
+  border-color:var(--tups-border);
+  border-radius:var(--tups-radius);
+  box-shadow:var(--tups-card-shadow)!important;
+}
+/* A single accent treatment for primary actions and interactive states. */
+body.admin-body .primary-button,
+body.admin-body .topbar-signout,
+body.teacher-body .teacher-primary-button,
+body.teacher-body .teacher-top-logout,
+body.dashboard-body .sign-out-button,
+body.dashboard-body .switch-dashboard-button,
+body.student-dashboard-page .student-section-actions #student-results-button,
+body.student-dashboard-page .student-result-view-button,
+body.exam-room-page .submit-exam-button,
+body.exam-room-page .exam-exit,
+body.exam-room-page .exam-state-panel button,
+body.exam-room-page .exam-result button,
+body.exam-room-page .theory-submit-row button{
+  background:var(--tups-cyan)!important;
+  border-color:var(--tups-cyan)!important;
+  color:var(--tups-navy)!important;
+  font-weight:800;
+}
+body.admin-body .secondary-button,
+body.teacher-body .teacher-secondary-button,
+body.student-dashboard-page .student-logout,
+body.student-dashboard-page .refresh-button,
+body.exam-room-page .question-actions .button-secondary,
+body.exam-room-page .dialog-actions .button-secondary{
+  background:#fff!important;
+  border:1px solid var(--tups-cyan)!important;
+  color:var(--tups-navy)!important;
+}
+body.admin-body button:focus-visible,
+body.teacher-body button:focus-visible,
+body.dashboard-body button:focus-visible,
+body.student-dashboard-page button:focus-visible,
+body.exam-room-page button:focus-visible,
+body.admin-body input:focus,
+body.admin-body select:focus,
+body.teacher-body input:focus,
+body.teacher-body select:focus,
+body.dashboard-body input:focus,
+body.dashboard-body select:focus,
+body.student-dashboard-page input:focus,
+body.exam-room-page textarea:focus{
+  outline:3px solid rgba(3,205,255,.25)!important;
+  outline-offset:2px;
+  border-color:var(--tups-cyan)!important;
+}
+/* Keep data tables legible and consistent in every management workspace. */
+body.admin-body table thead th,
+body.teacher-body .teacher-table-card thead th{
+  background:var(--tups-navy)!important;
+  color:#fff!important;
+}
+body.admin-body table,
+body.teacher-body .teacher-table-card table{
+  border-color:var(--tups-border);
+}
+body.admin-body table tbody tr:nth-child(even),
+body.teacher-body .teacher-table-card tbody tr:nth-child(even){
+  background:#f6f9fb;
+}
+/* Student dashboard uses the same light work canvas as staff portals. */
+body.student-dashboard-page{
+  background:var(--tups-canvas)!important;
+  color:var(--tups-text)!important;
+}
+body.student-dashboard-page .student-topbar{
+  box-shadow:0 3px 14px rgba(2,7,26,.12);
+}
+body.student-dashboard-page .student-brand,
+body.student-dashboard-page .student-brand strong,
+body.exam-room-page .exam-brand,
+body.exam-room-page .exam-brand strong{
+  color:#fff!important;
+}
+body.student-dashboard-page .student-welcome,
+body.student-dashboard-page .summary-card,
+body.student-dashboard-page .examinations-section,
+body.student-dashboard-page .exam-card,
+body.student-dashboard-page .student-results-section{
+  border:1px solid var(--tups-border)!important;
+}
+/* Shared content typography and spacing. */
+body.admin-body .panel-view h2,
+body.admin-body .panel-view h3,
+body.teacher-body .teacher-panel h2,
+body.teacher-body .teacher-panel h3,
+body.dashboard-body .workspace-card h2,
+body.dashboard-body .workspace-card h3,
+body.student-dashboard-page h2,
+body.student-dashboard-page h3{
+  color:var(--tups-navy);
+}
+body.admin-body .panel-view p,
+body.teacher-body .teacher-panel p,
+body.dashboard-body .workspace-card p,
+body.student-dashboard-page .student-welcome p{
+  line-height:1.55;
+}
+body.admin-body input,
+body.admin-body select,
+body.admin-body textarea,
+body.teacher-body input,
+body.teacher-body select,
+body.teacher-body textarea,
+body.dashboard-body input,
+body.dashboard-body select,
+body.dashboard-body textarea,
+body.student-dashboard-page input,
+body.student-dashboard-page select,
+body.student-dashboard-page textarea{
+  border-color:var(--tups-border);
+  border-radius:8px;
+}
+@media(max-width:760px){
+  body.admin-body .topbar,
+  body.teacher-body .teacher-topbar{min-height:64px}
+}
