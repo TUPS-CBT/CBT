@@ -79,19 +79,13 @@
    <div class="teacher-notice teacher-notice-info"><strong>Review is mandatory</strong><p>Extracted questions will not be published automatically. The teacher must inspect the extraction preview first. The initial release supports single-correct-answer MCQs only.</p></div>
    <div class="teacher-google-card" aria-labelledby="google-connection-heading">
     <div class="teacher-google-card__heading">
-     <div class="teacher-google-card__identity"><span class="teacher-google-icon" aria-hidden="true">G</span><div><h4 id="google-connection-heading">Google Account Connection</h4><p>Connect the Google account that owns the Google Forms you want to import.</p></div></div>
-     <span id="google-connection-badge" class="google-connection-badge checking">Checking connection…</span>
+     <div class="teacher-google-card__identity"><span class="teacher-google-icon" aria-hidden="true">G</span><div><h4 id="google-connection-heading">Central Google Forms Bridge</h4><p>Teachers sign in with their own TUPS CBT accounts. No personal Google account connection is required.</p></div></div>
+     <span class="google-connection-badge connected">Central bridge</span>
     </div>
-    <div id="google-connected-details" class="teacher-google-connected" hidden>
-     <span class="teacher-google-check" aria-hidden="true">✓</span>
-     <div><strong id="google-account-email">—</strong><small>Google account connected</small></div>
-     <button id="google-disconnect-button" class="teacher-secondary-button" type="button">Disconnect</button>
+    <div class="teacher-google-connected">
+     <div><strong>tupstechnologies@gmail.com</strong><small>Share each school's Google Form with this account as an Editor.</small></div>
     </div>
-    <div id="google-not-connected-details" class="teacher-google-not-connected" hidden>
-     <p>Connect your Google account to grant TUPS CBT read-only access to supported Google Forms. You will choose and approve the account on Google's secure sign-in page.</p>
-     <button id="google-connect-button" class="teacher-primary-button" type="button">Connect Google Account</button>
-    </div>
-    <p id="google-connection-message" class="teacher-google-message" role="status" aria-live="polite"></p>
+    <p id="google-connection-message" class="teacher-google-message" role="status" aria-live="polite">The central TUPS account handles question extraction and candidate response submission.</p>
    </div>
    <div class="google-import-card">
     <h4>Import Questions from Google Forms</h4>
