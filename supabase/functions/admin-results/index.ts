@@ -18,11 +18,11 @@ Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});if(req.method!=="POST")return response({success:false,message:"Method not allowed."},405);
  try{
   const url=Deno.env.get("SUPABASE_URL");if(!url)throw new Error("Supabase URL missing");
-  const auth=createClient(url,secret("SUPABASE_PUBLISHABLE_KEYS"),{auth:{persistSession:false,autoRefreshToken:false}});
+  const auth=createClient(url,secret("TUPS_PUBLISHABLE_KEYS"),{auth:{persistSession:false,autoRefreshToken:false}});
   const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/,"");
   if(!token)return response({success:false,message:"Sign in required."},401);
   const {data:userData,error:userErr}=await auth.auth.getUser(token);if(userErr||!userData.user)return response({success:false,message:"Session invalid or expired."},401);
-  const db=createClient(url,secret("SUPABASE_SECRET_KEYS"),{auth:{persistSession:false,autoRefreshToken:false}});
+  const db=createClient(url,secret("TUPS_SECRET_KEYS"),{auth:{persistSession:false,autoRefreshToken:false}});
   const {data:profile,error:profileErr}=await db.from("user_profiles").select("id,role,admin_level,active").eq("id",userData.user.id).single();
   if(profileErr||!profile||!profile.active||!(["admin","super_admin"].includes(profile.role)||["admin","super_admin"].includes(profile.admin_level)))return response({success:false,message:"Administrator access required."},403);
   const body=await req.json().catch(()=>({}));const action=body.action;
