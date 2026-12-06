@@ -56,7 +56,7 @@ Deno.serve(async req=>{
     db.from("exam_sessions").select("id,student_id,status,score,answered_count,attempt_number,started_at,submitted_at").eq("exam_id",examId).eq("school_id",schoolId).order("attempt_number",{ascending:false}).limit(5000),
     db.from("students").select("id,full_name,admission_number,class_id").eq("class_id",exam.class_id).eq("school_id",schoolId).limit(1500),
     db.from("classes").select("id,name,level").eq("id",exam.class_id).eq("school_id",schoolId).maybeSingle(),
-    db.from("questions").select("id,question_text,options,correct_option_index,marks,display_order").eq("exam_id",examId).order("display_order",{ascending:true}).limit(1000)
+    db.from("questions").select("id,question_text,options,correct_option_index,marks,display_order").eq("exam_id",examId).eq("school_id",schoolId).order("display_order",{ascending:true}).limit(1000)
    ]);if(sessionResult.error)throw sessionResult.error;if(studentsResult.error)throw studentsResult.error;if(classResult.error)throw classResult.error;if(questionResult.error)throw questionResult.error;
    const students=new Map((studentsResult.data||[]).map((s:any)=>[s.id,s]));const className=classResult.data?.name||"—";
    const sessions=sessionResult.data||[];const latestByStudent=new Map();
