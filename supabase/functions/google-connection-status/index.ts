@@ -136,8 +136,8 @@ Deno.serve(async (req: Request) => {
     ----------------------------------------------------- */
 
     const supabaseUrl = getSecret("SUPABASE_URL");
-    const publishableKey = getSecret("SUPABASE_PUBLISHABLE_KEYS");
-    const serviceRoleKey = getSecret("SUPABASE_SECRET_KEYS");
+    const publishableKey = getSecret("TUPS_PUBLISHABLE_KEYS");
+    const serviceRoleKey = getSecret("TUPS_SECRET_KEYS");
 
     /* -----------------------------------------------------
        2. AUTHENTICATE TEACHER
