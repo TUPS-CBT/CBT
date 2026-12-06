@@ -466,3 +466,17 @@ body.student-dashboard-page textarea{
   body.admin-body .topbar,
   body.teacher-body .teacher-topbar{min-height:64px}
 }
+
+
+/* Final canvas normalization: override older page-specific workspace colours. */
+body.teacher-body,
+body.teacher-body .teacher-layout,
+body.teacher-body .teacher-main,
+body.teacher-body .teacher-content,
+body.admin-body .admin-layout,
+body.dashboard-body,
+body.dashboard-body #dashboard-shell,
+body.exam-room-page{
+  background-color:var(--tups-canvas)!important;
+}
+body.teacher-body .teacher-panel{background:transparent!important}
