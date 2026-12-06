@@ -13,6 +13,8 @@
 <div class="admin-layout" id="admin-layout">
 <aside class="sidebar">
  <a class="brand" href="admin-dashboard.html"><span class="brand-mark">LBIS</span><span><b>TUPS CBT</b><small>Administration Portal</small></span></a>
+ <div class="sidebar-caption">PLATFORM</div>
+ <nav class="side-nav" aria-label="Platform management"><button class="nav-button" data-panel="school-management" id="school-management-nav" hidden><span>▦</span> Manage Schools</button></nav>
  <div class="sidebar-caption">MAIN MENU</div>
  <nav class="side-nav" aria-label="Administration menu">
   <button class="nav-button active" data-panel="overview"><span>▦</span> Dashboard</button>
@@ -35,10 +37,24 @@
  <div class="sidebar-bottom"></div>
 </aside>
 <main class="main-area">
- <header class="topbar"><div><span class="topbar-label">LEAD BRITISH INTERNATIONAL SCHOOL</span><h1 id="page-title">Dashboard</h1></div><div class="topbar-user"><button id="switch-teacher-dashboard" class="secondary-button dashboard-switch-button" type="button" hidden>Switch to Teacher Dashboard</button><span class="online-dot"></span><span id="top-user">Loading account…</span><span class="avatar" id="user-initials">LB</span><button id="sign-out-button" class="topbar-signout" type="button">↪ Sign Out</button></div></header>
+ <header class="topbar"><div><span class="topbar-label" id="school-context-name">TUPS CBT PLATFORM</span><h1 id="page-title">Dashboard</h1></div><div class="topbar-user"><select id="active-school-selector" class="school-context-selector" aria-label="Select school workspace" hidden><option value="">Select school workspace</option></select><button id="switch-teacher-dashboard" class="secondary-button dashboard-switch-button" type="button" hidden>Switch to Teacher Dashboard</button><span class="online-dot"></span><span id="top-user">Loading account…</span><span class="avatar" id="user-initials">LB</span><button id="sign-out-button" class="topbar-signout" type="button">↪ Sign Out</button></div></header>
  <section class="content-area">
   <div class="welcome-row"><div><p class="eyebrow" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">ADMINISTRATIVE WORKSPACE</p><h2 style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">Welcome, <span id="staff-name" style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">…</span></h2><p style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">Manage staff, examinations and candidate activity from one place.</p></div><span class="role-pill" id="staff-role">Verifying access</span></div>
   <div id="dashboard-message" class="notice" role="status" aria-live="polite"></div>
+  <section class="panel-view" id="panel-school-management">
+   <div class="section-title"><div><h3>School Management</h3><p>Create and manage schools on the shared TUPS CBT platform. Each school receives an independent workspace.</p></div><button class="secondary-button" id="refresh-schools" type="button">Refresh Schools</button></div>
+   <form id="create-school-form" class="form-card">
+    <div class="form-grid">
+     <label>School name<input name="name" required maxlength="160" placeholder="Enter registered school name"></label>
+     <label>School code<input name="code" required maxlength="20" pattern="[A-Za-z0-9_-]{3,20}" placeholder="e.g. GREENFIELD"></label>
+     <label>Contact email<input name="contact_email" type="email" maxlength="254" placeholder="school@example.com"></label>
+     <label>Contact phone<input name="contact_phone" maxlength="40" placeholder="Optional phone number"></label>
+    </div>
+    <button class="primary-button" id="create-school-button" type="submit">Create School</button>
+    <p class="form-help">School codes are unique and are required during teacher and student sign-in. Share each school's code only with its authorised users.</p>
+   </form>
+   <div class="table-card"><div class="table-scroll"><table class="staff-table"><thead><tr><th>School</th><th>School Code</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="schools-table-body"><tr><td colspan="5" class="table-empty">Load registered schools.</td></tr></tbody></table></div></div>
+  </section>
   <section class="panel-view active" id="panel-overview">
    <div class="stat-grid"><article class="stat-card"><span>ACCOUNT ROLE</span><strong id="profile-role">—</strong><small>Authenticated administrator</small></article><article class="stat-card"><span>ACCOUNT STATUS</span><strong class="good">Active</strong><small>Access verified</small></article><article class="stat-card"><span>STAFF CODE</span><strong id="staff-code">—</strong><small>Your administrator identity</small></article></div>
    <div class="section-title exam-table-heading"><div><h3 style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">Examination Management</h3><p style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;">Monitor subjects, classes, examination status and candidate numbers.</p></div><button class="secondary-button" id="refresh-examinations" type="button">Refresh Examinations</button></div>
@@ -118,8 +134,8 @@
     <form id="teacher-reset-form" class="teacher-reset-form"><label>New temporary password<input name="password" type="password" minlength="12" required autocomplete="new-password" placeholder="At least 12 characters"></label><button class="secondary-button" id="reset-teacher-password" type="submit">Reset Password</button><p class="form-help">Existing passwords cannot be viewed. This action sets a new password.</p></form>
     <form id="teacher-role-form" class="teacher-role-form" hidden>
      <h4>Administrative Access</h4>
-     <p class="form-help">Grant or remove administrative access for this existing teacher account. The Teacher role, teaching assignments, login credentials and examination history remain unchanged. Only an active Super Admin can perform this action.</p>
-     <label>Administrative access<select name="admin_level" required><option value="none">No administrative access</option><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select></label>
+     <p class="form-help">Grant or remove administrative access for this existing teacher account. The Teacher role, teaching assignments, login credentials and examination history remain unchanged. Only the TUPS platform Super Admin can perform this action.</p>
+     <label>Administrative access<select name="admin_level" required><option value="none">No administrative access</option><option value="admin">Admin</option></select></label>
      <button class="primary-button" id="save-teacher-role" type="submit">Save Administrative Access</button>
     </form>
    </div></div>
