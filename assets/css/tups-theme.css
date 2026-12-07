@@ -795,3 +795,75 @@ body.admin-body .platform-mode .content-area{
   body.admin-body .platform-stat-grid .stat-card strong{font-size:23px}
   body.admin-body .platform-stat-grid .stat-card small{font-size:10px}
 }
+
+
+/* Examination-room answer/navigation colours — final overrides.
+   Scoped to the exam page so no other TUPS portal is affected. */
+body.exam-room-page .navigator-panel .exam-timer-wrap{
+  border:1px solid #dce5eb!important;
+  background:#f5f6f8!important;
+}
+body.exam-room-page .navigator-panel .exam-timer-wrap .timer-caption{
+  color:#647382!important;
+}
+body.exam-room-page .navigator-panel .exam-timer-wrap #exam-timer{
+  color:#d00000!important;
+  font-size:38px!important;
+  font-weight:900!important;
+  line-height:1.15!important;
+}
+body.exam-room-page .navigator-panel .exam-timer-wrap.warning #exam-timer,
+body.exam-room-page .navigator-panel .exam-timer-wrap.danger #exam-timer{
+  color:#d00000!important;
+}
+body.exam-room-page .navigator-panel .question-number{
+  border:1px solid #d1d5da!important;
+  background:#e9ebee!important;
+  color:#34383e!important;
+}
+body.exam-room-page .navigator-panel .question-number.answered,
+body.exam-room-page .navigator-panel .question-number.answered.current{
+  border-color:#03cdff!important;
+  background:#03cdff!important;
+  color:#111!important;
+}
+body.exam-room-page .navigator-panel .question-number.current:not(.answered){
+  outline:2px solid #7c858e!important;
+  outline-offset:1px!important;
+  border-color:#68727d!important;
+  background:#dfe3e7!important;
+  color:#20252a!important;
+}
+body.exam-room-page .navigator-panel .question-number:hover{
+  border-color:#03cdff!important;
+}
+body.exam-room-page .question-panel .answer-option{
+  border:1px solid #d1d5da!important;
+  background:#e9ebee!important;
+  color:#292d32!important;
+  box-shadow:none!important;
+}
+body.exam-room-page .question-panel .answer-option:hover,
+body.exam-room-page .question-panel .answer-option.selected{
+  border-color:#03cdff!important;
+  background:#03cdff!important;
+  color:#111!important;
+}
+body.exam-room-page .question-panel .answer-option.selected{
+  box-shadow:inset 0 0 0 1px #03cdff!important;
+}
+body.exam-room-page .question-panel .answer-option .option-letter{
+  border-color:#c3c8ce!important;
+  background:#f8f9fa!important;
+  color:#34383e!important;
+}
+body.exam-room-page .question-panel .answer-option.selected .option-letter{
+  border-color:#20252a!important;
+  background:#20252a!important;
+  color:#fff!important;
+}
+@media(max-width:650px){
+  body.exam-room-page .navigator-panel .exam-timer-wrap #exam-timer{
+    font-size:34px!important;
+  }
+}
