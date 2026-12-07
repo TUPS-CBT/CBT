@@ -310,8 +310,11 @@
     try {
       await api("set_current_question", {question_id:objectiveQuestions[index].id});
     } catch (error) {
-      if (error.status === 409) await handleEnded(error.message);
-      else showSave(error.message || "Unable to update question position.", "error");
+      if (error.status === 409 && error.data?.deadline_passed) {
+        await autoSubmit("Your examination time has ended. Submitting your saved answers.");
+      } else if (error.status === 409) {
+        await handleEnded(error.message);
+      } else showSave(error.message || "Unable to update question position.", "error");
     }
   }
   async function continueFromMcq() {
@@ -333,8 +336,11 @@
       lastHeartbeat = Date.now();
       updateProgress();
     } catch (error) {
-      if (error.status === 409) await handleEnded(error.message);
-      else showSave("Connection interrupted. Your saved answers remain on the server; reconnecting…", "error");
+      if (error.status === 409 && error.data?.deadline_passed) {
+        await autoSubmit("Your examination time has ended. Submitting your saved answers.");
+      } else if (error.status === 409) {
+        await handleEnded(error.message);
+      } else showSave("Connection interrupted. Your saved answers remain on the server; reconnecting…", "error");
     }
   }
   function showCompleted(message, status = "Submitted") {
@@ -375,10 +381,11 @@
     ui.cancel.disabled = true;
     try {
       await saving;
-      // At timeout, submit the latest in-memory selections as well as all
-      // previously saved answers. Do not let a delayed autosave block expiry submission.
-      if (!isAutomatic) await flushTheorySaves();
-      const automaticAnswers = isAutomatic ? [
+      // Preserve the latest in-memory answers in the submission request. At
+      // timeout, skip delayed theory autosaves so they cannot block submission.
+      const deadlineReached = deadlineMs !== null && deadlineMs <= serverNow();
+      if (!isAutomatic && !deadlineReached) await flushTheorySaves();
+      const submissionAnswers = [
         ...[...answers.entries()].map(([question_id, selected_option_index]) => ({
           question_id,
           selected_option_index,
@@ -386,10 +393,11 @@
         ...[...theoryAnswers.entries()]
           .filter(([, answer_text]) => typeof answer_text === "string" && answer_text.trim())
           .map(([question_id, answer_text]) => ({question_id, answer_text})),
-      ] : undefined;
-      const data = await api("submit", isAutomatic
-        ? {automatic:true, answers:automaticAnswers}
-        : {});
+      ];
+      const data = await api("submit", {
+        automatic:isAutomatic,
+        answers:submissionAnswers,
+      });
       finished = true;
       clearInterval(timerHandle);
       clearInterval(heartbeatHandle);
