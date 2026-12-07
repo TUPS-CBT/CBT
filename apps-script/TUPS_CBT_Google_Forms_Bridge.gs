@@ -269,7 +269,13 @@ function getGoogleFormsApiItems(formId) {
 }
 
 function getImageContentUri(apiItem) {
-  const image = apiItem && (apiItem.questionItem && apiItem.questionItem.image || apiItem.imageItem && apiItem.imageItem.image);
+  if (!apiItem) return "";
+  const image = (
+    (apiItem.questionItem && apiItem.questionItem.image) ||
+    (apiItem.questionItem && apiItem.questionItem.question && apiItem.questionItem.question.image) ||
+    (apiItem.imageItem && apiItem.imageItem.image) ||
+    apiItem.image
+  );
   return image && typeof image.contentUri === "string" ? image.contentUri : "";
 }
 
@@ -330,6 +336,10 @@ function extractFormQuestions(formReference, schoolId, examId, expectedOwnerEmai
   const questions = [];
   const unsupportedItems = [];
   const identityItems = getIdentityTextItems(form);
+  // Google Forms can represent an image either inside a questionItem or as a
+  // separate IMAGE item immediately before the multiple-choice question.
+  // Keep the latter ready for the next MCQ so both layouts are imported.
+  let pendingQuestionImageUri = "";
   const textFields = items.filter(function(item) { return item.getType() === FormApp.ItemType.TEXT; }).map(function(item) {
     const identityType = getIdentityLabelType(item.getTitle());
     return { key: identityType || "other", itemId: String(item.getId()), title: item.getTitle() || "", question_type: "TEXT", is_required: item.asTextItem().isRequired() };
@@ -337,17 +347,36 @@ function extractFormQuestions(formReference, schoolId, examId, expectedOwnerEmai
 
   items.forEach(function(item) {
     const itemType = item.getType();
-    if (String(item.getId()) === String(identityItems.fullName.getId()) || String(item.getId()) === String(identityItems.admissionNo.getId())) return;
-    if (itemType === FormApp.ItemType.PAGE_BREAK) return;
-    if (itemType !== FormApp.ItemType.MULTIPLE_CHOICE) {
-      if (itemType !== FormApp.ItemType.TEXT) unsupportedItems.push({ itemId: String(item.getId()), title: item.getTitle() || "", type: String(itemType) });
+    const itemId = String(item.getId());
+
+    if (itemId === String(identityItems.fullName.getId()) || itemId === String(identityItems.admissionNo.getId())) {
+      pendingQuestionImageUri = "";
       return;
     }
+
+    if (itemType === FormApp.ItemType.PAGE_BREAK) {
+      pendingQuestionImageUri = "";
+      return;
+    }
+
+    if (itemType === FormApp.ItemType.IMAGE) {
+      pendingQuestionImageUri = getImageContentUri(apiItemMap[itemId]);
+      return;
+    }
+
+    if (itemType !== FormApp.ItemType.MULTIPLE_CHOICE) {
+      pendingQuestionImageUri = "";
+      if (itemType !== FormApp.ItemType.TEXT) unsupportedItems.push({ itemId: itemId, title: item.getTitle() || "", type: String(itemType) });
+      return;
+    }
+
     const mcItem = item.asMultipleChoiceItem();
     const choices = mcItem.getChoices().map(function(choice) { return { value: choice.getValue(), isCorrect: choice.isCorrectAnswer() }; });
     const points = Number(mcItem.getPoints()) || 0;
-    const imageUri = getImageContentUri(apiItemMap[String(item.getId())]);
-    const questionImagePath = imageUri ? uploadQuestionImageToTups(imageUri, schoolId, examId, String(item.getId())) : null;
+    const inlineImageUri = getImageContentUri(apiItemMap[itemId]);
+    const imageUri = inlineImageUri || pendingQuestionImageUri;
+    pendingQuestionImageUri = "";
+    const questionImagePath = imageUri ? uploadQuestionImageToTups(imageUri, schoolId, examId, itemId) : null;
     questions.push({
       itemId: String(item.getId()),
       question: item.getTitle() || "",
