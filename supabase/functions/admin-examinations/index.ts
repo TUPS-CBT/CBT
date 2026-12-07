@@ -64,7 +64,6 @@ Deno.serve(async (req: Request) => {
       throw new Error("Supabase URL is not configured.");
     }
 
-    const publishableKey = getSecret("TUPS_PUBLISHABLE_KEYS");
     const serviceRoleKey = getSecret("TUPS_SECRET_KEYS");
 
     const authHeader = req.headers.get("Authorization") || "";
@@ -79,28 +78,6 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // Verify the administrator's Supabase Auth access token.
-    const authClient = createClient(supabaseUrl, publishableKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-      },
-    });
-
-    const { data: authData, error: authError } =
-      await authClient.auth.getUser(authHeader.slice(7));
-
-    if (authError || !authData.user) {
-      return jsonResponse(
-        {
-          success: false,
-          message:
-            "Your administrator session is invalid or has expired.",
-        },
-        401
-      );
-    }
-
     // Privileged database client. Never expose this key to the browser.
     const db = createClient(supabaseUrl, serviceRoleKey, {
       auth: {
@@ -108,6 +85,26 @@ Deno.serve(async (req: Request) => {
         autoRefreshToken: false,
       },
     });
+
+    // Verify the signed-in administrator token using the server-side
+    // service client. This confirms the caller before checking permissions.
+    const { data: authData, error: authError } =
+      await db.auth.getUser(authHeader.slice(7));
+
+    if (authError || !authData.user) {
+      console.error(
+        "admin-examinations authentication verification failed:",
+        authError?.message || "No authenticated user returned"
+      );
+      return jsonResponse(
+        {
+          success: false,
+          message:
+            "Your administrator session could not be verified. Please sign in again.",
+        },
+        401
+      );
+    }
 
     // Confirm that this authenticated account is an active administrator.
     const { data: profile, error: profileError } = await db
