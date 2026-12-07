@@ -279,9 +279,30 @@ function getImageContentUri(apiItem) {
   return image && typeof image.contentUri === "string" ? image.contentUri : "";
 }
 
+function storeQuestionImageBytes(bytes, contentType, schoolId, examId, itemId) {
+  const config = getQueueWorkerConfig();
+  const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp" };
+  const normalizedType = String(contentType || "").split(";")[0].trim().toLowerCase();
+  const extension = extensions[normalizedType];
+  if (!extension) throw new Error("The image attached to question " + itemId + " has an unsupported image format.");
+  if (!bytes || !bytes.length || bytes.length > 8 * 1024 * 1024) throw new Error("The image attached to question " + itemId + " is empty or exceeds the 8 MB limit.");
+  const safeItemId = String(itemId).replace(/[^A-Za-z0-9_-]/g, "_");
+  const objectPath = schoolId + "/" + examId + "/" + safeItemId + "." + extension;
+  const encodedPath = objectPath.split("/").map(encodeURIComponent).join("/");
+  const upload = UrlFetchApp.fetch(config.url + "/storage/v1/object/question-images/" + encodedPath, {
+    method: "post",
+    contentType: normalizedType,
+    headers: { apikey: config.serviceKey, Authorization: "Bearer " + config.serviceKey, "x-upsert": "true" },
+    payload: bytes,
+    muteHttpExceptions: true
+  });
+  const uploadStatus = upload.getResponseCode();
+  if (uploadStatus < 200 || uploadStatus >= 300) throw new Error("TUPS Storage could not save the image for question " + itemId + " (HTTP " + uploadStatus + ").");
+  return objectPath;
+}
+
 function uploadQuestionImageToTups(contentUri, schoolId, examId, itemId) {
   if (!contentUri) return null;
-  const config = getQueueWorkerConfig();
   let response = UrlFetchApp.fetch(contentUri, { method: "get", muteHttpExceptions: true, followRedirects: true });
   if (response.getResponseCode() < 200 || response.getResponseCode() >= 300) {
     response = UrlFetchApp.fetch(contentUri, {
@@ -295,24 +316,14 @@ function uploadQuestionImageToTups(contentUri, schoolId, examId, itemId) {
   if (status < 200 || status >= 300) throw new Error("Unable to download the image attached to question " + itemId + " (HTTP " + status + ").");
   const headers = response.getHeaders();
   const contentType = String(headers["Content-Type"] || headers["content-type"] || "").split(";")[0].trim().toLowerCase();
-  const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp" };
-  const extension = extensions[contentType];
-  if (!extension) throw new Error("The image attached to question " + itemId + " has an unsupported image format.");
-  const bytes = response.getContent();
-  if (!bytes || !bytes.length || bytes.length > 8 * 1024 * 1024) throw new Error("The image attached to question " + itemId + " is empty or exceeds the 8 MB limit.");
-  const safeItemId = String(itemId).replace(/[^A-Za-z0-9_-]/g, "_");
-  const objectPath = schoolId + "/" + examId + "/" + safeItemId + "." + extension;
-  const encodedPath = objectPath.split("/").map(encodeURIComponent).join("/");
-  const upload = UrlFetchApp.fetch(config.url + "/storage/v1/object/question-images/" + encodedPath, {
-    method: "post",
-    contentType: contentType,
-    headers: { apikey: config.serviceKey, Authorization: "Bearer " + config.serviceKey, "x-upsert": "true" },
-    payload: bytes,
-    muteHttpExceptions: true
-  });
-  const uploadStatus = upload.getResponseCode();
-  if (uploadStatus < 200 || uploadStatus >= 300) throw new Error("TUPS Storage could not save the image for question " + itemId + " (HTTP " + uploadStatus + ").");
-  return objectPath;
+  return storeQuestionImageBytes(response.getContent(), contentType, schoolId, examId, itemId);
+}
+
+function uploadQuestionImageBlobToTups(blob, schoolId, examId, itemId) {
+  if (!blob) return null;
+  const contentType = typeof blob.getContentType === "function" ? blob.getContentType() : "";
+  const bytes = typeof blob.getBytes === "function" ? blob.getBytes() : null;
+  return storeQuestionImageBytes(bytes, contentType, schoolId, examId, itemId);
 }
 
 /**
@@ -333,6 +344,14 @@ function extractFormQuestions(formReference, schoolId, examId, expectedOwnerEmai
   const apiItems = getGoogleFormsApiItems(form.getId());
   const apiItemMap = {};
   apiItems.forEach(function(apiItem) { apiItemMap[String(apiItem.itemId)] = apiItem; });
+  // Forms API and FormApp usually share item IDs. Keep the API array as a
+  // positional fallback in case an imported/legacy Form exposes different IDs.
+  function getApiItemForFormItem(formItem) {
+    const byId = apiItemMap[String(formItem.getId())];
+    if (byId) return byId;
+    const index = Number(formItem.getIndex());
+    return Number.isInteger(index) && index >= 0 ? (apiItems[index] || null) : null;
+  }
   const questions = [];
   const unsupportedItems = [];
   const identityItems = getIdentityTextItems(form);
@@ -340,6 +359,7 @@ function extractFormQuestions(formReference, schoolId, examId, expectedOwnerEmai
   // separate IMAGE item immediately before the multiple-choice question.
   // Keep the latter ready for the next MCQ so both layouts are imported.
   let pendingQuestionImageUri = "";
+  let pendingQuestionImageBlob = null;
   const textFields = items.filter(function(item) { return item.getType() === FormApp.ItemType.TEXT; }).map(function(item) {
     const identityType = getIdentityLabelType(item.getTitle());
     return { key: identityType || "other", itemId: String(item.getId()), title: item.getTitle() || "", question_type: "TEXT", is_required: item.asTextItem().isRequired() };
@@ -351,21 +371,27 @@ function extractFormQuestions(formReference, schoolId, examId, expectedOwnerEmai
 
     if (itemId === String(identityItems.fullName.getId()) || itemId === String(identityItems.admissionNo.getId())) {
       pendingQuestionImageUri = "";
+      pendingQuestionImageBlob = null;
       return;
     }
 
     if (itemType === FormApp.ItemType.PAGE_BREAK) {
       pendingQuestionImageUri = "";
+      pendingQuestionImageBlob = null;
       return;
     }
 
     if (itemType === FormApp.ItemType.IMAGE) {
-      pendingQuestionImageUri = getImageContentUri(apiItemMap[itemId]);
+      // Read the image directly from FormApp instead of depending only on the
+      // Forms API item-ID join. This is the authoritative image blob.
+      pendingQuestionImageBlob = item.asImageItem().getImage();
+      pendingQuestionImageUri = getImageContentUri(getApiItemForFormItem(item));
       return;
     }
 
     if (itemType !== FormApp.ItemType.MULTIPLE_CHOICE) {
       pendingQuestionImageUri = "";
+      pendingQuestionImageBlob = null;
       if (itemType !== FormApp.ItemType.TEXT) unsupportedItems.push({ itemId: itemId, title: item.getTitle() || "", type: String(itemType) });
       return;
     }
@@ -373,10 +399,15 @@ function extractFormQuestions(formReference, schoolId, examId, expectedOwnerEmai
     const mcItem = item.asMultipleChoiceItem();
     const choices = mcItem.getChoices().map(function(choice) { return { value: choice.getValue(), isCorrect: choice.isCorrectAnswer() }; });
     const points = Number(mcItem.getPoints()) || 0;
-    const inlineImageUri = getImageContentUri(apiItemMap[itemId]);
-    const imageUri = inlineImageUri || pendingQuestionImageUri;
+    const apiItem = getApiItemForFormItem(item);
+    const inlineImageUri = getImageContentUri(apiItem);
+    const questionImagePath = inlineImageUri
+      ? uploadQuestionImageToTups(inlineImageUri, schoolId, examId, itemId)
+      : (pendingQuestionImageBlob
+          ? uploadQuestionImageBlobToTups(pendingQuestionImageBlob, schoolId, examId, itemId)
+          : (pendingQuestionImageUri ? uploadQuestionImageToTups(pendingQuestionImageUri, schoolId, examId, itemId) : null));
     pendingQuestionImageUri = "";
-    const questionImagePath = imageUri ? uploadQuestionImageToTups(imageUri, schoolId, examId, itemId) : null;
+    pendingQuestionImageBlob = null;
     questions.push({
       itemId: String(item.getId()),
       question: item.getTitle() || "",
