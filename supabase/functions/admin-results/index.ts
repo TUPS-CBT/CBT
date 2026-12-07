@@ -53,7 +53,7 @@ Deno.serve(async req=>{
    const examId=body.exam_id;if(typeof examId!=="string")return response({success:false,message:"Select an examination."},400);
    const {data:exam,error:ee}=await db.from("examinations").select("id,title,subject,class_id,total_marks").eq("id",examId).eq("school_id",schoolId).single();if(ee)throw ee;
    const [sessions,studentRows,classResult,allQuestions]=await Promise.all([
-    fetchAllRows(()=>db.from("exam_sessions").select("id,student_id,status,score,answered_count,attempt_number,started_at,submitted_at").eq("exam_id",examId).eq("school_id",schoolId).order("attempt_number",{ascending:false}).order("id",{ascending:true})),
+    fetchAllRows(()=>db.from("exam_sessions").select("id,student_id,status,score,answered_count,attempt_number,started_at,submitted_at,deadline_at").eq("exam_id",examId).eq("school_id",schoolId).order("attempt_number",{ascending:false}).order("id",{ascending:true})),
     fetchAllRows(()=>db.from("students").select("id,full_name,admission_number,class_id").eq("class_id",exam.class_id).eq("school_id",schoolId).order("id",{ascending:true})),
     db.from("classes").select("id,name,level").eq("id",exam.class_id).eq("school_id",schoolId).maybeSingle(),
     fetchAllRows(()=>db.from("questions").select("id,question_text,options,correct_option_index,marks,display_order").eq("exam_id",examId).eq("school_id",schoolId).order("display_order",{ascending:true}).order("id",{ascending:true}))
@@ -92,7 +92,8 @@ Deno.serve(async req=>{
     // Use the persisted session score as the authoritative score across all dashboards.
     score=s.score===null||s.score===undefined?score:Number(s.score);
     const pct=mcqTotalMarks>0?score/mcqTotalMarks*100:null;
-    return {id:s.id,student,class_name:className,examination:{...exam,school_name:school.name},status:s.status,attempt_number:s.attempt_number,started_at:s.started_at,submitted_at:s.submitted_at,answered_count:s.answered_count,score,total_marks:mcqTotalMarks,percentage:pct,correct_count:correctCount,incorrect_count:incorrectCount,unanswered_mcq_count:unansweredMcqCount,mcq_question_count:mcqQuestions.length,theory_question_count:theoryQuestions.length,is_latest:latest,answers};
+    const timedOut=!!(s.deadline_at&&s.submitted_at&&new Date(s.submitted_at).getTime()>=new Date(s.deadline_at).getTime());
+    return {id:s.id,student,class_name:className,examination:{...exam,school_name:school.name},status:s.status,attempt_number:s.attempt_number,started_at:s.started_at,submitted_at:s.submitted_at,deadline_at:s.deadline_at,timed_out:timedOut,answered_count:s.answered_count,score,total_marks:mcqTotalMarks,percentage:pct,correct_count:correctCount,incorrect_count:incorrectCount,unanswered_mcq_count:unansweredMcqCount,unanswered_due_to_timeout_count:timedOut?unansweredMcqCount:0,mcq_question_count:mcqQuestions.length,theory_question_count:theoryQuestions.length,is_latest:latest,answers};
    });
    return response({success:true,examination:exam,results:mapped});
   }
