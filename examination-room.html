@@ -7,7 +7,7 @@
   <meta name="description" content="TUPS CBT Examination Room">
   <title>TUPS CBT | Examination Room</title>
   <link rel="stylesheet" href="assets/css/app.css?v=20261201-footerbase2">
-  <link rel="stylesheet" href="assets/css/examination-room.css?v=20261206-theory1">
+  <link rel="stylesheet" href="assets/css/examination-room.css?v=20261206-navtimer1">
   <script src="assets/js/examination-room.js?v=20261206-theory1" defer></script>
 <link rel="stylesheet" href="assets/css/tups-theme.css?v=20261206-contrast1">
 </head>
@@ -18,10 +18,6 @@
       <span><strong>TUPS CBT</strong><small>Examination Room</small></span>
     </a>
     <div class="exam-top-actions">
-      <div class="exam-timer-wrap" aria-live="off">
-        <span class="timer-caption">TIME REMAINING</span>
-        <strong id="exam-timer">--:--</strong>
-      </div>
       <button id="exam-exit" class="exam-exit" type="button">Exit Room</button>
     </div>
   </header>
@@ -82,6 +78,10 @@
           <div class="navigator-heading">
             <h2>Question Navigator</h2>
             <span id="navigator-total"></span>
+          </div>
+          <div class="exam-timer-wrap" aria-live="off">
+            <span class="timer-caption">TIME REMAINING</span>
+            <strong id="exam-timer">--:--</strong>
           </div>
           <p class="navigator-help">Select a number to move to that question.</p>
           <div id="question-navigator" class="question-navigator"></div>
