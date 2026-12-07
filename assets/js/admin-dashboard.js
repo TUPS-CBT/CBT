@@ -58,6 +58,16 @@ async function session(){
   return null;
  }
 }
+async function invokeAdminExaminations(body){
+ const {data:sessionData,error:sessionError}=await window.supabaseClient.auth.getSession();
+ if(sessionError)throw sessionError;
+ const accessToken=sessionData?.session?.access_token;
+ if(!accessToken)throw new Error("Your administrator session has expired. Please sign in again.");
+ return window.supabaseClient.functions.invoke("admin-examinations",{
+  body,
+  headers:{Authorization:"Bearer "+accessToken}
+ });
+}
 const tenantFunctionNames=new Set(["admin-students","admin-classes","admin-examinations","admin-live-candidates","admin-results","admin-exam-access","staff-management"]);
 let tenantInvokeInstalled=false;
 function installTenantInvokeContext(){
@@ -193,13 +203,13 @@ function renderExamRows(rows){
 async function loadExaminations(){
  if(!context)return;const btn=$("refresh-examinations");btn.disabled=true;btn.textContent="Refreshing…";
  const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="table-empty";td.textContent="Loading examination records…";tr.appendChild(td);examBody.replaceChildren(tr);
- try{const {data,error}=await window.supabaseClient.functions.invoke("admin-examinations",{body:{action:"list_examinations"}});if(error)throw error;if(!data||data.success===false)throw new Error(data?.message||"Examination records could not be loaded.");renderExamRows(data.examinations||data.data||[]);}
+ try{const {data,error}=await invokeAdminExaminations({action:"list_examinations"});if(error)throw error;if(!data||data.success===false)throw new Error(data?.message||"Examination records could not be loaded.");renderExamRows(data.examinations||data.data||[]);}
  catch(err){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.className="table-empty";cell.textContent="The examination table is ready, but its secure data service has not yet been deployed. Records and controls will become available after that service is connected.";row.appendChild(cell);examBody.replaceChildren(row);console.warn("LBIS examinations could not be loaded:",err);}
  finally{btn.disabled=false;btn.textContent="Refresh Examinations";}
 }
 async function setExamEntry(examId,accepting,button){
  button.disabled=true;const original=button.textContent;button.textContent="Saving…";
- try{const {data,error}=await window.supabaseClient.functions.invoke("admin-examinations",{body:{action:"set_candidate_entry",exam_id:examId,accepts_new_candidates:accepting}});if(error)throw error;if(!data||data.success===false)throw new Error(data?.message||"Exam setting was not updated.");setNotice(data.message||"Examination entry setting updated.");await loadExaminations();if($("panel-examinations")?.classList.contains("active"))await loadExamManagement();}
+ try{const {data,error}=await invokeAdminExaminations({action:"set_candidate_entry",exam_id:examId,accepts_new_candidates:accepting});if(error)throw error;if(!data||data.success===false)throw new Error(data?.message||"Exam setting was not updated.");setNotice(data.message||"Examination entry setting updated.");await loadExaminations();if($("panel-examinations")?.classList.contains("active"))await loadExamManagement();}
  catch(err){setNotice(err.message||"Unable to update examination entry.");button.disabled=false;button.textContent=original;}
 }
 
@@ -224,7 +234,7 @@ async function loadExamManagement(){
  if(btn){btn.disabled=true;btn.textContent="Loading…";}
  body.innerHTML='<tr><td colspan="8" class="table-empty">Loading examination records…</td></tr>';
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("admin-examinations",{body:{action:"list_examinations"}});
+  const {data,error}=await invokeAdminExaminations({action:"list_examinations"});
   if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||"Examination records could not be loaded.");
   managementExams=data.examinations||[];renderManagementExams();
   if($("exam-candidate-select").value)await loadExamCandidates($("exam-candidate-select").value);
@@ -236,7 +246,7 @@ async function loadExamCandidates(examId){
  if(!examId){body.innerHTML='<tr><td colspan="7" class="table-empty">Choose an examination above.</td></tr>';return;}
  body.innerHTML='<tr><td colspan="7" class="table-empty">Loading candidate attempts…</td></tr>';
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("admin-examinations",{body:{action:"list_exam_candidates",exam_id:examId}});
+  const {data,error}=await invokeAdminExaminations({action:"list_exam_candidates",exam_id:examId});
   if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||"Candidate histories could not be loaded.");
   managementCandidates=data.candidates||[];renderExamCandidates();
  }catch(err){body.innerHTML='<tr><td colspan="7" class="table-empty"></td></tr>';body.querySelector("td").textContent=err.message||"Unable to load candidate histories.";}
@@ -277,7 +287,7 @@ async function authorizeCandidateRetake(student){
  const reason=window.prompt("Enter the reason for authorising this candidate to retake the examination:");
  if(reason===null)return;if(!reason.trim()){setNotice("A reason is required before a retake can be authorised.");return;}
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("admin-examinations",{body:{action:"authorize_retake",exam_id:selectedManagementExam,student_id:student.id,reason:reason.trim()}});
+  const {data,error}=await invokeAdminExaminations({action:"authorize_retake",exam_id:selectedManagementExam,student_id:student.id,reason:reason.trim()});
   if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||"Retake authorisation failed.");
   setNotice(data.message||"Retake authorised.");await loadExamCandidates(selectedManagementExam);
  }catch(err){setNotice(err.message||"Unable to authorise this retake.");}
@@ -285,7 +295,7 @@ async function authorizeCandidateRetake(student){
 async function revokeCandidateRetake(authorization){
  if(!window.confirm("Revoke this pending retake approval? The candidate will remain locked out."))return;
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("admin-examinations",{body:{action:"revoke_retake",authorization_id:authorization.id}});
+  const {data,error}=await invokeAdminExaminations({action:"revoke_retake",authorization_id:authorization.id});
   if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||"Retake approval could not be revoked.");
   setNotice(data.message||"Retake approval revoked.");await loadExamCandidates(selectedManagementExam);
  }catch(err){setNotice(err.message||"Unable to revoke this approval.");}
