@@ -489,7 +489,7 @@ Deno.serve(async (req: Request) => {
       // Resume an existing live attempt.
       if (existing && existing.status === "in_progress") {
         if (Date.parse(existing.deadline_at) <= Date.now()) {
-          await finalizeSession(db, existing, "expired");
+          await finalizeSession(db, existing, "submitted");
 
           // The expired attempt remains recorded. The candidate will
           // need an individual retake authorisation to start again.
@@ -673,18 +673,28 @@ Deno.serve(async (req: Request) => {
       }, 409);
     }
 
-    // Enforce the deadline on every session action.
-    if (Date.parse(session.deadline_at) <= Date.now()) {
-      const completed = await finalizeSession(
-        db,
-        session,
-        "expired",
-      );
+    // An automatic submission is accepted only after the server deadline.
+    const deadlinePassed = Boolean(
+      session.deadline_at && Date.parse(session.deadline_at) <= Date.now()
+    );
+    if (body.automatic === true && !deadlinePassed) {
+      return respond({
+        success: false,
+        message: "Automatic submission is only accepted when the examination time has ended.",
+      }, 400);
+    }
+
+    // At the deadline, finalize the attempt as submitted even when the
+    // candidate has left questions unanswered. Unanswered items remain blank.
+    // The automatic submit action is allowed through so its latest browser
+    // selections can be persisted before marking.
+    if (deadlinePassed && !(action === "submit" && body.automatic === true)) {
+      const completed = await finalizeSession(db, session, "submitted");
 
       return respond({
         success: false,
-        message: "Your examination time has ended. Your answers have been submitted.",
-        attempt_status: completed?.status || "expired",
+        message: "Your examination time has ended. Your saved answers have been submitted automatically.",
+        attempt_status: completed?.status || "submitted",
       }, 409);
     }
 
@@ -886,10 +896,56 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // FINAL SUBMISSION. Objective MCQs must all be answered before
-    // the candidate can enter the theory stage and submit manually.
+    // FINAL SUBMISSION. Manual submission requires all objective MCQs.
+    // Deadline submission bypasses that completion requirement and preserves
+    // the candidate's latest answers supplied by the examination page.
     if (action === "submit") {
-      if (body.automatic !== true) {
+      if (body.automatic === true) {
+        const suppliedAnswers = Array.isArray(body.answers) ? body.answers : [];
+        const order: string[] = session.question_order || [];
+        const { data: sessionQuestions, error: sessionQuestionsError } = await db
+          .from("questions")
+          .select("id, options")
+          .eq("exam_id", session.exam_id)
+          .eq("school_id", session.school_id)
+          .in("id", order);
+        if (sessionQuestionsError) throw sessionQuestionsError;
+
+        const questionMap = new Map((sessionQuestions || []).map((question: any) => [question.id, question]));
+        for (const supplied of suppliedAnswers) {
+          if (!supplied || !isUuid(supplied.question_id) || !order.includes(supplied.question_id)) continue;
+          const question: any = questionMap.get(supplied.question_id);
+          if (!question || !Array.isArray(question.options)) continue;
+
+          if (Number.isInteger(supplied.selected_option_index) &&
+              question.options.length > 1 &&
+              supplied.selected_option_index >= 0 &&
+              supplied.selected_option_index < question.options.length) {
+            const { error: saveError } = await db.from("answers").upsert({
+              school_id: session.school_id,
+              session_id: session.id,
+              question_id: supplied.question_id,
+              selected_option_index: supplied.selected_option_index,
+              answer_text: null,
+              saved_at: new Date().toISOString(),
+            }, {onConflict:"session_id,question_id"});
+            if (saveError) throw saveError;
+          } else if (typeof supplied.answer_text === "string" &&
+                     supplied.answer_text.length <= 10000 &&
+                     question.options.length === 1 &&
+                     supplied.answer_text.trim()) {
+            const { error: saveError } = await db.from("answers").upsert({
+              school_id: session.school_id,
+              session_id: session.id,
+              question_id: supplied.question_id,
+              selected_option_index: null,
+              answer_text: supplied.answer_text,
+              saved_at: new Date().toISOString(),
+            }, {onConflict:"session_id,question_id"});
+            if (saveError) throw saveError;
+          }
+        }
+      } else {
       const { data: objectiveQuestions, error: objectiveError } = await db
         .from("questions")
         .select("id, options")
