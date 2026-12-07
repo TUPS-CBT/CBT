@@ -1068,3 +1068,21 @@ body:has(#admin-identity-form) .page-shell>.tups-footer a{
     margin-top:4px!important;
   }
 }
+
+
+/* Account landing page: enforce true horizontal centring of the login card. */
+body:has(#account-form) .page-shell{
+  grid-template-columns:minmax(0,1fr)!important;
+  justify-items:stretch!important;
+}
+body:has(#account-form) .page-shell>.login-panel{
+  grid-column:1!important;
+  width:min(100%,460px)!important;
+  justify-self:center!important;
+  margin-inline:auto!important;
+  transform:none!important;
+}
+body:has(#account-form) .page-shell>.tups-footer{
+  grid-column:1!important;
+  justify-self:center!important;
+}
