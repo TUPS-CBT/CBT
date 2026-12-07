@@ -173,7 +173,7 @@ async function getSession(
   const { data, error } = await db
     .from("exam_sessions")
     .select(
-      "id, exam_id, student_id, status, started_at, deadline_at, submitted_at, question_order, current_question_id, answered_count, score, attempt_number",
+      "id, exam_id, student_id, school_id, status, started_at, deadline_at, submitted_at, question_order, current_question_id, answered_count, score, attempt_number",
     )
     .eq("id", sessionId)
     .eq("student_id", studentId)
@@ -193,7 +193,7 @@ async function getStudentAttempt(
   const { data, error } = await db
     .from("exam_sessions")
     .select(
-      "id, exam_id, student_id, status, started_at, deadline_at, submitted_at, question_order, current_question_id, answered_count, score, attempt_number",
+      "id, exam_id, student_id, school_id, status, started_at, deadline_at, submitted_at, question_order, current_question_id, answered_count, score, attempt_number",
     )
     .eq("exam_id", examId)
     .eq("student_id", studentId)
