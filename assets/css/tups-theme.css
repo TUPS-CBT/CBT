@@ -926,3 +926,145 @@ body .login-panel,body .device-message__panel,body .platform-hero,body .platform
   box-shadow:0 2px 3px rgba(0,0,0,.42),0 6px 10px rgba(0,0,0,.30)!important;
   border-color:rgba(0,0,0,.14)!important;
 }
+
+
+/* =========================================================
+   TUPS LOGIN LAYOUT REFINEMENT — December 2026
+   Centre account selection and keep student/admin forms compact.
+   ========================================================= */
+
+/* Landing / account-selection page: centre the card in the available screen
+   while keeping the footer anchored at the bottom. */
+body:has(#account-form) .page-shell{
+  display:grid!important;
+  grid-template-rows:minmax(0,1fr) auto;
+  align-items:center;
+  justify-items:center;
+  min-height:100vh;
+  min-height:100svh;
+  padding:14px 18px 10px!important;
+}
+body:has(#account-form) .page-shell>.login-panel{
+  grid-row:1;
+  align-self:center;
+  justify-self:center;
+  margin:0 auto!important;
+}
+body:has(#account-form) .page-shell>.tups-footer{
+  grid-row:2;
+  margin-top:10px!important;
+}
+
+/* Student and admin login: reduce vertical spacing and control heights so
+   the complete login panel fits comfortably on common laptop/tablet screens. */
+body:has(#student-login-form) .page-shell,
+body:has(#admin-identity-form) .page-shell{
+  display:flex!important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center!important;
+  min-height:100vh;
+  min-height:100svh;
+  padding:10px 16px 8px!important;
+}
+body:has(#student-login-form) .login-panel,
+body:has(#admin-identity-form) .login-panel{
+  width:min(100%,430px)!important;
+  padding:18px 26px 16px!important;
+  margin:auto!important;
+}
+body:has(#student-login-form) .login-panel::before,
+body:has(#admin-identity-form) .login-panel::before{
+  margin:0 0 9px;
+  font-size:9px;
+  letter-spacing:1.15px;
+}
+body:has(#student-login-form) .login-panel h1,
+body:has(#admin-identity-form) .login-panel h1{
+  font-size:23px;
+  line-height:1.15;
+}
+body:has(#student-login-form) .login-panel .school-name,
+body:has(#admin-identity-form) .login-panel .school-name{
+  margin:5px 0 12px;
+  font-size:12px;
+}
+body:has(#student-login-form) .login-panel form,
+body:has(#admin-identity-form) .login-panel form{
+  gap:5px;
+}
+body:has(#student-login-form) .login-panel label,
+body:has(#admin-identity-form) .login-panel label{
+  font-size:12px;
+  line-height:1.2;
+}
+body:has(#student-login-form) .login-panel input,
+body:has(#student-login-form) .login-panel select,
+body:has(#student-login-form) .login-panel button,
+body:has(#admin-identity-form) .login-panel input,
+body:has(#admin-identity-form) .login-panel select,
+body:has(#admin-identity-form) .login-panel button{
+  min-height:38px!important;
+  height:38px;
+  padding:6px 11px;
+  font-size:13px;
+}
+body:has(#student-login-form) .login-panel button,
+body:has(#admin-identity-form) .login-panel button{
+  margin-top:2px;
+}
+body:has(#student-login-form) .login-panel .field-help{
+  margin:-2px 0 1px;
+  font-size:10.5px;
+  line-height:1.25;
+}
+body:has(#student-login-form) .login-panel .back-link,
+body:has(#admin-identity-form) .login-panel .back-link{
+  margin-top:8px;
+  font-size:12px;
+}
+body:has(#student-login-form) .login-panel .form-message,
+body:has(#admin-identity-form) .login-panel .form-message{
+  min-height:12px;
+  font-size:11px;
+  line-height:1.2;
+}
+body:has(#student-login-form) .page-shell>.tups-footer,
+body:has(#admin-identity-form) .page-shell>.tups-footer{
+  margin-top:7px!important;
+  padding:8px 12px;
+  font-size:11px;
+  line-height:1.3;
+}
+body:has(#student-login-form) .page-shell>.tups-footer strong,
+body:has(#student-login-form) .page-shell>.tups-footer a,
+body:has(#admin-identity-form) .page-shell>.tups-footer strong,
+body:has(#admin-identity-form) .page-shell>.tups-footer a{
+  font-size:11px;
+}
+
+/* Extra-tight laptop viewport: preserve all controls without clipping. */
+@media(max-height:700px){
+  body:has(#student-login-form) .page-shell,
+  body:has(#admin-identity-form) .page-shell{
+    padding-top:5px!important;
+    padding-bottom:5px!important;
+  }
+  body:has(#student-login-form) .login-panel,
+  body:has(#admin-identity-form) .login-panel{
+    padding-top:12px!important;
+    padding-bottom:10px!important;
+  }
+  body:has(#student-login-form) .login-panel .school-name,
+  body:has(#admin-identity-form) .login-panel .school-name{
+    margin-bottom:8px;
+  }
+  body:has(#student-login-form) .login-panel::before,
+  body:has(#admin-identity-form) .login-panel::before{
+    margin-bottom:6px;
+  }
+  body:has(#student-login-form) .page-shell>.tups-footer,
+  body:has(#admin-identity-form) .page-shell>.tups-footer{
+    margin-top:4px!important;
+  }
+}
