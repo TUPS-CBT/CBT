@@ -295,6 +295,8 @@ Deno.serve(async (req: Request) => {
       if(submitted.length)releasedLatest.push({exam,session:submitted[0]});
     }
     const releasedResults:any[]=[];
+    const releasedExamCount=releasedExams.length;
+    const releasedExamsWithoutSubmissions=releasedExams.filter((exam)=>!(attemptsByExam.get(exam.id)||[]).some((a)=>a.status==="submitted")).length;
     if(releasedLatest.length){
       const releasedExamIds=releasedLatest.map((x)=>x.exam.id);
       const releasedSessionIds=releasedLatest.map((x)=>x.session.id);
@@ -377,6 +379,8 @@ Deno.serve(async (req: Request) => {
       },
       examinations: dashboardExaminations,
       released_results: releasedResults,
+      released_exam_count: releasedExamCount,
+      released_exams_without_submissions: releasedExamsWithoutSubmissions,
     });
   } catch (error) {
     console.error("student-dashboard error:", error);
