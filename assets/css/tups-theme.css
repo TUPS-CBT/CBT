@@ -1101,3 +1101,48 @@ body:has(#account-form) .page-shell>.tups-footer{
 @media(max-height:700px){
   .tups-login-logo{width:76px;height:52px;margin-bottom:6px}
 }
+
+
+/* Fixed top-left return link shared by all TUPS login screens. */
+.tups-website-back{
+  position:fixed;
+  z-index:1000;
+  top:22px;
+  left:24px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:42px;
+  padding:10px 16px;
+  border:1px solid rgba(3,205,255,.8);
+  border-radius:9px;
+  background:rgba(2,7,26,.88);
+  color:#fff!important;
+  font-size:13px;
+  font-weight:800;
+  line-height:1.2;
+  text-decoration:none;
+  box-shadow:0 5px 16px rgba(0,0,0,.28);
+  backdrop-filter:blur(7px);
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.tups-website-back:hover{
+  background:#03cdff;
+  border-color:#03cdff;
+  color:#02071a!important;
+  transform:translateY(-1px);
+}
+.tups-website-back:focus-visible{
+  outline:3px solid rgba(3,205,255,.55);
+  outline-offset:3px;
+}
+@media(max-width:600px){
+  .tups-website-back{
+    top:10px;
+    left:10px;
+    min-height:36px;
+    padding:8px 11px;
+    font-size:11px;
+  }
+}
