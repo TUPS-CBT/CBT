@@ -375,8 +375,21 @@
     ui.cancel.disabled = true;
     try {
       await saving;
-      await flushTheorySaves();
-      const data = await api("submit", {automatic:isAutomatic});
+      // At timeout, submit the latest in-memory selections as well as all
+      // previously saved answers. Do not let a delayed autosave block expiry submission.
+      if (!isAutomatic) await flushTheorySaves();
+      const automaticAnswers = isAutomatic ? [
+        ...[...answers.entries()].map(([question_id, selected_option_index]) => ({
+          question_id,
+          selected_option_index,
+        })),
+        ...[...theoryAnswers.entries()]
+          .filter(([, answer_text]) => typeof answer_text === "string" && answer_text.trim())
+          .map(([question_id, answer_text]) => ({question_id, answer_text})),
+      ] : undefined;
+      const data = await api("submit", isAutomatic
+        ? {automatic:true, answers:automaticAnswers}
+        : {});
       finished = true;
       clearInterval(timerHandle);
       clearInterval(heartbeatHandle);
