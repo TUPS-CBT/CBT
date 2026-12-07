@@ -867,3 +867,51 @@ body.exam-room-page .question-panel .answer-option.selected .option-letter{
     font-size:34px!important;
   }
 }
+
+
+/* Unified subtle black card shadow across all TUPS pages and dashboards.
+   A restrained shadow gives white/grey cards definition without a heavy glow. */
+body .login-panel,
+body .device-message__panel,
+body .stat-card,
+body .table-card,
+body .form-card,
+body .security-note,
+body .shortcut-card,
+body .platform-hero,
+body .platform-action-card,
+body .teacher-welcome,
+body .teacher-info-card,
+body .teacher-action-card,
+body .teacher-table-card,
+body .teacher-form-card,
+body .teacher-google-card,
+body .teacher-results-filter-card,
+body .teacher-results-stat-grid article,
+body .profile-strip,
+body .workspace-card,
+body .student-welcome,
+body .summary-card,
+body .examinations-section,
+body .exam-card,
+body .student-results-section,
+body .student-result-card,
+body .student-result-detail,
+body .student-answer-item,
+body .exam-panel,
+body .exam-heading,
+body .question-panel,
+body .navigator-panel,
+body .theory-stage,
+body .theory-question-card,
+body .candidate-identity-card,
+body .submit-dialog-card,
+body .result-summary,
+body .modal-card,
+body .modal-content,
+body .content-card,
+body .dashboard-card,
+body .settings-card,
+body .section-card{
+  box-shadow:0 4px 12px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.08)!important;
+}
