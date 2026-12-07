@@ -194,7 +194,8 @@
         if(isOpen){openedResultId=null;return;}
         panel.hidden=false;button.textContent="Close Result";openedResultId=result.exam_id||String(index);
       });
-      const identity=document.createElement("p");identity.className="student-result-date";identity.textContent="Student: "+(result.student_name||"Student")+(result.admission_number?" • Admission No.: "+result.admission_number:"");\n      const stats=document.createElement("div");stats.className="student-result-stats";
+      const identity=document.createElement("p");identity.className="student-result-date";identity.textContent="Student: "+(result.student_name||"Student")+(result.admission_number?" • Admission No.: "+result.admission_number:"");
+      const stats=document.createElement("div");stats.className="student-result-stats";
       [["Score",String(result.score)+" / "+String(result.total_marks)],["Percentage",result.percentage==null?"—":Number(result.percentage).toFixed(1)+"%"],["Correct",String(result.correct_count??"—")],["Incorrect",String(result.incorrect_count??"—")],[result.timed_out?"Unanswered due to time out":"Unanswered",String(result.timed_out?(result.unanswered_due_to_timeout_count??result.unanswered_mcq_count??0):(result.unanswered_mcq_count??0))],["Attempt","Attempt "+result.attempt_number]].forEach(([label,value])=>{
         const item=document.createElement("div"),small=document.createElement("span"),strong=document.createElement("strong");
         small.textContent=label;strong.textContent=value;item.append(small,strong);stats.append(item);
