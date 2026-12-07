@@ -601,8 +601,8 @@ body.admin-body #admin-layout .content-area > .welcome-row p:not(.eyebrow) {
    --tups-login-background-image; no image is selected by default.
    ========================================================= */
 :root{
-  --tups-login-background-image:none;
-  --tups-login-overlay:linear-gradient(125deg,rgba(2,7,26,.97) 0%,rgba(4,19,43,.91) 52%,rgba(0,86,115,.76) 100%);
+  --tups-login-background-image:url('../images/tups-login-background.jpg');
+  --tups-login-overlay:linear-gradient(125deg,rgba(2,7,26,.76) 0%,rgba(4,19,43,.68) 52%,rgba(0,86,115,.48) 100%);
 }
 body:not(.admin-body):not(.teacher-body):not(.dashboard-body):not(.student-dashboard-page):not(.exam-room-page){
   background:var(--tups-navy)!important;
