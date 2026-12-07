@@ -1086,3 +1086,18 @@ body:has(#account-form) .page-shell>.tups-footer{
   grid-column:1!important;
   justify-self:center!important;
 }
+
+
+/* Compact brand mark on all three login screens; preserves the existing form dimensions. */
+.tups-login-logo{
+  display:block;
+  width:88px;
+  height:64px;
+  max-width:100%;
+  object-fit:contain;
+  object-position:center;
+  margin:0 auto 9px;
+}
+@media(max-height:700px){
+  .tups-login-logo{width:76px;height:52px;margin-bottom:6px}
+}
