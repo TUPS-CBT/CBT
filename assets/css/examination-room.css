@@ -160,6 +160,7 @@
 @media(max-width:650px){
   .navigator-panel{
     position:sticky;
+    order:-1;
     top:8px;
     z-index:4;
     max-height:48vh;
