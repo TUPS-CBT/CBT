@@ -349,6 +349,8 @@ Deno.serve(async (req: Request) => {
         const mcqReview=review.filter((q:any)=>q.question_type==="mcq");
         const correctCount=mcqReview.filter((q:any)=>q.response_status==="correct").length;
         const incorrectCount=mcqReview.filter((q:any)=>q.response_status==="incorrect").length;
+        const unansweredMcqCount=mcqReview.filter((q:any)=>q.response_status==="not_answered").length;
+        const timedOut=!!(session.deadline_at&&session.submitted_at&&new Date(session.submitted_at).getTime()>=new Date(session.deadline_at).getTime());
         const total=questions.filter((q:any)=>Array.isArray(q.options)&&q.options.length>1).reduce((sum:number,q:any)=>sum+Number(q.marks||0),0);
         const score=session.score===null||session.score===undefined
           ?mcqReview.reduce((sum:number,q:any)=>sum+Number(q.marks_awarded||0),0)
@@ -356,7 +358,9 @@ Deno.serve(async (req: Request) => {
         releasedResults.push({
           exam_id:exam.id,title:exam.title,subject:exam.subject,attempt_number:session.attempt_number,
           score,total_marks:total,percentage:total>0?score/total*100:null,
-          correct_count:correctCount,incorrect_count:incorrectCount,submitted_at:session.submitted_at,
+          correct_count:correctCount,incorrect_count:incorrectCount,unanswered_mcq_count:unansweredMcqCount,
+          timed_out:timedOut,unanswered_due_to_timeout_count:timedOut?unansweredMcqCount:0,
+          submitted_at:session.submitted_at,deadline_at:session.deadline_at,
           questions:review,
         });
       }
