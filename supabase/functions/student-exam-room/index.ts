@@ -684,17 +684,15 @@ Deno.serve(async (req: Request) => {
       }, 400);
     }
 
-    // At the deadline, finalize the attempt as submitted even when the
-    // candidate has left questions unanswered. Unanswered items remain blank.
-    // The automatic submit action is allowed through so its latest browser
-    // selections can be persisted before marking.
-    if (deadlinePassed && !(action === "submit" && body.automatic === true)) {
-      const completed = await finalizeSession(db, session, "submitted");
-
+    // Once time expires, stop all further exam activity but leave the
+    // session open for the browser's final submit request. This allows the
+    // latest in-memory selections to be sent before the attempt is finalized.
+    if (deadlinePassed && action !== "submit") {
       return respond({
         success: false,
-        message: "Your examination time has ended. Your saved answers have been submitted automatically.",
-        attempt_status: completed?.status || "submitted",
+        message: "Your examination time has ended. Your answers are being submitted automatically.",
+        attempt_status: "in_progress",
+        deadline_passed: true,
       }, 409);
     }
 
@@ -900,7 +898,7 @@ Deno.serve(async (req: Request) => {
     // Deadline submission bypasses that completion requirement and preserves
     // the candidate's latest answers supplied by the examination page.
     if (action === "submit") {
-      if (body.automatic === true) {
+      if (deadlinePassed) {
         const suppliedAnswers = Array.isArray(body.answers) ? body.answers : [];
         const order: string[] = session.question_order || [];
         const { data: sessionQuestions, error: sessionQuestionsError } = await db
