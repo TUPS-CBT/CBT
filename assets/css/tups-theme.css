@@ -913,5 +913,16 @@ body .content-card,
 body .dashboard-card,
 body .settings-card,
 body .section-card{
-  box-shadow:0 3px 6px rgba(0,0,0,.30),0 1px 2px rgba(0,0,0,.16)!important;
+  box-shadow:0 2px 3px rgba(0,0,0,.42),0 6px 10px rgba(0,0,0,.30)!important;
+}
+
+
+/* Stronger, tighter shadows for the actual dashboard/result card classes. */
+body.admin-body .stat-card,body.admin-body .table-card,body.admin-body .form-card,body.admin-body .security-note,body.admin-body .shortcut-card,body.admin-body .results-table-card,body.admin-body .results-detail-card,body.admin-body .results-release-control,body.admin-body .student-table-card,
+body.teacher-body .teacher-welcome,body.teacher-body .teacher-info-card,body.teacher-body .teacher-action-card,body.teacher-body .teacher-table-card,body.teacher-body .teacher-form-card,body.teacher-body .teacher-google-card,body.teacher-body .teacher-results-filter-card,body.teacher-body .teacher-results-stat-grid article,
+body.student-dashboard-page .student-welcome,body.student-dashboard-page .summary-card,body.student-dashboard-page .examinations-section,body.student-dashboard-page .exam-card,body.student-dashboard-page .student-results-section,body.student-dashboard-page .student-result-card,body.student-dashboard-page .student-result-subject-row,body.student-dashboard-page .student-result-detail,body.student-dashboard-page .student-answer-item,body.student-dashboard-page .student-modal-card,
+body.exam-room-page .exam-panel,body.exam-room-page .exam-heading,body.exam-room-page .question-panel,body.exam-room-page .navigator-panel,body.exam-room-page .theory-stage,body.exam-room-page .theory-question-card,body.exam-room-page .candidate-identity-card,body.exam-room-page .submit-dialog-card,body.exam-room-page .result-summary,
+body .login-panel,body .device-message__panel,body .platform-hero,body .platform-action-card,body .profile-strip,body .workspace-card,body .modal-card,body .modal-content,body .content-card,body .dashboard-card,body .settings-card,body .section-card{
+  box-shadow:0 2px 3px rgba(0,0,0,.42),0 6px 10px rgba(0,0,0,.30)!important;
+  border-color:rgba(0,0,0,.14)!important;
 }
