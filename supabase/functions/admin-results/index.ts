@@ -33,14 +33,14 @@ Deno.serve(async req=>{
   if(profile.school_id&&requestedSchoolId&&requestedSchoolId!==profile.school_id)return response({success:false,message:"You cannot access another school's results."},403);
   const schoolId=profile.school_id||(isPlatformSuperAdmin?requestedSchoolId:"");
   if(!schoolId)return response({success:false,message:"Select a school context before viewing results."},400);
-  const {data:school,error:schoolError}=await db.from("schools").select("id,status").eq("id",schoolId).maybeSingle();
+  const {data:school,error:schoolError}=await db.from("schools").select("id,name,status").eq("id",schoolId).maybeSingle();
   if(schoolError)throw schoolError;
   if(!school||school.status!=="active")return response({success:false,message:"The selected school is unavailable or suspended."},403);
   if(action==="list_exams"){
    const {data:exams,error}=await db.from("examinations").select("id,title,subject,class_id,status,created_at,results_released").eq("school_id",schoolId).order("created_at",{ascending:false}).limit(300);if(error)throw error;
    const classIds=[...new Set((exams||[]).map((x:any)=>x.class_id).filter(Boolean))];let classMap=new Map();
    if(classIds.length){const {data:classes,error:ce}=await db.from("classes").select("id,name,level").eq("school_id",schoolId).in("id",classIds);if(ce)throw ce;classMap=new Map((classes||[]).map((c:any)=>[c.id,c]));}
-   return response({success:true,examinations:(exams||[]).map((e:any)=>({...e,class_name:classMap.get(e.class_id)?.name||"—"}))});
+   return response({success:true,examinations:(exams||[]).map((e:any)=>({...e,class_name:classMap.get(e.class_id)?.name||"—",school_name:school.name}))});
   }
   if(action==="set_results_release"){
    const examId=body.exam_id;const released=body.results_released;
@@ -92,7 +92,7 @@ Deno.serve(async req=>{
     // Use the persisted session score as the authoritative score across all dashboards.
     score=s.score===null||s.score===undefined?score:Number(s.score);
     const pct=mcqTotalMarks>0?score/mcqTotalMarks*100:null;
-    return {id:s.id,student,class_name:className,examination:exam,status:s.status,attempt_number:s.attempt_number,started_at:s.started_at,submitted_at:s.submitted_at,answered_count:s.answered_count,score,total_marks:mcqTotalMarks,percentage:pct,correct_count:correctCount,incorrect_count:incorrectCount,unanswered_mcq_count:unansweredMcqCount,mcq_question_count:mcqQuestions.length,theory_question_count:theoryQuestions.length,is_latest:latest,answers};
+    return {id:s.id,student,class_name:className,examination:{...exam,school_name:school.name},status:s.status,attempt_number:s.attempt_number,started_at:s.started_at,submitted_at:s.submitted_at,answered_count:s.answered_count,score,total_marks:mcqTotalMarks,percentage:pct,correct_count:correctCount,incorrect_count:incorrectCount,unanswered_mcq_count:unansweredMcqCount,mcq_question_count:mcqQuestions.length,theory_question_count:theoryQuestions.length,is_latest:latest,answers};
    });
    return response({success:true,examination:exam,results:mapped});
   }
