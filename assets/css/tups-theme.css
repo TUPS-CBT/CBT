@@ -70,7 +70,7 @@ body.admin-body .sidebar{background:var(--tups-navy)!important;color:#fff}
 body.admin-body .brand-mark{background:var(--tups-cyan)!important;color:var(--tups-navy)!important}
 body.admin-body .brand small,body.admin-body .sidebar-caption{color:#a9efff!important}
 body.admin-body .nav-button{color:#e9faff!important}
-body.admin-body .nav-button span{color:var(--tups-cyan)!important}
+body.admin-body .nav-button span{color:#08062e!important}
 body.admin-body .nav-button:hover,body.admin-body .nav-button.active{background:#102746!important;color:#fff!important}
 body.admin-body .nav-button.active{box-shadow:inset 3px 0 var(--tups-cyan)!important}
 body.admin-body .logout-button{border-color:rgba(3,205,255,.65);color:#fff}
