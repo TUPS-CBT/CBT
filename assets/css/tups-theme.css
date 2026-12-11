@@ -1157,3 +1157,8 @@ body.admin-body .sidebar .nav-button.active {
   color: #ffffff !important;
 }
 
+/* Admin sidebar: icons turn white on hover, matching the navigation label. */
+body.admin-body .sidebar .nav-button:hover span {
+  color: #ffffff !important;
+}
+
