@@ -1157,7 +1157,3 @@ body.admin-body .sidebar .nav-button.active {
   color: #ffffff !important;
 }
 
-/* Admin sidebar: gold icons in the normal (not hovered or active) state. */
-body.admin-body .sidebar .nav-button:not(:hover):not(.active) span {
-  color: #ffd700 !important;
-}
