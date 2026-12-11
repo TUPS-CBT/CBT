@@ -1146,3 +1146,10 @@ body:has(#account-form) .page-shell>.tups-footer{
     font-size:11px;
   }
 }
+
+/* Admin sidebar: improve contrast of navigation labels on cyan buttons. */
+body.admin-body .sidebar .nav-button,
+body.admin-body .sidebar .nav-button:hover,
+body.admin-body .sidebar .nav-button.active {
+  color: #02071a !important;
+}
