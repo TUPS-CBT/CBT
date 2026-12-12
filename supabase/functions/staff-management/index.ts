@@ -394,6 +394,13 @@ Deno.serve(async (req: Request) => {
         );
       }
 
+      if (staffCode === "TUPSADMIN" && role !== "super_admin") {
+        return jsonResponse(
+          { error: "TUPSADMIN is a reserved platform Super Admin staff code." },
+          403,
+        );
+      }
+
       if (isAdmin && role !== "teacher") {
         return jsonResponse(
           { error: "Admins can create Teacher accounts only." },
@@ -695,6 +702,17 @@ Deno.serve(async (req: Request) => {
         );
       }
 
+      const isProtectedTupsAdmin =
+        cleanString((target as { staff_code?: string }).staff_code).toUpperCase() === "TUPSADMIN" &&
+        target.role === "super_admin" &&
+        !target.school_id;
+      if (isProtectedTupsAdmin && targetId !== user.id) {
+        return jsonResponse(
+          { error: "The protected TUPSADMIN account cannot be edited by another platform staff member." },
+          403,
+        );
+      }
+
       const newName = body.full_name !== undefined
         ? cleanString(body.full_name)
         : undefined;
@@ -706,6 +724,14 @@ Deno.serve(async (req: Request) => {
       const newEmail = body.email !== undefined
         ? cleanString(body.email).toLowerCase()
         : undefined;
+
+      if (isProtectedTupsAdmin && newCode !== undefined &&
+          newCode.trim().toUpperCase() !== "TUPSADMIN") {
+        return jsonResponse(
+          { error: "The reserved TUPSADMIN staff code cannot be changed." },
+          403,
+        );
+      }
 
       if (
         newName === "" ||
@@ -1037,6 +1063,17 @@ Deno.serve(async (req: Request) => {
         );
       }
 
+      if (
+        cleanString((target as { staff_code?: string }).staff_code).toUpperCase() === "TUPSADMIN" &&
+        target.role === "super_admin" &&
+        !target.school_id
+      ) {
+        return jsonResponse(
+          { error: "The protected TUPSADMIN account cannot be deactivated." },
+          403,
+        );
+      }
+
       if (target.active !== true) {
         return jsonResponse(
           { error: "This staff account is already inactive." },
@@ -1277,6 +1314,32 @@ Deno.serve(async (req: Request) => {
           { error: "Staff record not found or permission denied." },
           404,
         );
+      }
+
+      if (
+        cleanString((target as { staff_code?: string }).staff_code).toUpperCase() === "TUPSADMIN" &&
+        target.role === "super_admin" &&
+        !target.school_id
+      ) {
+        return jsonResponse(
+          { error: "TUPSADMIN must change its own password through the account password form using the current password and confirmation. Other platform staff cannot reset it." },
+          403,
+        );
+      }
+
+      if (isSuperAdmin && target.school_id) {
+        if (target.role !== "admin") {
+          return jsonResponse(
+            { error: "The platform password-reset action is limited to School Admin accounts." },
+            403,
+          );
+        }
+        if (cleanString(body.school_id) !== target.school_id) {
+          return jsonResponse(
+            { error: "The selected school does not match this School Admin account." },
+            403,
+          );
+        }
       }
 
       if (target.active !== true) {
