@@ -710,8 +710,8 @@ body.admin-body .platform-hero{
 }
 body.admin-body .platform-hero h2,
 body.admin-body .platform-hero p:not(.eyebrow){
-  color:#f4fbff!important;
-  -webkit-text-fill-color:#f4fbff!important;
+  color:#000000!important;
+  -webkit-text-fill-color:#000000!important;
 }
 body.admin-body .platform-hero .eyebrow{
   color:#70e5ff!important;
