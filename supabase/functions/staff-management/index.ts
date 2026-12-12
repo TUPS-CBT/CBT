@@ -1316,13 +1316,30 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      if (
+      const isProtectedTupsAdminTarget =
         cleanString((target as { staff_code?: string }).staff_code).toUpperCase() === "TUPSADMIN" &&
         target.role === "super_admin" &&
-        !target.school_id
+        !target.school_id;
+      const isTupsAdminActor =
+        cleanString((callerProfile as { staff_code?: string }).staff_code).toUpperCase() === "TUPSADMIN" &&
+        callerRole === "super_admin" &&
+        !callerProfile.school_id;
+
+      if (isProtectedTupsAdminTarget && !isTupsAdminActor) {
+        return jsonResponse(
+          { error: "Only TUPSADMIN may administer platform staff passwords. TUPSADMIN must change its own password using the current-password form." },
+          403,
+        );
+      }
+
+      if (
+        target.role === "super_admin" &&
+        !target.school_id &&
+        !isProtectedTupsAdminTarget &&
+        !isTupsAdminActor
       ) {
         return jsonResponse(
-          { error: "TUPSADMIN must change its own password through the account password form using the current password and confirmation. Other platform staff cannot reset it." },
+          { error: "Only TUPSADMIN can reset another platform staff member's password." },
           403,
         );
       }
