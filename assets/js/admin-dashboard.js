@@ -63,24 +63,21 @@ async function invokeAdminExaminations(body){
  if(sessionError)throw sessionError;
  const accessToken=sessionData?.session?.access_token;
  if(!accessToken)throw new Error("Your administrator session has expired. Please sign in again.");
- return window.supabaseClient.functions.invoke("admin-examinations",{
+ return invokeTenantFunction("admin-examinations",{
   body,
   headers:{Authorization:"Bearer "+accessToken}
  });
 }
 const tenantFunctionNames=new Set(["admin-students","admin-classes","admin-examinations","admin-live-candidates","admin-results","admin-exam-access","staff-management"]);
-let tenantInvokeInstalled=false;
-function installTenantInvokeContext(){
- if(tenantInvokeInstalled||!window.supabaseClient?.functions)return;
- const original=window.supabaseClient.functions.invoke.bind(window.supabaseClient.functions);
- window.supabaseClient.functions.invoke=(name,options={})=>{
-  if(tenantFunctionNames.has(name)&&context?.profile?.role==="super_admin"&&!context.profile.school_id&&activeSchoolId){
+function invokeTenantFunction(name,options={}){
+ if(tenantFunctionNames.has(name)&&context?.profile?.role==="super_admin"&&!context.profile.school_id){
+  const selectedSchoolId=activeSchoolId||$("active-school-selector")?.value||sessionStorage.getItem("tups_active_school_id");
+  if(selectedSchoolId){
    const body=options.body&&typeof options.body==="object"?options.body:{};
-   options={...options,body:{...body,school_id:body.school_id||activeSchoolId}};
+   options={...options,body:{...body,school_id:body.school_id||selectedSchoolId}};
   }
-  return original(name,options);
- };
- tenantInvokeInstalled=true;
+ }
+ return window.supabaseClient.functions.invoke(name,options);
 }
 function updateSchoolWorkspaceLabel(){
  const school=registeredSchools.find(x=>x.id===activeSchoolId);
@@ -154,7 +151,7 @@ $("create-school-admin-form")?.addEventListener("submit",async event=>{
  const form=event.currentTarget,button=$("create-school-admin-button"),values=Object.fromEntries(new FormData(form).entries());
  button.disabled=true;button.textContent="Creating Administrator…";
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action:"create_staff",full_name:values.full_name,staff_code:values.staff_code,email:values.email,password:values.password,role:"admin",school_id:activeSchoolId}});
+  const {data,error}=await invokeTenantFunction("staff-management",{body:{action:"create_staff",full_name:values.full_name,staff_code:values.staff_code,email:values.email,password:values.password,role:"admin",school_id:activeSchoolId}});
   if(error)throw error;
   if(!data||data.success===false)throw new Error(data?.message||data?.error||"School administrator account could not be created.");
   form.reset();setNotice(data.message||"School administrator account created. Share the School Code and temporary login details securely.");await loadSchoolAdministrators();
@@ -166,8 +163,8 @@ $("active-school-selector")?.addEventListener("change",event=>{if(event.target.v
 function setPlatformMode(on){layout.classList.toggle("platform-mode",on);layout.classList.toggle("workspace-mode",!on);$("return-platform-top").hidden=on;$("return-platform-control").hidden=on;["school-management-nav","school-administrators-nav","platform-staff-nav","school-settings-nav","platform-overview-nav"].forEach(id=>$(id).hidden=!on);$("active-school-selector").hidden=false;document.querySelectorAll(".platform-only").forEach(x=>x.hidden=!on);document.querySelectorAll(".workspace-only").forEach(x=>x.hidden=on);if(on){$("school-context-name").textContent="TUPS CBT PLATFORM";$("active-school-selector").value="";const e=document.querySelector(".welcome-row .eyebrow"),p=document.querySelector(".welcome-row p:not(.eyebrow)");if(e)e.textContent="TUPS PLATFORM ADMINISTRATION";if(p)p.textContent="Manage schools, school administrators and platform access from one central control centre.";}else{updateSchoolWorkspaceLabel();const e=document.querySelector(".welcome-row .eyebrow"),p=document.querySelector(".welcome-row p:not(.eyebrow)");if(e)e.textContent="SCHOOL ADMINISTRATION WORKSPACE";if(p)p.textContent="Manage this school’s staff, examinations and candidate activity."; }}
 function platformCell(row,v){const td=document.createElement("td");td.textContent=v??"—";row.appendChild(td);}
 function renderPlatformPreview(){const body=$("platform-schools-preview");if(!body)return;body.replaceChildren();if(!registeredSchools.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.className="table-empty";td.textContent="No schools registered yet.";tr.appendChild(td);body.appendChild(tr);return;}registeredSchools.slice(0,8).forEach(s=>{const tr=document.createElement("tr");platformCell(tr,s.name);platformCell(tr,s.code);platformCell(tr,s.status);platformCell(tr,s.created_at?new Date(s.created_at).toLocaleDateString():"—");const td=document.createElement("td"),b=document.createElement("button");b.type="button";b.className="secondary-button";b.textContent=s.status==="active"?"Open Workspace":"Unavailable";b.disabled=s.status!=="active";b.onclick=()=>selectSchoolWorkspace(s.id);td.appendChild(b);tr.appendChild(td);body.appendChild(tr);});}
-async function loadPlatformOverview(){try{if(!registeredSchools.length)await loadSchools();const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action:"list_staff",page:1,limit:100}});if(error)throw error;if(!data||data.success===false)throw Error(data?.error||data?.message||"Unable to load platform staff.");$("platform-school-total").textContent=String(registeredSchools.length);$("platform-school-active").textContent=String(registeredSchools.filter(s=>s.status==="active").length);$("platform-school-suspended").textContent=String(registeredSchools.filter(s=>s.status==="suspended").length);$("platform-admin-total").textContent=String((data.staff||[]).filter(s=>s.role==="super_admin"&&!s.school_id).length);renderPlatformPreview();}catch(e){setNotice(e.message||"Unable to load platform overview.");}}
-async function managePlatformStaffAction(action,staffId,extra={}){const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action,staff_id:staffId,...extra}});if(error)throw error;if(!data||data.success===false)throw new Error(data?.error||data?.message||"The account action could not be completed.");return data;}
+async function loadPlatformOverview(){try{if(!registeredSchools.length)await loadSchools();const {data,error}=await invokeTenantFunction("staff-management",{body:{action:"list_staff",page:1,limit:100}});if(error)throw error;if(!data||data.success===false)throw Error(data?.error||data?.message||"Unable to load platform staff.");$("platform-school-total").textContent=String(registeredSchools.length);$("platform-school-active").textContent=String(registeredSchools.filter(s=>s.status==="active").length);$("platform-school-suspended").textContent=String(registeredSchools.filter(s=>s.status==="suspended").length);$("platform-admin-total").textContent=String((data.staff||[]).filter(s=>s.role==="super_admin"&&!s.school_id).length);renderPlatformPreview();}catch(e){setNotice(e.message||"Unable to load platform overview.");}}
+async function managePlatformStaffAction(action,staffId,extra={}){const {data,error}=await invokeTenantFunction("staff-management",{body:{action,staff_id:staffId,...extra}});if(error)throw error;if(!data||data.success===false)throw new Error(data?.error||data?.message||"The account action could not be completed.");return data;}
 async function platformStaffAction(staff,action){try{
  if(action==="edit"){const full_name=prompt("Update full name:",staff.full_name||"");if(full_name===null)return;const staff_code=prompt("Update staff code:",staff.staff_code||"");if(staff_code===null)return;const email=prompt("Update email address:",staff.email||"");if(email===null)return;if(!full_name.trim()||!staff_code.trim()||!email.trim())throw new Error("All profile fields are required.");await managePlatformStaffAction("update_staff_profile",staff.id,{full_name:full_name.trim(),staff_code:staff_code.trim().toUpperCase(),email:email.trim()});setNotice("Staff profile updated.");}
  else if(action==="password"){const password=prompt("Enter a new temporary password (at least 12 characters):");if(password===null)return;if(password.length<12)throw new Error("Password must be at least 12 characters.");if(!confirm("Reset this account's password now?"))return;await managePlatformStaffAction("reset_staff_password",staff.id,{new_password:password});setNotice("Password reset successfully. Share the new credential securely.");}
@@ -176,15 +173,15 @@ async function platformStaffAction(staff,action){try{
  }catch(error){setNotice(error.message||"Unable to manage staff account.");}}
 function renderPlatformStaffRows(id,rows,empty){const body=$(id);if(!body)return;body.replaceChildren();if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="table-empty";td.textContent=empty;tr.appendChild(td);body.appendChild(tr);return;}rows.forEach(staff=>{const tr=document.createElement("tr");platformCell(tr,staff.full_name);platformCell(tr,staff.staff_code);platformCell(tr,staff.email||"—");platformCell(tr,staff.role==="super_admin"?"Platform Super Admin":staff.admin_level==="admin"?"Teacher + Admin":"School Admin");platformCell(tr,staff.active?"Active":"Inactive");platformCell(tr,staff.created_at?new Date(staff.created_at).toLocaleDateString():"—");const actions=document.createElement("td");for(const [action,label] of [["edit","Edit"],["password","Reset Password"],["status",staff.active?"Deactivate":"Reactivate"]]){const button=document.createElement("button");button.type="button";button.className="secondary-button";button.textContent=label;button.addEventListener("click",()=>platformStaffAction(staff,action));actions.appendChild(button);actions.appendChild(document.createTextNode(" "));}if(staff.id===context?.user?.id||staff.id===context?.profile?.id){const note=document.createElement("small");note.textContent="Your account";actions.appendChild(note);const statusButton=actions.querySelectorAll("button")[2];if(statusButton)statusButton.disabled=true;}tr.appendChild(actions);body.appendChild(tr);});}
 function populateSchoolAdminSelect(){const sel=$("school-admin-school-select");if(!sel)return;const prev=sel.value;sel.replaceChildren(new Option("Choose a school",""));registeredSchools.forEach(s=>sel.add(new Option(s.name+" ("+s.code+")",s.id)));if(registeredSchools.some(s=>s.id===prev))sel.value=prev;}
-async function loadSchoolAdministrators(){const id=$("school-admin-school-select")?.value||"";if(!id){$("school-admin-create-wrap").hidden=true;renderPlatformStaffRows("school-admins-table-body",[],"Choose a school to view its administrators.");return;}activeSchoolId=id;$("school-admin-create-wrap").hidden=false;const school=registeredSchools.find(s=>s.id===id);$("school-admin-list-caption").textContent="Administrator accounts assigned to "+(school?.name||"the selected school")+".";try{const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action:"list_staff",school_id:id,page:1,limit:100}});if(error)throw error;if(!data||data.success===false)throw Error(data?.error||data?.message||"Unable to list school staff.");renderPlatformStaffRows("school-admins-table-body",(data.staff||[]).filter(staff=>staff.role==="admin"||staff.admin_level==="admin"),"No school administrators registered.");}catch(e){renderPlatformStaffRows("school-admins-table-body",[],e.message||"Unable to load administrators.");}}
+async function loadSchoolAdministrators(){const id=$("school-admin-school-select")?.value||"";if(!id){$("school-admin-create-wrap").hidden=true;renderPlatformStaffRows("school-admins-table-body",[],"Choose a school to view its administrators.");return;}activeSchoolId=id;$("school-admin-create-wrap").hidden=false;const school=registeredSchools.find(s=>s.id===id);$("school-admin-list-caption").textContent="Administrator accounts assigned to "+(school?.name||"the selected school")+".";try{const {data,error}=await invokeTenantFunction("staff-management",{body:{action:"list_staff",school_id:id,page:1,limit:100}});if(error)throw error;if(!data||data.success===false)throw Error(data?.error||data?.message||"Unable to list school staff.");renderPlatformStaffRows("school-admins-table-body",(data.staff||[]).filter(staff=>staff.role==="admin"||staff.admin_level==="admin"),"No school administrators registered.");}catch(e){renderPlatformStaffRows("school-admins-table-body",[],e.message||"Unable to load administrators.");}}
 async function loadSchoolSettings(){if(!registeredSchools.length)await loadSchools();const select=$("school-settings-school-select"),form=$("school-settings-form"),status=$("school-settings-status");if(!select||!form)return;const previous=select.value;select.replaceChildren(new Option("Choose a school",""));registeredSchools.forEach(school=>select.add(new Option(school.name+" ("+school.code+")",school.id)));if(previous&&registeredSchools.some(s=>s.id===previous))select.value=previous;else if(registeredSchools.length===1)select.value=registeredSchools[0].id;if(!select.value){status.textContent="Choose a school to load its saved settings.";return;}await fetchSchoolSettings();}
 async function fetchSchoolSettings(){const select=$("school-settings-school-select"),form=$("school-settings-form"),status=$("school-settings-status"),schoolId=select?.value;if(!schoolId){status.textContent="Choose a school first.";return;}status.textContent="Loading school settings…";try{const {data,error}=await window.supabaseClient.functions.invoke("platform-schools",{body:{action:"get_school_settings",school_id:schoolId}});if(error)throw error;if(!data?.success)throw new Error(data?.message||"Unable to load school settings.");const settings=data.settings||{},value=k=>settings[k]&&typeof settings[k]==="object"&&"value" in settings[k]?settings[k].value:settings[k];form.elements.academic_year.value=value("academic_year")||"";form.elements.current_term.value=value("current_term")||"";form.elements.timezone.value=value("timezone")||"Africa/Lagos";form.elements.default_exam_duration_minutes.value=value("default_exam_duration_minutes")??0;form.elements.results_visibility.value=String(value("results_visibility")===true);status.textContent="Settings loaded for "+data.school.name+" ("+data.school.code+").";}catch(error){status.textContent=error.message||"Unable to load school settings.";}}
 $("school-settings-school-select")?.addEventListener("change",fetchSchoolSettings);
 $("school-settings-form")?.addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget,schoolId=$("school-settings-school-select").value,button=$("save-school-settings-button");if(!schoolId){setNotice("Choose a school before saving settings.");return;}const settings={academic_year:form.elements.academic_year.value.trim(),current_term:form.elements.current_term.value,timezone:form.elements.timezone.value.trim()||"Africa/Lagos",default_exam_duration_minutes:Number(form.elements.default_exam_duration_minutes.value),results_visibility:form.elements.results_visibility.value==="true"};button.disabled=true;button.textContent="Saving…";try{const {data,error}=await window.supabaseClient.functions.invoke("platform-schools",{body:{action:"save_school_settings",school_id:schoolId,settings}});if(error)throw error;if(!data?.success)throw new Error(data?.message||"School settings could not be saved.");$("school-settings-status").textContent=data.message||"School settings saved.";setNotice(data.message||"School settings saved.");}catch(error){$("school-settings-status").textContent=error.message||"Unable to save school settings.";}finally{button.disabled=false;button.textContent="Save School Settings";}});
-async function loadPlatformStaff(){activeSchoolId=null;try{const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action:"list_staff",page:1,limit:100}});if(error)throw error;if(!data||data.success===false)throw Error(data?.error||data?.message||"Unable to list platform staff.");renderPlatformStaffRows("platform-staff-table-body",(data.staff||[]).filter(staff=>staff.role==="super_admin"&&!staff.school_id),"No platform Super Admin accounts found.");}catch(e){renderPlatformStaffRows("platform-staff-table-body",[],e.message||"Unable to load platform staff.");}}
+async function loadPlatformStaff(){activeSchoolId=null;try{const {data,error}=await invokeTenantFunction("staff-management",{body:{action:"list_staff",page:1,limit:100}});if(error)throw error;if(!data||data.success===false)throw Error(data?.error||data?.message||"Unable to list platform staff.");renderPlatformStaffRows("platform-staff-table-body",(data.staff||[]).filter(staff=>staff.role==="super_admin"&&!staff.school_id),"No platform Super Admin accounts found.");}catch(e){renderPlatformStaffRows("platform-staff-table-body",[],e.message||"Unable to load platform staff.");}}
 $("school-admin-school-select")?.addEventListener("change",loadSchoolAdministrators);$("refresh-school-admins")?.addEventListener("click",loadSchoolAdministrators);$("refresh-platform-staff")?.addEventListener("click",loadPlatformStaff);$("platform-refresh")?.addEventListener("click",async()=>{await loadSchools();await loadPlatformOverview();});
 const backToPlatform=()=>{activeSchoolId=null;sessionStorage.removeItem("tups_active_school_id");setPlatformMode(true);showPanel("platform-overview");};$("return-platform-top")?.addEventListener("click",backToPlatform);$("return-platform-control")?.addEventListener("click",backToPlatform);
-$("create-platform-admin-form")?.addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,button=$("create-platform-admin-button"),v=Object.fromEntries(new FormData(form).entries());button.disabled=true;button.textContent="Creating…";try{const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action:"create_staff",full_name:v.full_name,staff_code:v.staff_code,email:v.email,password:v.password,role:"super_admin"}});if(error)throw error;if(!data||data.success===false)throw Error(data?.error||data?.message||"Platform Super Admin creation failed.");form.reset();setNotice(data.message||"Platform Super Admin created.");await loadPlatformStaff();await loadPlatformOverview();}catch(e){setNotice(e.message||"Unable to create platform Super Admin.");}finally{button.disabled=false;button.textContent="Create Platform Super Admin";}});
+$("create-platform-admin-form")?.addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,button=$("create-platform-admin-button"),v=Object.fromEntries(new FormData(form).entries());button.disabled=true;button.textContent="Creating…";try{const {data,error}=await invokeTenantFunction("staff-management",{body:{action:"create_staff",full_name:v.full_name,staff_code:v.staff_code,email:v.email,password:v.password,role:"super_admin"}});if(error)throw error;if(!data||data.success===false)throw Error(data?.error||data?.message||"Platform Super Admin creation failed.");form.reset();setNotice(data.message||"Platform Super Admin created.");await loadPlatformStaff();await loadPlatformOverview();}catch(e){setNotice(e.message||"Unable to create platform Super Admin.");}finally{button.disabled=false;button.textContent="Create Platform Super Admin";}});
 
 const examBody=$("exam-table-body");
 function renderExamRows(rows){
@@ -309,7 +306,7 @@ $("add-teacher-form").addEventListener("submit",async ev=>{
  const form=ev.currentTarget,btn=$("create-teacher-button"),v=Object.fromEntries(new FormData(form).entries());
  btn.disabled=true;btn.textContent="Creating account…";setNotice("");
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action:"create_staff",full_name:v.full_name,staff_code:v.staff_code,email:v.email,password:v.password,role:"teacher"}});
+  const {data,error}=await invokeTenantFunction("staff-management",{body:{action:"create_staff",full_name:v.full_name,staff_code:v.staff_code,email:v.email,password:v.password,role:"teacher"}});
   if(error)throw error;
   if(!data||data.success===false)throw new Error(data?.message||data?.error||"Teacher account creation failed.");
   form.reset();setNotice(data.message||"Teacher account created successfully.");
@@ -328,7 +325,7 @@ $("global-exam-password-form").addEventListener("submit", async (event) => {
  if (!window.confirm("Reset the one school examination password for every subject and examination?")) return;
  button.disabled = true; button.textContent = "Resetting…"; setNotice("");
  try {
-  const { data, error } = await window.supabaseClient.functions.invoke("admin-exam-access", {
+  const { data, error } = await invokeTenantFunction("admin-exam-access", {
    body: { action: "reset_global_password", new_password: password }
   });
   if (error) throw error;
@@ -345,7 +342,7 @@ async function loadClasses(){
  const area=$("classes-content");
  if(area)area.textContent="Loading classes…";
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("admin-classes",{body:{action:"list_classes"}});
+  const {data,error}=await invokeTenantFunction("admin-classes",{body:{action:"list_classes"}});
   if(error)throw error;
   if(!data||data.success===false)throw new Error(data?.message||"Could not load classes.");
   const classes=data.classes||[];
@@ -367,7 +364,7 @@ $("add-class-form").addEventListener("submit",async ev=>{
  const form=ev.currentTarget,btn=$("create-class-button"),v=Object.fromEntries(new FormData(form).entries());
  btn.disabled=true;btn.textContent="Creating class…";setNotice("");
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("admin-classes",{body:{
+  const {data,error}=await invokeTenantFunction("admin-classes",{body:{
    action:"create_class",name:v.name,level:v.level,sort_order:v.sort_order
   }});
   if(error)throw error;
@@ -385,7 +382,7 @@ async function loadStudentClasses(){
  if(!context||!select)return;
  select.disabled=true;select.replaceChildren(new Option("Loading classes…",""));
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("admin-classes",{body:{action:"list_classes"}});
+  const {data,error}=await invokeTenantFunction("admin-classes",{body:{action:"list_classes"}});
   if(error)throw error;
   if(!data||data.success===false)throw new Error(data?.message||"Could not load classes.");
   select.replaceChildren(new Option("Select a class",""));
@@ -404,7 +401,7 @@ $("add-student-form").addEventListener("submit",async ev=>{
  const form=ev.currentTarget,btn=$("create-student-button"),v=Object.fromEntries(new FormData(form).entries());
  btn.disabled=true;btn.textContent="Saving student…";setNotice("");
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("admin-students",{body:{
+  const {data,error}=await invokeTenantFunction("admin-students",{body:{
    action:"create_student",
    full_name:v.full_name,
    admission_number:v.admission_number,
@@ -464,7 +461,7 @@ async function deleteStudentRecord(student,button){
  if(!window.confirm("Permanently delete "+label+"?\n\nThis is allowed only when the student has no examination history. Records with examination history must be deactivated to preserve results."))return;
  button.disabled=true;button.textContent="Deleting…";
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("admin-students",{body:{action:"delete_student",student_id:student.id}});
+  const {data,error}=await invokeTenantFunction("admin-students",{body:{action:"delete_student",student_id:student.id}});
   if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||"Student could not be deleted.");
   setNotice(data.message||"Student deleted.");await loadManageStudents();
  }catch(err){setNotice(err.message||"Unable to delete student.");button.disabled=false;button.textContent="Delete";}
@@ -473,8 +470,8 @@ async function loadManageStudents(){
  if(!context)return;const body=$("manage-students-body");body.innerHTML='<tr><td colspan="5" class="table-empty">Loading student records…</td></tr>';
  try{
   const [studentRes,classRes]=await Promise.all([
-   window.supabaseClient.functions.invoke("admin-students",{body:{action:"list_students"}}),
-   window.supabaseClient.functions.invoke("admin-classes",{body:{action:"list_classes"}})
+   invokeTenantFunction("admin-students",{body:{action:"list_students"}}),
+   invokeTenantFunction("admin-classes",{body:{action:"list_classes"}})
   ]);
   if(studentRes.error)throw studentRes.error;if(studentRes.data?.success===false)throw new Error(studentRes.data.message||"Unable to retrieve students.");
   if(classRes.error)throw classRes.error;if(classRes.data?.success===false)throw new Error(classRes.data.message||"Unable to retrieve classes.");
@@ -496,7 +493,7 @@ function openStudentModal(s,editing){
 }
 async function toggleStudentActive(s,button){
  const next=s.active===false,old=button.textContent;button.disabled=true;button.textContent="Updating…";
- try{const {data,error}=await window.supabaseClient.functions.invoke("admin-students",{body:{action:"set_student_active",student_id:s.id,active:next}});if(error)throw error;if(!data||data.success===false)throw new Error(data?.message||"Student status could not be changed.");setNotice(data.message||"Student status updated.");await loadManageStudents();}
+ try{const {data,error}=await invokeTenantFunction("admin-students",{body:{action:"set_student_active",student_id:s.id,active:next}});if(error)throw error;if(!data||data.success===false)throw new Error(data?.message||"Student status could not be changed.");setNotice(data.message||"Student status updated.");await loadManageStudents();}
  catch(err){setNotice(err.message||"Unable to update student status.");button.disabled=false;button.textContent=old;}
 }
 $("refresh-students").addEventListener("click",loadManageStudents);
@@ -508,7 +505,7 @@ $("student-modal-close").addEventListener("click",()=>{$("student-edit-modal").h
 $("manage-student-edit-form").addEventListener("submit",async ev=>{
  ev.preventDefault();const form=ev.currentTarget;if(form.dataset.editing!=="true")return;
  const v=Object.fromEntries(new FormData(form).entries()),btn=$("save-student-edit");btn.disabled=true;btn.textContent="Saving…";
- try{const {data,error}=await window.supabaseClient.functions.invoke("admin-students",{body:{action:"update_student",student_id:v.id,full_name:v.full_name,admission_number:v.admission_number,class_id:v.class_id}});if(error)throw error;if(!data||data.success===false)throw new Error(data?.message||"Student update failed.");$("student-edit-modal").hidden=true;setNotice(data.message||"Student updated.");await loadManageStudents();}
+ try{const {data,error}=await invokeTenantFunction("admin-students",{body:{action:"update_student",student_id:v.id,full_name:v.full_name,admission_number:v.admission_number,class_id:v.class_id}});if(error)throw error;if(!data||data.success===false)throw new Error(data?.message||"Student update failed.");$("student-edit-modal").hidden=true;setNotice(data.message||"Student updated.");await loadManageStudents();}
  catch(err){setNotice(err.message||"Unable to save student changes.");}
  finally{btn.disabled=false;btn.textContent="Save Changes";}
 });
@@ -545,7 +542,7 @@ async function deleteTeacherRecord(teacher,button){
  if(!window.confirm("Permanently delete teacher account for "+teacher.full_name+" ("+teacher.staff_code+")?\n\nTeachers who created examinations cannot be deleted; deactivate those accounts instead to preserve ownership and audit history."))return;
  button.disabled=true;button.textContent="Deleting…";
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action:"delete_staff",staff_id:teacher.id}});
+  const {data,error}=await invokeTenantFunction("staff-management",{body:{action:"delete_staff",staff_id:teacher.id}});
   if(error)throw error;if(!data||data.success!==true)throw new Error(data?.error||data?.message||"Teacher could not be deleted.");
   setNotice(data.message||"Teacher account deleted.");await loadTeachers();
  }catch(err){setNotice(err.message||"Unable to delete teacher account.");button.disabled=false;button.textContent="Delete";}
@@ -556,7 +553,7 @@ async function loadTeachers(){
  try{
   const all=[];let page=1,total=0;
   do{
-   const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action:"list_staff",page,limit:100}});
+   const {data,error}=await invokeTenantFunction("staff-management",{body:{action:"list_staff",page,limit:100}});
    if(error)throw error;
    if(!data||data.success===false)throw new Error(data?.error||data?.message||"Unable to retrieve staff.");
    all.push(...(data.staff||[]));total=Number(data.total??all.length);page++;
@@ -593,7 +590,7 @@ async function toggleTeacherActive(s,button){
  const next=s.active===false,old=button.textContent;button.disabled=true;button.textContent="Updating…";
  try{
   const action=next?"reactivate_staff":"deactivate_staff";
-  const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action,staff_id:s.id}});
+  const {data,error}=await invokeTenantFunction("staff-management",{body:{action,staff_id:s.id}});
   if(error)throw error;if(!data||data.success===false)throw new Error(data?.message||data?.error||"Teacher status could not be changed.");
   setNotice(data.message||(next?"Teacher reactivated.":"Teacher deactivated."));await loadTeachers();
  }catch(err){setNotice(err.message||"Unable to update teacher status.");button.disabled=false;button.textContent=old;}
@@ -608,7 +605,7 @@ $("teacher-edit-form").addEventListener("submit",async ev=>{
  ev.preventDefault();const form=ev.currentTarget,v=Object.fromEntries(new FormData(form).entries()),btn=$("save-teacher-edit");
  if(!selectedTeacher)return;btn.disabled=true;btn.textContent="Saving…";
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action:"update_staff_profile",staff_id:v.id,full_name:v.full_name,staff_code:v.staff_code,email:v.email}});
+  const {data,error}=await invokeTenantFunction("staff-management",{body:{action:"update_staff_profile",staff_id:v.id,full_name:v.full_name,staff_code:v.staff_code,email:v.email}});
   if(error)throw error;if(!data||data.success===false)throw new Error(data?.message||data?.error||"Teacher profile update failed.");
   $("teacher-modal").hidden=true;setNotice(data.message||"Teacher profile updated.");await loadTeachers();
  }catch(err){setNotice(err.message||"Unable to update teacher profile.");}
@@ -623,7 +620,7 @@ $("teacher-role-form").addEventListener("submit",async ev=>{
  if(!window.confirm("Set "+(selectedTeacher.full_name||"this teacher")+" to "+roleName+"?\n\nTheir Teacher role, assignments, login, password and examination history will remain unchanged."))return;
  btn.disabled=true;btn.textContent="Updating Role…";
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action:"set_staff_admin_level",staff_id:selectedTeacher.id,admin_level:newLevel}});
+  const {data,error}=await invokeTenantFunction("staff-management",{body:{action:"set_staff_admin_level",staff_id:selectedTeacher.id,admin_level:newLevel}});
   if(error)throw error;
   if(!data||data.success!==true)throw new Error(data?.error||data?.message||"Staff role could not be changed.");
   $("teacher-modal").hidden=true;
@@ -637,7 +634,7 @@ $("teacher-reset-form").addEventListener("submit",async ev=>{
  if(password.length<12){setNotice("The new password must contain at least 12 characters.");return;}
  btn.disabled=true;btn.textContent="Resetting…";
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("staff-management",{body:{action:"reset_staff_password",staff_id:selectedTeacher.id,new_password:password}});
+  const {data,error}=await invokeTenantFunction("staff-management",{body:{action:"reset_staff_password",staff_id:selectedTeacher.id,new_password:password}});
   if(error)throw error;if(!data||data.success===false)throw new Error(data?.message||data?.error||"Password reset failed.");
   form.reset();$("teacher-modal").hidden=true;setNotice(data.message||"Teacher password reset successfully.");
  }catch(err){setNotice(err.message||"Unable to reset teacher password.");}
@@ -666,7 +663,7 @@ async function loadLiveCandidates(){
  if(!context)return;const btn=$("refresh-live"),body=$("live-candidates-body");btn.disabled=true;btn.textContent="Refreshing…";$("live-status").textContent="Checking";
  body.innerHTML='<tr><td colspan="10" class="table-empty">Retrieving active candidate sessions…</td></tr>';
  try{
-  const {data,error}=await window.supabaseClient.functions.invoke("admin-live-candidates",{body:{action:"list_live_candidates"}});
+  const {data,error}=await invokeTenantFunction("admin-live-candidates",{body:{action:"list_live_candidates"}});
   if(error)throw error;if(!data||data.success===false)throw new Error(data?.message||"Live candidate records could not be loaded.");
   liveCandidateRecords=data.candidates||[];$("live-total").textContent=String(data.total??liveCandidateRecords.length);$("live-status").textContent="Connected";
   $("live-updated").textContent=new Date(data.generated_at||Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
@@ -699,11 +696,11 @@ $("sign-out-button").addEventListener("click",async()=>{
 // Results Centre
 let resultsExams=[],resultsRows=[];const rb=$("results-body"),rs=$("results-exam-select");
 function updateResultsReleaseControl(){const exam=resultsExams.find(x=>x.id===rs.value),status=$("results-release-status"),button=$("results-release-toggle");if(!exam){status.textContent="Select an examination to manage parent/student viewing.";button.disabled=true;button.textContent="Release Results";return;}status.textContent=exam.results_released?"Results are RELEASED. Students and parents can view submitted results.":"Results are LOCKED. Students and parents cannot view results yet.";button.disabled=false;button.textContent=exam.results_released?"Lock Results":"Release Results";}
-async function toggleResultsRelease(){const exam=resultsExams.find(x=>x.id===rs.value);if(!exam)return;const next=!exam.results_released;if(!window.confirm((next?"Release":"Lock")+" results for "+(exam.title||exam.subject)+"?"))return;const button=$("results-release-toggle");button.disabled=true;button.textContent="Saving…";try{const {data,error}=await window.supabaseClient.functions.invoke("admin-results",{body:{action:"set_results_release",exam_id:exam.id,results_released:next}});if(error)throw error;if(!data?.success)throw Error(data?.message||"Release setting could not be saved.");exam.results_released=next;updateResultsReleaseControl();setNotice(data.message||"Result viewing setting updated.");}catch(e){setNotice(e.message||"Unable to update result release.");button.disabled=false;updateResultsReleaseControl();}}
+async function toggleResultsRelease(){const exam=resultsExams.find(x=>x.id===rs.value);if(!exam)return;const next=!exam.results_released;if(!window.confirm((next?"Release":"Lock")+" results for "+(exam.title||exam.subject)+"?"))return;const button=$("results-release-toggle");button.disabled=true;button.textContent="Saving…";try{const {data,error}=await invokeTenantFunction("admin-results",{body:{action:"set_results_release",exam_id:exam.id,results_released:next}});if(error)throw error;if(!data?.success)throw Error(data?.message||"Release setting could not be saved.");exam.results_released=next;updateResultsReleaseControl();setNotice(data.message||"Result viewing setting updated.");}catch(e){setNotice(e.message||"Unable to update result release.");button.disabled=false;updateResultsReleaseControl();}}
 function scoreFmt(v){return v==null?"—":Number(v).toLocaleString(undefined,{maximumFractionDigits:2});}
 function resultsEmpty(t){rb.innerHTML='<tr><td colspan="8" class="table-empty"></td></tr>';rb.querySelector("td").textContent=t;}
-async function loadResultsExams(){if(!context)return;const old=rs.value;$("results-refresh").disabled=true;try{const {data,error}=await window.supabaseClient.functions.invoke("admin-results",{body:{action:"list_exams"}});if(error)throw error;if(!data?.success)throw Error(data?.message||"Examinations unavailable");resultsExams=data.examinations||[];rs.replaceChildren(new Option("Select an examination",""));resultsExams.forEach(x=>rs.add(new Option([x.title,x.subject,x.class_name].filter(Boolean).join(" • "),x.id)));if(resultsExams.some(x=>x.id===old))rs.value=old;if(rs.value){updateResultsReleaseControl();await loadResultRows(rs.value);}else{resultsEmpty("Select an examination to load results.");updateResultsReleaseControl();}}catch(e){resultsEmpty(e.message||"Results unavailable");setNotice(e.message||"Results could not be loaded.");}finally{$("results-refresh").disabled=false;}}
-async function loadResultRows(id){if(!id)return;resultsEmpty("Loading results…");try{const {data,error}=await window.supabaseClient.functions.invoke("admin-results",{body:{action:"list_results",exam_id:id}});if(error)throw error;if(!data?.success)throw Error(data?.message||"Results unavailable");resultsRows=data.results||[];renderResults();}catch(e){resultsRows=[];resultsEmpty(e.message||"Could not load results");setNotice(e.message||"Results could not be loaded.");}}
+async function loadResultsExams(){if(!context)return;const old=rs.value;$("results-refresh").disabled=true;try{const {data,error}=await invokeTenantFunction("admin-results",{body:{action:"list_exams"}});if(error)throw error;if(!data?.success)throw Error(data?.message||"Examinations unavailable");resultsExams=data.examinations||[];rs.replaceChildren(new Option("Select an examination",""));resultsExams.forEach(x=>rs.add(new Option([x.title,x.subject,x.class_name].filter(Boolean).join(" • "),x.id)));if(resultsExams.some(x=>x.id===old))rs.value=old;if(rs.value){updateResultsReleaseControl();await loadResultRows(rs.value);}else{resultsEmpty("Select an examination to load results.");updateResultsReleaseControl();}}catch(e){resultsEmpty(e.message||"Results unavailable");setNotice(e.message||"Results could not be loaded.");}finally{$("results-refresh").disabled=false;}}
+async function loadResultRows(id){if(!id)return;resultsEmpty("Loading results…");try{const {data,error}=await invokeTenantFunction("admin-results",{body:{action:"list_results",exam_id:id}});if(error)throw error;if(!data?.success)throw Error(data?.message||"Results unavailable");resultsRows=data.results||[];renderResults();}catch(e){resultsRows=[];resultsEmpty(e.message||"Could not load results");setNotice(e.message||"Results could not be loaded.");}}
 function renderResults(){let q=$("results-search").value.trim().toLowerCase(),mode=$("results-attempt-filter").value;let rows=resultsRows.filter(r=>!q||[r.student?.full_name,r.student?.admission_number].some(x=>String(x||"").toLowerCase().includes(q)));if(mode==="latest")rows=rows.filter(r=>r.is_latest);let submitted=rows.filter(r=>r.status==="submitted"),scores=submitted.map(r=>Number(r.score||0));$("results-total").textContent=rows.length;$("results-submitted").textContent=submitted.length;$("results-average").textContent=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):"—";$("results-highest").textContent=scores.length?Math.max(...scores).toLocaleString(undefined,{maximumFractionDigits:2}):"—";$("results-count").textContent=rows.length+" record(s)";rb.replaceChildren();if(!rows.length){resultsEmpty(resultsRows.length?"No matches.":"No attempts recorded.");return;}rows.forEach(r=>{let tr=document.createElement("tr");[r.student?.full_name||"—",r.student?.admission_number||"—",r.class_name||"—","Attempt "+r.attempt_number,scoreFmt(r.score),r.status,r.submitted_at?new Date(r.submitted_at).toLocaleString():"—"].forEach((v,i)=>{let td=document.createElement("td");td.textContent=v;if(i===5){let p=document.createElement("span");p.className="exam-status "+v;p.textContent=String(v).replaceAll("_"," ");td.replaceChildren(p);}tr.appendChild(td);});let td=document.createElement("td"),b=document.createElement("button");b.type="button";b.className="secondary-button";b.textContent="View";b.onclick=()=>showResult(r);td.appendChild(b);tr.appendChild(td);rb.appendChild(tr);});}
 function currentAdminExportRows(){let q=$("results-search").value.trim().toLowerCase(),mode=$("results-attempt-filter").value;let rows=resultsRows.filter(r=>!q||[r.student?.full_name,r.student?.admission_number].some(x=>String(x||"").toLowerCase().includes(q)));if(mode==="latest")rows=rows.filter(r=>r.is_latest);return rows;}
 function exportResultsCSV(){const rows=currentAdminExportRows();if(!rows.length){setNotice("There are no result records to export.");return;}const header=["Student Name","Admission Number","Class","Examination","Subject","Attempt","Status","Score","Total Marks","Percentage","Correct","Incorrect","Unanswered MCQs","Unanswered Due to Time Out","Submitted At"];const csv=[header,...rows.map(r=>[r.student?.full_name,r.student?.admission_number,r.class_name,r.examination?.title,r.examination?.subject,r.attempt_number,r.status,r.score,r.total_marks,r.percentage==null?"":Number(r.percentage).toFixed(2),r.correct_count,r.incorrect_count,r.unanswered_mcq_count,r.unanswered_due_to_timeout_count,r.submitted_at])].map(row=>row.map(csvEscape).join(",")).join("\r\n");const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="Results-"+(rs.selectedOptions[0]?.textContent||"Examination").replace(/[^a-z0-9-]+/gi,"-")+".csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
@@ -718,7 +715,6 @@ rs.addEventListener("change",e=>{updateResultsReleaseControl();loadResultRows(e.
 session().then(async v=>{
  context=v;
  if(context){
-  installTenantInvokeContext();
   if(context.profile.role==="super_admin"&&!context.profile.school_id){await loadSchools();if(activeSchoolId){setPlatformMode(false);updateSchoolWorkspaceLabel();showPanel("overview");loadExaminations();}else{setPlatformMode(true);showPanel("platform-overview");}}else{activeSchoolId=context.profile.school_id||null;setPlatformMode(false);$("school-management-nav").hidden=true;$("active-school-selector").hidden=true;$("return-platform-top").hidden=true;$("return-platform-control").hidden=true;updateSchoolWorkspaceLabel();loadExaminations();}
   const requestedPanel=new URLSearchParams(window.location.search).get("panel");
   const allowedPanels=["platform-overview","school-management","school-administrators","platform-staff","overview","add-teacher","add-class","add-student","manage-students","teachers","live-candidates","examinations","results","admin-password","teacher-password","exam-password","view-passwords"];
