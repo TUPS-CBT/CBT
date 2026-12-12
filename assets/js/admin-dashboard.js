@@ -11,6 +11,7 @@ const label=p=>p.role==="teacher"?(p.admin_level==="super_admin"?"Teacher + Supe
 function showPanel(name){
  const pp=["platform-overview","school-management","school-administrators","platform-staff","school-settings"],pa=context?.profile?.role==="super_admin"&&!context.profile.school_id;
  if(pp.includes(name)&&!pa){setNotice("Only the TUPS platform Super Admin can open this section.");return;}
+ if(name==="admin-password"&&(context?.profile?.role!=="admin"||!context.profile.school_id)){setNotice("Only a School Admin can change their own account password here.");return;}
  if(pa&&!pp.includes(name)&&!activeSchoolId){setNotice("Open a school workspace before managing school resources.");return;}
  document.querySelectorAll(".panel-view").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));
  document.querySelectorAll(".nav-button").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));
@@ -313,7 +314,54 @@ $("add-teacher-form").addEventListener("submit",async ev=>{
  }catch(err){setNotice(err.message||"Unable to create teacher account. Please try again.");}
  finally{btn.disabled=false;btn.textContent="Create Teacher Account";}
 });
-$("global-exam-password-form").addEventListener("submit", async (event) => {
+$("admin-self-password-form")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const button=$("change-admin-password-button");
+  if(!context||context.profile?.role!=="admin"||!context.profile.school_id){
+   setNotice("Only a School Admin can change their own account password here.");
+   return;
+  }
+  const currentPassword=form.elements.current_password.value;
+  const newPassword=form.elements.new_password.value;
+  const confirmation=form.elements.confirm_password.value;
+  if(newPassword.length<12){setNotice("Your new password must contain at least 12 characters.");return;}
+  if(newPassword.length>128){setNotice("Your new password is too long. Use no more than 128 characters.");return;}
+  if(newPassword!==confirmation){setNotice("The new password and confirmation do not match.");return;}
+  if(newPassword===currentPassword){setNotice("Choose a new password that is different from your current password.");return;}
+  if(!window.confirm("Change the password for your own School Admin account?"))return;
+  button.disabled=true;
+  button.textContent="Verifying…";
+  setNotice("");
+  try{
+   const {data:userData,error:userError}=await window.supabaseClient.auth.getUser();
+   if(userError)throw userError;
+   const user=userData?.user;
+   if(!user||user.id!==context.profile.id||!user.email){
+    throw new Error("Your signed-in account could not be verified. Please sign in again.");
+   }
+   const {data:reauthData,error:reauthError}=await window.supabaseClient.auth.signInWithPassword({
+    email:user.email,
+    password:currentPassword
+   });
+   if(reauthError)throw new Error("The current password is incorrect. Your password has not been changed.");
+   if(reauthData?.user?.id!==user.id){
+    throw new Error("Account verification failed. Your password has not been changed.");
+   }
+   button.textContent="Changing password…";
+   const {error:updateError}=await window.supabaseClient.auth.updateUser({password:newPassword});
+   if(updateError)throw updateError;
+   form.reset();
+   setNotice("Your School Admin login password has been changed successfully.");
+  }catch(error){
+   console.error("School Admin self-service password change failed:",error);
+   setNotice(error?.message||"Unable to change your password. Please try again.");
+  }finally{
+   button.disabled=false;
+   button.textContent="Change My Password";
+  }
+ });
+ $("global-exam-password-form").addEventListener("submit", async (event) => {
  event.preventDefault();
  if (!context) { setNotice("Administrator access has not been verified."); return; }
  const form = event.currentTarget;
