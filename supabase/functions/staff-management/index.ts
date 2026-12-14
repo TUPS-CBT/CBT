@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 /* =========================================================
    LBIS CBT — STAFF MANAGEMENT EDGE FUNCTION
-   Version 2.0
+   Version 5.0
 
    FUNCTION NAME: staff-management
 
@@ -47,6 +47,8 @@ function jsonResponse(body: unknown, status = 200) {
 function cleanString(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
+
+const PROTECTED_TUPSADMIN_USER_ID = "d9f5e071-5c11-4713-88ce-2969d02a2c4b";
 
 const allowedRoles = [
   "teacher",
@@ -394,9 +396,9 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      if (staffCode === "TUPSADMIN" && role !== "super_admin") {
+      if (staffCode === "TUPSADMIN") {
         return jsonResponse(
-          { error: "TUPSADMIN is a reserved platform Super Admin staff code." },
+          { error: "TUPSADMIN is permanently reserved for the protected platform account." },
           403,
         );
       }
@@ -702,10 +704,7 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      const isProtectedTupsAdmin =
-        cleanString((target as { staff_code?: string }).staff_code).toUpperCase() === "TUPSADMIN" &&
-        target.role === "super_admin" &&
-        !target.school_id;
+      const isProtectedTupsAdmin = targetId === PROTECTED_TUPSADMIN_USER_ID;
       if (isProtectedTupsAdmin && targetId !== user.id) {
         return jsonResponse(
           { error: "The protected TUPSADMIN account cannot be edited by another platform staff member." },
@@ -943,6 +942,9 @@ Deno.serve(async (req: Request) => {
           404,
         );
       }
+      if (targetId === PROTECTED_TUPSADMIN_USER_ID) {
+        return jsonResponse({ error: "The protected TUPSADMIN account's role cannot be changed." }, 403);
+      }
       if (target.school_id && newRole === "super_admin") {
         return jsonResponse({ error: "A school staff account cannot be promoted to platform Super Admin through this action." }, 403);
       }
@@ -1063,11 +1065,7 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      if (
-        cleanString((target as { staff_code?: string }).staff_code).toUpperCase() === "TUPSADMIN" &&
-        target.role === "super_admin" &&
-        !target.school_id
-      ) {
+      if (targetId === PROTECTED_TUPSADMIN_USER_ID) {
         return jsonResponse(
           { error: "The protected TUPSADMIN account cannot be deactivated." },
           403,
@@ -1172,6 +1170,10 @@ Deno.serve(async (req: Request) => {
           { error: "Staff record not found or permission denied." },
           404,
         );
+      }
+
+      if (targetId === PROTECTED_TUPSADMIN_USER_ID) {
+        return jsonResponse({ error: "The protected TUPSADMIN account's status cannot be changed." }, 403);
       }
 
       if (target.active === true) {
@@ -1316,14 +1318,8 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      const isProtectedTupsAdminTarget =
-        cleanString((target as { staff_code?: string }).staff_code).toUpperCase() === "TUPSADMIN" &&
-        target.role === "super_admin" &&
-        !target.school_id;
-      const isTupsAdminActor =
-        cleanString((callerProfile as { staff_code?: string }).staff_code).toUpperCase() === "TUPSADMIN" &&
-        callerRole === "super_admin" &&
-        !callerProfile.school_id;
+      const isProtectedTupsAdminTarget = targetId === PROTECTED_TUPSADMIN_USER_ID;
+      const isTupsAdminActor = user.id === PROTECTED_TUPSADMIN_USER_ID;
 
       if (isProtectedTupsAdminTarget && !isTupsAdminActor) {
         return jsonResponse(
